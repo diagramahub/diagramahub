@@ -9,7 +9,7 @@ readme = "README.md"
 [tool.poetry.dependencies]
 python = ">=3.12,<3.14"
 fastapi = ">=0.163.1,<0.166.0"
-uvicorn = {extras = ["standard"], version = "^0.54.0"}
+uvicorn = {extras = ["standard"], version = ">=0.54,<0.56"}
 uvicorn-worker = "^0.4.0"
 beanie = "^2.2.0"
 pymongo = "^4.20.0"
@@ -21,7 +21,7 @@ python-multipart = ">=0.0.33,<0.0.35"
 email-validator = "^2.4.0"
 google-genai = "^3.3.0"
 cryptography = "^50.0.0"
-httpx = "^0.28.1"
+httpx = ">=0.28.1,<0.30.0"
 stripe = "^11.0.0"
 gunicorn = "^27.0.1"
 resend = {version = "^2.53.2", extras = ["async"]}
