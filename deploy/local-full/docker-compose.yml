@@ -17,7 +17,7 @@ services:
       - diagramahub-network
 
   kroki:
-    image: yuzutech/kroki:0.36.0
+    image: yuzutech/kroki:0.37.1
     container_name: diagramahub-kroki
     restart: unless-stopped
     networks:
