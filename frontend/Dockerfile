@@ -13,16 +13,19 @@
 # docker-compose selects the target per deployment mode (see deploy/).
 
 # ---------- Shared base: Node + pnpm, always patched ----------
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 # Upgrade all apk packages to latest patches (picks up OpenSSL and other
 # Alpine security fixes that lag behind the base image tag). Rebuild regularly.
 RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
 
-# Install pnpm
-RUN corepack enable && corepack prepare pnpm@9 --activate
-
 WORKDIR /app
+
+# Install pnpm. Node 26 no longer ships corepack, so npm installs the exact
+# version pinned in "packageManager" (package.json stays the single source).
+COPY package.json ./
+RUN npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")" \
+    && npm cache clean --force
 
 # ---------- Dependencies (shared by development and build) ----------
 FROM base AS deps
