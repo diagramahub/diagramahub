@@ -74,9 +74,8 @@ class Settings(BaseSettings):
             )
         if len(value) < MIN_JWT_SECRET_LENGTH:
             logger.warning(
-                "JWT_SECRET is shorter than %d characters; "
-                "replace it (every session will be signed out)",
-                MIN_JWT_SECRET_LENGTH,
+                "JWT_SECRET is shorter than 32 characters; "
+                "replace it (every session will be signed out)"
             )
         return value
 
