@@ -6,6 +6,7 @@ Formato: `MAJOR.MINOR.PATCH`
 
 | Versión | Fecha | Tipo |
 |---------|-------|------|
+| [0.9.3](0.9.3.md) | 2026-12-16 | Mejoras de seguridad en cuentas, sesiones, MFA, vinculación con Google y Kroki; dependencias |
 | [0.9.2](0.9.2.md) | 2026-11-26 | Pizarrón: más fluido, táctil y lápiz, notas adhesivas, imágenes, portapapeles, conectores y convertir una sección a Mermaid, PlantUML o D2; seguridad y dependencias |
 | [0.9.1](0.9.1.md) | 2026-11-22 | Mantenimiento: imagen del frontend con nginx 1.31 (corrige los CVE de nginx pendientes en 0.9.0) y pyotp 2.12.0 |
 | [0.9.0](0.9.0.md) | 2026-11-20 | Funciones: Comunidad, diagrama desde imagen, búsqueda en el contenido, insertar y QR, presentar carpetas, PDF de proyecto, API Keys, actividad y favoritos, administración de usuarios, diagramas públicos fuera del límite del plan; actualizaciones mayores, CI y seguridad |
