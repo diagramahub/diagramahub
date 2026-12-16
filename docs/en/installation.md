@@ -331,7 +331,7 @@ sudo certbot --nginx -d diagramahub.yourdomain.com -d api.diagramahub.yourdomain
 
 - **JWT_SECRET**: Use a strong random string of at least 32 characters.
 - **AI_ENCRYPTION_KEY**: Generate a Fernet key; it encrypts AI API keys, integrations and MFA secrets. Back it up with the database.
-- **MongoDB**: If using local MongoDB, ensure port 27017 is **NOT** exposed to the public internet (use a firewall).
+- **MongoDB**: The local MongoDB has no password, so `local-full` publishes port 27017 on `127.0.0.1` only. Do not publish it on other interfaces: ports published by Docker skip firewalls such as UFW.
 - **CORS**: Configure `BACKEND_CORS_ORIGINS` only with the necessary origins.
 - **Backups**: Regularly backup your `mongodb_data` volume.
 

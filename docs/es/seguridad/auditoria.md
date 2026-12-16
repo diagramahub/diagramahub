@@ -44,7 +44,7 @@ Si una escritura del registro falla, el error se anota en los logs del servidor 
 | `password_reset_confirmed` | Se restableció la contraseña con el enlace del correo |
 | `oauth_login_success` | Login correcto con un proveedor OAuth |
 | `oauth_login_failed` | Falló un login OAuth (por ejemplo, correo no verificado o validación del token) |
-| `oauth_account_linked` | Una cuenta existente se vinculó a un proveedor OAuth |
+| `oauth_account_linked` | Una cuenta existente se vinculó a un proveedor OAuth (`details` indica si se revocaron los accesos anteriores) |
 | `account_deleted` | El usuario eliminó su cuenta |
 | `ai_provider_added` / `ai_provider_updated` / `ai_provider_removed` | El usuario agregó, cambió o quitó un proveedor de IA (`details`: proveedor, o índice y nombres de los campos cambiados; nunca la llave) |
 | `shared_link_created` / `shared_link_updated` / `shared_link_revoked` | Se creó, cambió o revocó un enlace compartido (`details`: id del diagrama o del enlace, tipo de acceso, campos cambiados) |

@@ -8,7 +8,9 @@ services:
     container_name: diagramahub-mongodb
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      # This machine only: the database has no password, and ports published by
+      # Docker skip host firewalls such as UFW.
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongodb_data:/data/db
     environment:
@@ -17,11 +19,12 @@ services:
       - diagramahub-network
 
   kroki:
-    image: yuzutech/kroki:0.36.0
+    image: yuzutech/kroki:0.38.0
     container_name: diagramahub-kroki
     restart: unless-stopped
+    # Kroki only talks to the backend, on its own internal network.
     networks:
-      - diagramahub-network
+      - kroki-network
 
   backend:
     build:
@@ -47,6 +50,7 @@ services:
       - kroki
     networks:
       - diagramahub-network
+      - kroki-network
 
   frontend:
     build:
@@ -82,3 +86,6 @@ volumes:
 networks:
   diagramahub-network:
     driver: bridge
+  kroki-network:
+    driver: bridge
+    internal: true

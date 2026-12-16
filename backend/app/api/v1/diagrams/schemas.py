@@ -348,7 +348,7 @@ class RenderDiagramRequest(BaseModel):
         max_length=100_000,
         description="Código fuente del diagrama (máximo 100 000 caracteres)",
     )
-    diagram_type: str = Field(..., description="Tipo de diagrama (plantuml, d2, graphviz, etc.)")
+    diagram_type: str = Field(..., description="Tipo de diagrama: plantuml, d2 o dbml")
 
 
 # Schemas para auto-corrección de diagramas con IA

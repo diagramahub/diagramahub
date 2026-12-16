@@ -111,6 +111,10 @@ x -> y: hello world
 | Oscuros | Dark Mauve (200), Dark Flagship Terrastruct (201) |
 | Especiales | Terminal (300), Terminal Grayscale (301), Origami (302) |
 
+### Iconos
+
+Los iconos de [icons.terrastruct.com](https://icons.terrastruct.com/) se incluyen en el diagrama y en todas las exportaciones. Las imágenes `https` de otros sitios se ven en pantalla, pero no en PNG ni PDF; los archivos locales no se permiten.
+
 ## DBML
 
 [DBML](https://dbml.dbdiagram.io/) (*Database Markup Language*) define tablas, columnas y relaciones de una base de datos. Es ideal para documentar esquemas.

@@ -6,15 +6,15 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Optional
 
-from app.api.v1.users.schemas import UserCreate, UserInDB, UserUpdate
+from app.api.v1.users.schemas import UserCreate, UserInDB, UserRole, UserUpdate
 
 
 class IUserRepository(ABC):
     """Interface for user repository operations."""
 
     @abstractmethod
-    async def create(self, user_data: UserCreate) -> UserInDB:
-        """Create a new user."""
+    async def create(self, user_data: UserCreate, role: UserRole = UserRole.USER) -> UserInDB:
+        """Create a new active user with the given role."""
         pass
 
     @abstractmethod
@@ -40,6 +40,11 @@ class IUserRepository(ABC):
     @abstractmethod
     async def update_profile(self, user_id: str, user_data: UserUpdate) -> Optional[UserInDB]:
         """Update user profile (full_name, profile_picture)."""
+        pass
+
+    @abstractmethod
+    async def mark_email_verified(self, user_id: str) -> bool:
+        """Record that the owner of the mailbox proved it."""
         pass
 
     @abstractmethod

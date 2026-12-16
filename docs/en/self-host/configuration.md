@@ -25,7 +25,7 @@ Variables are defined in `backend/app/core/config.py` and are case-sensitive.
 
 | Variable | Default | Required | Description |
 |---|---|---|---|
-| `JWT_SECRET` | — | **Yes** | Secret used to sign session tokens. The backend does not start without it. At least 32 random characters. Changing it signs everyone out. |
+| `JWT_SECRET` | — | **Yes** | Secret used to sign session tokens. The backend does not start without it, or with an example value from the templates. At least 32 random characters. Changing it signs everyone out. |
 | `JWT_ALGORITHM` | `HS256` | No | JWT signing algorithm. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` | No | **No effect.** Accepted so existing `.env` files keep working, but each sign-in sets the session lifetime (see [Authentication](../security/authentication.md)). |
 | `AI_ENCRYPTION_KEY` | empty | **Yes, in practice** | Fernet key that encrypts in the database the AI providers' API keys, the integrations' configuration (Resend, Stripe, Google) and the MFA TOTP secrets. If missing, those operations fail. |

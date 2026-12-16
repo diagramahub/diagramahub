@@ -13,6 +13,7 @@ from typing import Any, Optional
 
 from fastapi import HTTPException, status
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 from app.api.v1.ai_providers.interfaces import IAIProviderRepository
@@ -396,7 +397,13 @@ class MfaAdminService:
                 created_str,
             ]
             for col_idx, value in enumerate(row_data, 1):
-                cell = ws.cell(row=row_idx, column=col_idx, value=value)
+                cell = ws.cell(row=row_idx, column=col_idx)
+                if isinstance(value, str):
+                    # Always text, without the characters that Excel does not accept.
+                    cell.value = ILLEGAL_CHARACTERS_RE.sub("", value)
+                    cell.data_type = "s"
+                else:
+                    cell.value = value
                 cell.border = thin_border
 
         # Auto-width columns

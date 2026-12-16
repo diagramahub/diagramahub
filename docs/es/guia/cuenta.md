@@ -72,7 +72,9 @@ Al activar la MFA recibes **8 códigos de recuperación**. Úsalos si pierdes ac
 !!! warning "Los códigos solo se muestran una vez"
     Cópialos (**Copiar todos**) y guárdalos en un lugar seguro, como un gestor de contraseñas. Si los pierdes o se agotan, usa **Regenerar códigos de recuperación**: los códigos anteriores dejan de funcionar.
 
-Para desactivar un método necesitas tu contraseña actual.
+Con la MFA activa, la app pide tu contraseña actual para agregar otro método, regenerar los códigos o desactivar un método. Para cambiar de aplicación autenticadora, desactiva la actual y configura la nueva.
+
+Si entras solo con Google y no tienes contraseña, créala primero desde **Seguridad**, en tu perfil.
 
 ### Duración de la sesión
 
@@ -87,6 +89,7 @@ Para desactivar un método necesitas tu contraseña actual.
 Si el operador activó Google como proveedor, las pantallas de inicio de sesión y registro muestran **Iniciar sesión con Google**.
 
 - Si ya tenías una cuenta con el mismo correo, Google **se vincula** a esa cuenta automáticamente.
+- La primera vez, si ese correo estaba sin verificar (se verifica, por ejemplo, al restablecer tu contraseña), por seguridad se anulan la contraseña, la MFA y las API keys anteriores. Tus proyectos no cambian. Puedes crear otra contraseña con **Crear contraseña por correo**.
 - Al entrar con Google, DiagramaHub no pide su propio segundo factor: la verificación queda a cargo de tu cuenta de Google.
 - Las cuentas externas vinculadas aparecen en **Mi Perfil → Cuentas Vinculadas**.
 - Si tu cuenta solo usa Google y quieres entrar también con correo y contraseña, usa **Crear contraseña por correo**.

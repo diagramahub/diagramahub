@@ -177,6 +177,21 @@ class TestRenderDiagramEndpoint:
         finally:
             app.dependency_overrides.pop(get_kroki_client, None)
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("dtype", ["bytefield", "vega", "vegalite", "tikz", "excalidraw"])
+    async def test_kroki_engines_the_app_does_not_offer_are_rejected(
+        self, client: AsyncClient, dtype: str
+    ):
+        """Only the types the app offers are rendered."""
+        mock_client = AsyncMock()
+        app.dependency_overrides[get_kroki_client] = lambda: mock_client
+        try:
+            response = await client.post(RENDER_URL, json={"source": "test", "diagram_type": dtype})
+            assert response.status_code == 400
+            mock_client.render.assert_not_called()
+        finally:
+            app.dependency_overrides.pop(get_kroki_client, None)
+
 
 @pytest.mark.integration
 class TestRenderAbuseProtection:

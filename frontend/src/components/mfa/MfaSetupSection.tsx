@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiService from '../../services/api';
+import { useAuth } from '../../contexts/AuthContext';
 import { MfaStatusResponse } from '../../types/auth';
 import MfaEnableEmailFlow from './MfaEnableEmailFlow';
 import MfaEnableTotpFlow from './MfaEnableTotpFlow';
@@ -44,7 +45,16 @@ const StarIcon = ({ className = 'w-3.5 h-3.5' }: { className?: string }) => (
   </svg>
 );
 
+type MfaMethod = 'email' | 'totp';
+
+/** MFA change waiting for the password, which the server asks for once MFA is on. */
+type PendingChange =
+  | { kind: 'disable'; method: MfaMethod }
+  | { kind: 'enable'; method: MfaMethod }
+  | { kind: 'regenerate' };
+
 export default function MfaSetupSection() {
+  const { user } = useAuth();
   const { t } = useTranslation();
   const [status, setStatus] = useState<MfaStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,10 +65,12 @@ export default function MfaSetupSection() {
   const [showEnableEmail, setShowEnableEmail] = useState(false);
   const [showEnableTotp, setShowEnableTotp] = useState(false);
 
-  // Disable flow
-  const [disableMethod, setDisableMethod] = useState<string | null>(null);
-  const [disablePassword, setDisablePassword] = useState('');
-  const [disableLoading, setDisableLoading] = useState(false);
+  const [enablePassword, setEnablePassword] = useState<string>();
+
+  // Password confirmation
+  const [pendingChange, setPendingChange] = useState<PendingChange | null>(null);
+  const [password, setPassword] = useState('');
+  const [confirming, setConfirming] = useState(false);
 
   // Recovery codes
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
@@ -84,30 +96,72 @@ export default function MfaSetupSection() {
     setSuccess('');
   };
 
-  const handleEnableComplete = () => {
+  const closeEnableFlows = () => {
     setShowEnableEmail(false);
     setShowEnableTotp(false);
+    setEnablePassword(undefined);
+  };
+
+  const openEnableFlow = (method: MfaMethod) => {
+    if (method === 'email') setShowEnableEmail(true);
+    else setShowEnableTotp(true);
+  };
+
+  const requestChange = (change: PendingChange) => {
+    clearMessages();
+    closeEnableFlows();
+    setPassword('');
+    setPendingChange(change);
+  };
+
+  const handleEnableClick = (method: MfaMethod) => {
+    clearMessages();
+    if (status?.enabled) requestChange({ kind: 'enable', method });
+    else openEnableFlow(method);
+  };
+
+  const closePasswordForm = () => {
+    setPendingChange(null);
+    setPassword('');
+  };
+
+  const handleEnableComplete = () => {
+    closeEnableFlows();
     clearMessages();
     setLoading(true);
     loadStatus();
   };
 
-  const handleDisableMfa = async (e: React.FormEvent) => {
+  const handleConfirmChange = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!disableMethod) return;
-    setDisableLoading(true);
+    if (!pendingChange) return;
+    if (pendingChange.kind === 'enable') {
+      // The activation requests carry the password; a wrong one is reported there.
+      setEnablePassword(password);
+      openEnableFlow(pendingChange.method);
+      closePasswordForm();
+      return;
+    }
+    const disabling = pendingChange.kind === 'disable';
+    setConfirming(true);
     clearMessages();
     try {
-      await apiService.disableMfa(disablePassword, disableMethod);
-      setSuccess(t('mfa.setup.methodDisabled'));
-      setDisableMethod(null);
-      setDisablePassword('');
-      setLoading(true);
+      if (pendingChange.kind === 'disable') {
+        await apiService.disableMfa(password, pendingChange.method);
+        setSuccess(t('mfa.setup.methodDisabled'));
+        setLoading(true);
+      } else {
+        const response = await apiService.regenerateRecoveryCodes(password);
+        setRecoveryCodes(response.codes);
+        setShowRecoveryCodes(true);
+        setSuccess(t('mfa.setup.codesRegenerated'));
+      }
+      closePasswordForm();
       loadStatus();
     } catch (err: unknown) {
-      setError(apiErrorMessage(err) || t('mfa.setup.errorDisabling'));
+      setError(apiErrorMessage(err) || t(disabling ? 'mfa.setup.errorDisabling' : 'mfa.setup.errorRegenerating'));
     } finally {
-      setDisableLoading(false);
+      setConfirming(false);
     }
   };
 
@@ -123,25 +177,22 @@ export default function MfaSetupSection() {
     }
   };
 
-  const handleRegenerateCodes = async () => {
-    clearMessages();
-    try {
-      const response = await apiService.regenerateRecoveryCodes();
-      setRecoveryCodes(response.codes);
-      setShowRecoveryCodes(true);
-      setSuccess(t('mfa.setup.codesRegenerated'));
-      loadStatus();
-    } catch (err: unknown) {
-      setError(apiErrorMessage(err) || t('mfa.setup.errorRegenerating'));
-    }
-  };
-
   const hasEmail = status?.methods.includes('email') ?? false;
   const hasTotp = status?.methods.includes('totp') ?? false;
   const hasBoth = hasEmail && hasTotp;
 
   const getMethodLabel = (method: string) => {
     return method === 'email' ? t('mfa.setup.statusEmail') : t('mfa.setup.statusTotp');
+  };
+
+  const isDisable = pendingChange?.kind === 'disable';
+
+  const pendingMessage = (change: PendingChange) => {
+    if (change.kind === 'regenerate') return t('mfa.setup.confirmRegenerateMessage');
+    const method = getMethodLabel(change.method);
+    return change.kind === 'disable'
+      ? t('mfa.setup.confirmDisableMessage', { method })
+      : t('mfa.setup.confirmEnableMessage', { method });
   };
 
   if (loading) {
@@ -221,16 +272,16 @@ export default function MfaSetupSection() {
                         </button>
                       )}
                       <button
-                        onClick={() => { clearMessages(); setDisableMethod('email'); }}
+                        onClick={() => requestChange({ kind: 'disable', method: 'email' })}
                         className="text-xs text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 font-medium"
                       >
                         {t('mfa.setup.disableEmail')}
                       </button>
                     </div>
                   ) : (
-                    !showEnableEmail && !showEnableTotp && !disableMethod && (
+                    !showEnableEmail && !showEnableTotp && !pendingChange && (
                       <button
-                        onClick={() => { clearMessages(); setShowEnableEmail(true); }}
+                        onClick={() => handleEnableClick('email')}
                         className="mt-3 px-3 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-700 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
                       >
                         {t('mfa.setup.enableEmail')}
@@ -271,16 +322,16 @@ export default function MfaSetupSection() {
                         </button>
                       )}
                       <button
-                        onClick={() => { clearMessages(); setDisableMethod('totp'); }}
+                        onClick={() => requestChange({ kind: 'disable', method: 'totp' })}
                         className="text-xs text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 font-medium"
                       >
                         {t('mfa.setup.disableTotp')}
                       </button>
                     </div>
                   ) : (
-                    !showEnableEmail && !showEnableTotp && !disableMethod && (
+                    !showEnableEmail && !showEnableTotp && !pendingChange && (
                       <button
-                        onClick={() => { clearMessages(); setShowEnableTotp(true); }}
+                        onClick={() => handleEnableClick('totp')}
                         className="mt-3 px-3 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-700 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
                       >
                         {t('mfa.setup.enableTotp')}
@@ -302,7 +353,7 @@ export default function MfaSetupSection() {
                 </span>
               </div>
               <button
-                onClick={handleRegenerateCodes}
+                onClick={() => requestChange({ kind: 'regenerate' })}
                 className="text-xs text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-medium"
               >
                 {t('mfa.setup.regenerateCodes')}
@@ -310,34 +361,50 @@ export default function MfaSetupSection() {
             </div>
           )}
 
-          {/* Disable confirmation */}
-          {disableMethod && (
-            <form onSubmit={handleDisableMfa} className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg p-4">
-              <h4 className="text-sm font-semibold text-red-800 dark:text-red-300 mb-2">
-                {t('mfa.setup.confirmDisableTitle')}
+          {/* Password confirmation */}
+          {pendingChange && (
+            <form
+              onSubmit={handleConfirmChange}
+              className={`border rounded-lg p-4 ${isDisable ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700' : 'bg-gray-50 dark:bg-gray-950/50 border-gray-200 dark:border-gray-800'}`}
+            >
+              <h4 className={`text-sm font-semibold mb-2 ${isDisable ? 'text-red-800 dark:text-red-300' : 'text-gray-900 dark:text-gray-100'}`}>
+                {isDisable ? t('mfa.setup.confirmDisableTitle') : t('mfa.setup.confirmPasswordTitle')}
               </h4>
-              <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-                {t('mfa.setup.confirmDisableMessage', { method: getMethodLabel(disableMethod) })}
-              </p>
-              <input
-                type="password"
-                value={disablePassword}
-                onChange={(e) => setDisablePassword(e.target.value)}
-                placeholder={t('mfa.setup.passwordPlaceholder')}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent mb-3 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100"
-                autoFocus
-              />
+              {user?.can_change_password === false ? (
+                // Google-only account: the "create a password" button is in Account security.
+                <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">{t('mfa.setup.noPassword')}</p>
+              ) : (
+                <>
+                  <p className={`text-sm mb-3 ${isDisable ? 'text-red-700 dark:text-red-300' : 'text-gray-600 dark:text-gray-400'}`}>
+                    {pendingMessage(pendingChange)}
+                  </p>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('mfa.setup.passwordPlaceholder')}
+                    aria-label={t('mfa.setup.passwordPlaceholder')}
+                    className="input mb-3"
+                    autoFocus
+                  />
+                </>
+              )}
               <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={disableLoading || !disablePassword}
-                  className="btn btn-destructive"
-                >
-                  {disableLoading ? t('mfa.setup.disabling') : t('mfa.setup.confirmDisableTitle')}
-                </button>
+                {user?.can_change_password !== false && (
+                  <button
+                    type="submit"
+                    disabled={confirming || !password}
+                    className={`btn ${isDisable ? 'btn-destructive' : 'btn-primary'}`}
+                  >
+                    {isDisable
+                      ? t(confirming ? 'mfa.setup.disabling' : 'mfa.setup.confirmDisableTitle')
+                      : t(confirming ? 'common.loading' : 'common.confirm')}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => { setDisableMethod(null); setDisablePassword(''); }}
+                  onClick={closePasswordForm}
                   className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                 >
                   {t('common.cancel')}
@@ -349,14 +416,16 @@ export default function MfaSetupSection() {
           {/* Enable flows */}
           {showEnableEmail && (
             <MfaEnableEmailFlow
+              password={enablePassword}
               onComplete={handleEnableComplete}
-              onCancel={() => setShowEnableEmail(false)}
+              onCancel={closeEnableFlows}
             />
           )}
           {showEnableTotp && (
             <MfaEnableTotpFlow
+              password={enablePassword}
               onComplete={handleEnableComplete}
-              onCancel={() => setShowEnableTotp(false)}
+              onCancel={closeEnableFlows}
             />
           )}
         </div>

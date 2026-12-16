@@ -7,11 +7,14 @@ and JWT issuance.
 
 import logging
 import secrets
+import time
 from datetime import timedelta
 from typing import Optional
 
 from fastapi import HTTPException, status
 
+from app.api.v1.api_tokens.interfaces import IApiTokenRepository
+from app.api.v1.api_tokens.repository import ApiTokenRepository
 from app.api.v1.integrations.interfaces import IIntegrationsRepository
 from app.api.v1.integrations.schemas import VendorCategory
 from app.api.v1.oauth.interfaces import IOAuthStateRepository
@@ -32,7 +35,7 @@ from app.api.v1.subscriptions.plan_repository import PlanRepository
 from app.api.v1.subscriptions.subscription_repository import SubscriptionRepository
 from app.api.v1.users.interfaces import IUserRepository
 from app.api.v1.users.repository import UserRepository
-from app.api.v1.users.schemas import OAuthProviderEntry, UserInDB
+from app.api.v1.users.schemas import OAuthProviderEntry, UserInDB, UserRole
 from app.core.security import create_access_token, get_password_hash
 from app.core.clock import utcnow
 from app.core.log_safety import log_safe
@@ -52,6 +55,7 @@ class OAuthService:
         subscription_repository: Optional[ISubscriptionRepository] = None,
         plan_repository: Optional[IPlanRepository] = None,
         payment_provider: Optional[IPaymentProvider] = None,
+        api_token_repository: Optional[IApiTokenRepository] = None,
     ):
         """
         Initialize the OAuth service with its dependencies.
@@ -72,6 +76,8 @@ class OAuthService:
             payment_provider: Payment provider used for FREE-plan
                 provisioning; when None the Stripe provider is resolved
                 lazily from DB/env at provisioning time
+            api_token_repository: API token repository
+                (defaults to ApiTokenRepository)
         """
         self.integrations_repo = integrations_repo
         self.state_repository = (
@@ -87,6 +93,9 @@ class OAuthService:
         # None keeps the historical behavior: StripePaymentProvider is
         # resolved lazily (from DB or environment) when provisioning.
         self.payment_provider = payment_provider
+        self.api_token_repository = (
+            api_token_repository if api_token_repository is not None else ApiTokenRepository()
+        )
 
     # ── Public API ───────────────────────────────────────────────────
 
@@ -325,7 +334,8 @@ class OAuthService:
         - If no user exists: create with provider email, name, random
           password hash, and an oauth_providers entry. Also create a
           FREE subscription.
-        - If user exists but provider not linked: add provider entry.
+        - If user exists but provider not linked: add provider entry, and
+          renew its access if the email was not verified yet.
         - If user exists and provider already linked: proceed as-is.
 
         Returns:
@@ -360,6 +370,7 @@ class OAuthService:
                 # The hash above is a random placeholder nobody knows, so the
                 # account must never be asked to confirm a current password.
                 has_usable_password=False,
+                email_verified=True,
             )
             await user.insert()
 
@@ -386,6 +397,13 @@ class OAuthService:
                 provider=provider,
                 provider_user_id=user_info.provider_user_id,
             )
+            details = f"OAuth provider linked: {provider}"
+            # Administrators keep their password: an installation without email
+            # delivery could not send them a new one.
+            if not existing_user.email_ownership_proven and existing_user.role != UserRole.ADMIN:
+                await self._renew_access(existing_user)
+                details += "; unverified email: password, sessions, MFA and API keys revoked"
+            existing_user.email_verified = True
             existing_user.oauth_providers.append(provider_entry)
             existing_user.updated_at = utcnow()
             await existing_user.save()
@@ -394,10 +412,26 @@ class OAuthService:
                 EVENT_OAUTH_ACCOUNT_LINKED,
                 user_email=existing_user.email,
                 user_id=str(existing_user.id),
-                details=f"OAuth provider linked: {provider}",
+                details=details,
             )
 
         return existing_user
+
+    async def _renew_access(self, user: UserInDB) -> None:
+        """Reset password, sessions, MFA and API keys when the email gets verified.
+
+        The content stays. The caller saves the document.
+        """
+        # First, so a failure here leaves the account unlinked and is retried.
+        await self.api_token_repository.delete_by_user(str(user.id))
+        user.hashed_password = get_password_hash(secrets.token_urlsafe(32))
+        user.has_usable_password = False
+        user.password_changed_at = time.time()  # ends the open sessions
+        user.mfa_enabled = False
+        user.mfa_methods = []
+        user.mfa_default_method = None
+        user.totp_secret_encrypted = None
+        user.recovery_codes = []
 
     async def _create_free_subscription(self, user: UserInDB) -> None:
         """Create a FREE subscription for a new OAuth-created user.

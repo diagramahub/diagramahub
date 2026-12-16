@@ -16,6 +16,7 @@ from app.api.v1.mfa.repository import MfaRepository
 from app.api.v1.mfa.schemas import (
     MfaDisableRequest,
     MfaEnableTotpRequest,
+    MfaPasswordRequest,
     MfaResendRequest,
     MfaResendResponse,
     MfaSetDefaultMethodRequest,
@@ -102,12 +103,15 @@ async def _get_user_by_email(email: str) -> UserInDB:
 async def setup_totp(
     current_user_email: Annotated[str, Depends(get_current_user_email)],
     mfa_service: Annotated[MfaService, Depends(_get_mfa_service)],
+    request: MfaPasswordRequest | None = None,
 ) -> MfaSetupTotpResponse:
     """Generate a TOTP secret and QR code for the authenticated user.
 
     The user must verify a code via ``/mfa/enable-totp`` to complete activation.
+    Requires the password when MFA is already enabled.
     """
     user = await _get_user_by_email(current_user_email)
+    await mfa_service.authorize_change(user, request.password if request else None)
     result = await mfa_service.setup_totp(str(user.id), user.email)
     return MfaSetupTotpResponse(**result)
 
@@ -121,8 +125,10 @@ async def enable_totp(
     """Activate TOTP MFA by verifying a code from the authenticator app.
 
     Returns recovery codes on success, or a success message if codes already exist.
+    Requires the password when MFA is already enabled.
     """
     user = await _get_user_by_email(current_user_email)
+    await mfa_service.authorize_change(user, request.password)
 
     # The secret must be passed from the setup step. Since the setup step
     # returns the secret to the client and it is not yet persisted, the
@@ -180,9 +186,14 @@ async def enable_email_mfa(
     current_user_email: Annotated[str, Depends(get_current_user_email)],
     mfa_service: Annotated[MfaService, Depends(_get_mfa_service)],
     lang: Annotated[str, Depends(_extract_lang)],
+    request: MfaPasswordRequest | None = None,
 ) -> dict:
-    """Initiate email MFA activation by sending a verification code."""
+    """Initiate email MFA activation by sending a verification code.
+
+    Requires the password when MFA is already enabled.
+    """
     user = await _get_user_by_email(current_user_email)
+    await mfa_service.authorize_change(user, request.password if request else None)
     result = await mfa_service.enable_email_mfa(str(user.id), user.email)
 
     # Send the code via email
@@ -201,8 +212,10 @@ async def verify_email_activation(
     """Confirm email MFA activation with the verification code.
 
     Returns recovery codes on success, or a success message if codes already exist.
+    Requires the password when MFA is already enabled.
     """
     user = await _get_user_by_email(current_user_email)
+    await mfa_service.authorize_change(user, request.password)
     result = await mfa_service.verify_email_activation(str(user.id), request.code)
 
     # Same ordering rule as TOTP: the method is active by now, whether or not new
@@ -225,7 +238,7 @@ async def disable_mfa(
 ) -> dict:
     """Disable a specific MFA method. Requires password confirmation."""
     user = await _get_user_by_email(current_user_email)
-    await mfa_service.disable_mfa(str(user.id), request.password, request.method)
+    await mfa_service.disable_mfa(user, request.password, request.method)
 
     from app.api.v1.users.audit_log import log_event, EVENT_MFA_DISABLED
 
@@ -254,8 +267,9 @@ async def get_mfa_status(
 async def regenerate_recovery_codes(
     current_user_email: Annotated[str, Depends(get_current_user_email)],
     mfa_service: Annotated[MfaService, Depends(_get_mfa_service)],
+    request: MfaPasswordRequest | None = None,
 ) -> RecoveryCodesResponse:
-    """Regenerate recovery codes, invalidating all previous ones."""
+    """Regenerate recovery codes, invalidating all previous ones. Requires the password."""
     user = await _get_user_by_email(current_user_email)
 
     if not user.mfa_enabled:
@@ -264,6 +278,7 @@ async def regenerate_recovery_codes(
             detail="MFA no está habilitado",
         )
 
+    await mfa_service.authorize_change(user, request.password if request else None)
     codes = await mfa_service.regenerate_recovery_codes(str(user.id))
     return RecoveryCodesResponse(codes=codes)
 

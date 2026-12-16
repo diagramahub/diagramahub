@@ -7,21 +7,20 @@ import time
 from typing import Optional
 
 from app.api.v1.users.interfaces import IUserRepository
-from app.api.v1.users.schemas import UserCreate, UserInDB, UserUpdate
+from app.api.v1.users.schemas import UserCreate, UserInDB, UserRole, UserUpdate
 from app.core.security import get_password_hash
 
 
 class UserRepository(IUserRepository):
     """Concrete implementation of user repository using MongoDB."""
 
-    async def create(self, user_data: UserCreate) -> UserInDB:
-        """Create a new user in the database."""
+    async def create(self, user_data: UserCreate, role: UserRole = UserRole.USER) -> UserInDB:
+        """Create a new active user in the database with the given role."""
         user = UserInDB(
             email=user_data.email,
             hashed_password=get_password_hash(user_data.password),
             full_name=user_data.full_name,
-            is_active=user_data.is_active,
-            role=user_data.role,
+            role=role,
             has_usable_password=True,
         )
         await user.insert()
@@ -84,6 +83,16 @@ class UserRepository(IUserRepository):
         user.hashed_password = hashed_password
         user.password_changed_at = time.time()
         user.has_usable_password = True
+        await user.save()
+        return True
+
+    async def mark_email_verified(self, user_id: str) -> bool:
+        """Record that the owner of the mailbox proved it."""
+        user = await self.get_by_id(user_id)
+        if not user:
+            return False
+
+        user.email_verified = True
         await user.save()
         return True
 

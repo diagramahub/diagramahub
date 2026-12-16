@@ -64,14 +64,15 @@ class UserBase(BaseModel):
 
     email: EmailStr
     full_name: Optional[str] = None
-    is_active: bool = True
     profile_picture: Optional[str] = None  # Base64 encoded image
     timezone: Optional[str] = "UTC"  # User's preferred timezone
-    role: UserRole = UserRole.USER  # User role (admin or user)
 
 
 class UserCreate(UserBase):
-    """Schema for user registration."""
+    """Schema for user registration: only the fields a person fills in.
+
+    The service sets the rest (role, status).
+    """
 
     password: str = Field(..., min_length=12, max_length=128)
 
@@ -148,6 +149,10 @@ class UserInDB(Document):
     # the change-password form from a legitimate user.
     has_usable_password: bool = True
 
+    # Set by an OAuth sign-in with a verified email, or by a code or link read
+    # from the inbox.
+    email_verified: bool = False
+
     # MFA fields (all with defaults for backward compatibility)
     mfa_enabled: bool = False
     mfa_methods: list[str] = []  # ["email", "totp"] — active methods
@@ -212,6 +217,16 @@ class UserInDB(Document):
         except (TypeError, ValueError):
             # Mixed tz-aware and tz-naive timestamps, or no entries: fail safe.
             return False
+
+    @property
+    def email_ownership_proven(self) -> bool:
+        """Whether the email of this account has been verified.
+
+        Documents written before ``email_verified`` existed count as verified when
+        they were created by an OAuth sign-in or have email MFA, whose activation
+        code was read from the inbox.
+        """
+        return self.email_verified or "email" in self.mfa_methods or self.is_oauth_only
 
     @property
     def can_change_password(self) -> bool:

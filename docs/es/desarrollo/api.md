@@ -46,9 +46,9 @@ Las rutas están relativas a `/api/v1`. **Público** = sin token; **Usuario** = 
 |---|---|---|
 | POST | `/mfa/verify`, `/mfa/switch-method`, `/mfa/resend-email-code` | Durante el login (`mfa_token` en el cuerpo) |
 | GET | `/mfa/status` | Usuario |
-| POST | `/mfa/setup-totp`, `/mfa/enable-totp` | Usuario |
-| POST | `/mfa/enable-email`, `/mfa/verify-email-activation` | Usuario |
-| POST | `/mfa/disable`, `/mfa/regenerate-recovery-codes` | Usuario |
+| POST | `/mfa/setup-totp`, `/mfa/enable-totp` | Usuario (contraseña si ya hay MFA activo) |
+| POST | `/mfa/enable-email`, `/mfa/verify-email-activation` | Usuario (contraseña si ya hay MFA activo) |
+| POST | `/mfa/disable`, `/mfa/regenerate-recovery-codes` | Usuario, con contraseña |
 | PUT | `/mfa/default-method` | Usuario |
 | GET | `/mfa/admin/users`, `/mfa/admin/users/export` | Admin |
 | POST | `/mfa/admin/users/{user_id}/reset-mfa` | Admin |

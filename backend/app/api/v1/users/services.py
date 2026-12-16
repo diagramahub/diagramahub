@@ -21,6 +21,7 @@ from app.api.v1.users.schemas import (
     UserUpdate,
     UserInDB,
     UserResponse,
+    UserRole,
 )
 from app.api.v1.mfa.interfaces import IMfaRepository
 from app.api.v1.mfa.repository import MfaRepository
@@ -124,15 +125,12 @@ class UserService:
                 detail="User with this email already exists",
             )
 
-        # Check if this is the first user
+        # The first user (installation) is the admin; everyone else is a regular
+        # user.
         user_count = await self.repository.count_users()
-        if user_count == 0:
-            # First user is automatically admin
-            from app.api.v1.users.schemas import UserRole
+        role = UserRole.ADMIN if user_count == 0 else UserRole.USER
 
-            user_data.role = UserRole.ADMIN
-
-        user = await self.repository.create(user_data)
+        user = await self.repository.create(user_data, role=role)
 
         # Create FREE subscription for new user (skip for admin)
         if user.role != "admin":
@@ -462,6 +460,8 @@ class UserService:
         # update_password also stamps password_changed_at, invalidating existing JWTs.
         await self.repository.update_password(str(user.id), new_hashed_password)
         await self.repository.clear_reset_token(reset_data.email)
+        # The token was read from the inbox.
+        await self.repository.mark_email_verified(str(user.id))
 
         # Audit log
         from app.api.v1.users.audit_log import log_event, EVENT_PASSWORD_RESET_CONFIRMED

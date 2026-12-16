@@ -46,9 +46,9 @@ Routes are relative to `/api/v1`. **Public** = no token; **User** = JWT; **Admin
 |---|---|---|
 | POST | `/mfa/verify`, `/mfa/switch-method`, `/mfa/resend-email-code` | During login (`mfa_token` in the body) |
 | GET | `/mfa/status` | User |
-| POST | `/mfa/setup-totp`, `/mfa/enable-totp` | User |
-| POST | `/mfa/enable-email`, `/mfa/verify-email-activation` | User |
-| POST | `/mfa/disable`, `/mfa/regenerate-recovery-codes` | User |
+| POST | `/mfa/setup-totp`, `/mfa/enable-totp` | User (password if MFA is already on) |
+| POST | `/mfa/enable-email`, `/mfa/verify-email-activation` | User (password if MFA is already on) |
+| POST | `/mfa/disable`, `/mfa/regenerate-recovery-codes` | User, with password |
 | PUT | `/mfa/default-method` | User |
 | GET | `/mfa/admin/users`, `/mfa/admin/users/export` | Admin |
 | POST | `/mfa/admin/users/{user_id}/reset-mfa` | Admin |

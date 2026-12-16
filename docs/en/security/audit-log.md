@@ -44,7 +44,7 @@ If writing to the log fails, the error goes to the server logs and the user's op
 | `password_reset_confirmed` | The password was reset with the emailed link |
 | `oauth_login_success` | Successful sign-in with an OAuth provider |
 | `oauth_login_failed` | An OAuth sign-in failed (for example, unverified email or token validation) |
-| `oauth_account_linked` | An existing account was linked to an OAuth provider |
+| `oauth_account_linked` | An existing account was linked to an OAuth provider (`details` says whether previous access was revoked) |
 | `account_deleted` | The user deleted their account |
 | `ai_provider_added` / `ai_provider_updated` / `ai_provider_removed` | The user added, changed or removed an AI provider (`details`: provider, or index and changed field names; never the key) |
 | `shared_link_created` / `shared_link_updated` / `shared_link_revoked` | A share link was created, changed or revoked (`details`: diagram or link id, access type, changed fields) |

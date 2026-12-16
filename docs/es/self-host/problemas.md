@@ -15,6 +15,11 @@ bash verify-installation.sh
     (ver [Configuración](configuracion.md#seguridad)) y recrea el contenedor:
     `docker-compose up -d backend`.
 
+??? failure "El backend no arranca: `JWT_SECRET is empty or a template value`"
+    `backend/.env` conserva el valor de ejemplo y cada instalación necesita el suyo.
+    Genera uno con `openssl rand -base64 32`, guárdalo en
+    `backend/.env` y recrea el contenedor. Se cierran todas las sesiones; no se pierden datos.
+
 ??? failure "No conecta a MongoDB"
     === "MongoDB local (contenedor)"
 

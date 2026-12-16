@@ -21,7 +21,15 @@ def _validate_mfa_method(v: str) -> str:
     return v
 
 
-class MfaVerifyEmailActivationRequest(BaseModel):
+class MfaPasswordRequest(BaseModel):
+    """Password confirmation, needed for any MFA change once MFA is enabled."""
+
+    password: Optional[str] = Field(
+        default=None, description="Current account password (required once MFA is enabled)"
+    )
+
+
+class MfaVerifyEmailActivationRequest(MfaPasswordRequest):
     """Request to confirm MFA email activation with the verification code."""
 
     code: str = Field(..., min_length=6, max_length=6, description="6-digit verification code")
@@ -42,7 +50,7 @@ class MfaSetupTotpResponse(BaseModel):
     secret_key: str = Field(..., description="TOTP secret key in plain text for manual entry")
 
 
-class MfaEnableTotpRequest(BaseModel):
+class MfaEnableTotpRequest(MfaPasswordRequest):
     """Request to activate TOTP MFA with a verification code from the authenticator app."""
 
     code: str = Field(..., min_length=6, max_length=6, description="6-digit TOTP verification code")

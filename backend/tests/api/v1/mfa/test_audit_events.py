@@ -94,7 +94,9 @@ class TestSecondMethodAuditTrail:
         assert entries[0].details == "method: totp"
 
     @pytest.mark.asyncio
-    async def test_adding_email_mfa_after_totp_is_recorded(self, authenticated_client: AsyncClient):
+    async def test_adding_email_mfa_after_totp_is_recorded(
+        self, authenticated_client: AsyncClient, registered_user: dict
+    ):
         """The email activation route shares the ordering rule."""
         setup = await authenticated_client.post("/api/v1/mfa/setup-totp")
         secret = setup.json()["secret_key"]
@@ -105,13 +107,15 @@ class TestSecondMethodAuditTrail:
         assert first.status_code == 200
         assert first.json()["codes"]  # the first method issues the codes
 
+        # MFA is already on, so a second method needs the password.
+        password = {"password": registered_user["password"]}
         with patch("app.api.v1.mfa.routes._send_mfa_email", new=AsyncMock()) as send_email:
-            start = await authenticated_client.post("/api/v1/mfa/enable-email")
+            start = await authenticated_client.post("/api/v1/mfa/enable-email", json=password)
         assert start.status_code == 200
         emailed_code = send_email.await_args.args[1]
 
         activated = await authenticated_client.post(
-            "/api/v1/mfa/verify-email-activation", json={"code": emailed_code}
+            "/api/v1/mfa/verify-email-activation", json={"code": emailed_code, **password}
         )
 
         assert activated.status_code == 200
