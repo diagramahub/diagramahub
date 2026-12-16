@@ -1,12 +1,15 @@
 # Weekly dependency update pull requests. Minor and patch updates are grouped
 # per ecosystem; major updates arrive one per pull request so each can be
-# reviewed (see VERSIONING.md: majors land in MINOR releases).
+# reviewed (see VERSIONING.md: majors land in MINOR releases). The cooldown skips
+# versions published in the last week.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       frontend-minor-patch:
@@ -16,6 +19,8 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       backend-minor-patch:
@@ -25,6 +30,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
@@ -33,8 +40,12 @@ updates:
     directories: [/backend, /frontend]
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: docker-compose
     directories: [/deploy/local-full, /deploy/external-mongodb]
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7

@@ -197,7 +197,10 @@ def get_password_hash(password: str) -> str:
 
 def decode_access_token(token: str) -> dict[str, Any]:
     """
-    Decode and verify JWT token.
+    Decode and verify a session JWT.
+
+    Session tokens have no ``type`` claim; special-purpose tokens (e.g.
+    ``mfa_temp``) carry one and have their own decoder.
 
     Args:
         token: JWT token to decode
@@ -206,9 +209,12 @@ def decode_access_token(token: str) -> dict[str, Any]:
         Decoded token payload
 
     Raises:
-        jwt.PyJWTError: If token is invalid or expired
+        jwt.PyJWTError: If token is invalid, expired or not a session token
     """
-    return jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+    payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+    if "type" in payload:
+        raise jwt.InvalidTokenError("Not a session token")
+    return payload
 
 
 # --- MFA Security Functions ---

@@ -331,7 +331,7 @@ sudo certbot --nginx -d diagramahub.tudominio.com -d api.diagramahub.tudominio.c
 
 - **JWT_SECRET**: Usa un string aleatorio fuerte de al menos 32 caracteres.
 - **AI_ENCRYPTION_KEY**: Genera una clave Fernet; cifra las API keys de IA, las integraciones y los secretos MFA. Respáldala junto con la base de datos.
-- **MongoDB**: Si usas MongoDB local, asegúrate de que el puerto 27017 **NO** esté expuesto a internet (usa firewall).
+- **MongoDB**: El MongoDB local no tiene contraseña, por eso `local-full` publica el puerto 27017 solo en `127.0.0.1`. No lo publiques en otras interfaces: los puertos que publica Docker se saltan firewalls como UFW.
 - **CORS**: Configura `BACKEND_CORS_ORIGINS` solo con los orígenes necesarios.
 - **Backups**: Respalda regularmente el volumen `mongodb_data`.
 

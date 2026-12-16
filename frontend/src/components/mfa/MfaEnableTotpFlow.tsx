@@ -6,11 +6,13 @@ import RecoveryCodesModal from './RecoveryCodesModal';
 import { apiErrorMessage } from '../../utils/apiError';
 
 interface MfaEnableTotpFlowProps {
+  /** Confirmed password; needed when MFA is already enabled. */
+  password?: string;
   onComplete: () => void;
   onCancel: () => void;
 }
 
-export default function MfaEnableTotpFlow({ onComplete, onCancel }: MfaEnableTotpFlowProps) {
+export default function MfaEnableTotpFlow({ password, onComplete, onCancel }: MfaEnableTotpFlowProps) {
   const { t } = useTranslation();
   const [setupData, setSetupData] = useState<MfaSetupTotpResponse | null>(null);
   const [code, setCode] = useState('');
@@ -24,7 +26,7 @@ export default function MfaEnableTotpFlow({ onComplete, onCancel }: MfaEnableTot
   useEffect(() => {
     const fetchSetup = async () => {
       try {
-        const data = await apiService.setupTotp();
+        const data = await apiService.setupTotp(password);
         setSetupData(data);
       } catch (err: unknown) {
         setError(apiErrorMessage(err) || t('mfa.totp.errorSetup'));
@@ -33,7 +35,7 @@ export default function MfaEnableTotpFlow({ onComplete, onCancel }: MfaEnableTot
       }
     };
     fetchSetup();
-  }, [t]);
+  }, [t, password]);
 
   const handleCopySecret = async () => {
     if (!setupData) return;
@@ -59,7 +61,7 @@ export default function MfaEnableTotpFlow({ onComplete, onCancel }: MfaEnableTot
     setLoading(true);
     setError('');
     try {
-      const response = await apiService.enableTotp(code);
+      const response = await apiService.enableTotp(code, password);
       if (response.codes && response.codes.length > 0) {
         setRecoveryCodes(response.codes);
         setShowRecoveryCodes(true);
@@ -101,6 +103,16 @@ export default function MfaEnableTotpFlow({ onComplete, onCancel }: MfaEnableTot
           <div className="mb-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
             <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
           </div>
+        )}
+
+        {!setupData && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+          >
+            {t('mfa.totp.cancel')}
+          </button>
         )}
 
         {setupData && (

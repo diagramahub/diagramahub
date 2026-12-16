@@ -61,6 +61,7 @@ Uso desde la app: [Compartir diagramas](../guia/compartir.md).
 - **Límites de plan** (`max_projects`, `max_diagrams`): se verifican en el servidor al crear recursos; el cliente no puede saltárselos.
 - **Aislamiento por proyecto**: un diagrama solo puede guardarse en carpetas de su propio proyecto; una carpeta de otro proyecto responde como inexistente, sin revelar que existe.
 - **Tamaño de petición**: 5 MB por defecto (`MAX_REQUEST_BODY_BYTES`); las importaciones de proyecto aceptan hasta 20 MB, con un máximo de 500 archivos y 50 MB descomprimidos.
+- **Render aislado**: Kroki corre en una red interna, sin acceso a MongoDB ni a internet, y solo recibe PlantUML, D2 y DBML. Los iconos de D2 los descarga el backend, únicamente de `icons.terrastruct.com`, sin seguir redirecciones y con límites de tamaño, cantidad y tiempo.
 - **Rate limits por uso**: render de diagramas en el servidor (60/min por IP), exportaciones e importaciones de proyectos (por usuario).
 - **Webhooks de Stripe**: la firma se valida antes de procesar cualquier evento, y cada evento se
   aplica una sola vez (una entrega repetida se reconoce como duplicada por su `event_id`).

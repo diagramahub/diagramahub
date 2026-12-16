@@ -79,7 +79,7 @@ Cada usuario puede activar uno o ambos métodos desde su perfil (ver [Tu cuenta 
 
 - Con ambos métodos activos, el usuario elige cuál es el **predeterminado** y puede usar el otro al iniciar sesión.
 - Al activar MFA se generan **8 códigos de recuperación** de un solo uso (10 caracteres). Se muestran una sola vez y se guardan hasheados. Al usar el último, la app avisa para generar nuevos.
-- Desactivar un método requiere confirmar la contraseña.
+- Con MFA activo, agregar o desactivar un método y regenerar los códigos requiere confirmar la contraseña. La primera activación no la pide.
 - Un administrador puede **restablecer el MFA** de un usuario que perdió acceso a sus factores; la acción queda auditada como `admin_mfa_reset`.
 - Un administrador puede **bloquear** una cuenta: no puede iniciar sesión (tampoco con Google) y sus sesiones abiertas y API keys dejan de funcionar en la siguiente petición. Ver [Usuarios](../self-host/usuarios.md).
 
@@ -91,6 +91,7 @@ El administrador activa Google como proveedor desde **Integraciones** (ver [Inte
 - **Validación del ID token**: firma, emisor (`issuer`), audiencia (`client_id`) y expiración.
 - **Solo correos verificados**: si Google no marca el correo como verificado, el acceso se rechaza y se audita.
 - **Vinculación automática por correo**: si ya existe una cuenta con ese correo, se vincula a Google (evento `oauth_account_linked`); si no existe, se crea con el plan gratuito.
+- **Verificación del correo al vincular**: la primera vez que se vincula Google a una cuenta con el correo sin verificar, se renuevan sus accesos: se anulan la contraseña, las sesiones abiertas, el MFA y las API keys anteriores, y los proyectos se conservan. El correo queda verificado al entrar con Google, al restablecer la contraseña por correo o al activar MFA por email. Los administradores conservan su contraseña.
 - La sesión OAuth dura 5 días y **no pide el segundo factor de DiagramaHub**: la verificación queda a cargo de Google.
 
 ## Roles

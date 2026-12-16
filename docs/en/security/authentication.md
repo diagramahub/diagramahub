@@ -79,7 +79,7 @@ Each user can enable one or both methods from their profile (see [Your account a
 
 - With both methods active, the user picks the **default** one and can use the other one at sign-in.
 - Enabling MFA generates **8 single-use recovery codes** (10 characters). They are shown only once and stored hashed. When the last one is used, the app reminds the user to generate new ones.
-- Disabling a method requires confirming the password.
+- With MFA on, adding or disabling a method and regenerating the codes requires confirming the password. The first activation does not ask for it.
 - An administrator can **reset the MFA** of a user who lost access to their factors; the action is audited as `admin_mfa_reset`.
 - An administrator can **block** an account: it can't sign in (with Google either), and its open sessions and API keys stop working on their next request. See [Users](../self-host/users.md).
 
@@ -91,6 +91,7 @@ The administrator enables Google as a provider under **Integrations** (see [Inte
 - **ID token validation**: signature, issuer, audience (`client_id`) and expiration.
 - **Verified emails only**: if Google doesn't mark the email as verified, access is denied and audited.
 - **Automatic linking by email**: if an account with that email already exists, it is linked to Google (`oauth_account_linked` event); otherwise a new account is created on the free plan.
+- **Email verification when linking**: the first time Google is linked to an account with an unverified email, its access is renewed: the previous password, open sessions, MFA and API keys are revoked, and the projects are kept. The email is verified by signing in with Google, resetting the password by email or enabling email MFA. Administrators keep their password.
 - The OAuth session lasts 5 days and **doesn't ask for DiagramaHub's second factor**: verification is left to Google.
 
 ## Roles

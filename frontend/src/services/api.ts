@@ -1023,23 +1023,24 @@ class ApiService {
   // MFA API
   // ============================================================================
 
-  async setupTotp(): Promise<MfaSetupTotpResponse> {
-    const response = await this.api.post<MfaSetupTotpResponse>('/api/v1/mfa/setup-totp');
+  // `password` is required by every MFA change once MFA is enabled.
+  async setupTotp(password?: string): Promise<MfaSetupTotpResponse> {
+    const response = await this.api.post<MfaSetupTotpResponse>('/api/v1/mfa/setup-totp', { password });
     return response.data;
   }
 
-  async enableTotp(code: string, setAsDefault?: boolean): Promise<RecoveryCodesResponse> {
-    const response = await this.api.post<RecoveryCodesResponse>('/api/v1/mfa/enable-totp', { code, set_as_default: setAsDefault });
+  async enableTotp(code: string, password?: string): Promise<RecoveryCodesResponse> {
+    const response = await this.api.post<RecoveryCodesResponse>('/api/v1/mfa/enable-totp', { code, password });
     return response.data;
   }
 
-  async enableEmailMfa(): Promise<{ message: string }> {
-    const response = await this.api.post<{ message: string }>('/api/v1/mfa/enable-email');
+  async enableEmailMfa(password?: string): Promise<{ message: string }> {
+    const response = await this.api.post<{ message: string }>('/api/v1/mfa/enable-email', { password });
     return response.data;
   }
 
-  async verifyEmailActivation(code: string): Promise<RecoveryCodesResponse> {
-    const response = await this.api.post<RecoveryCodesResponse>('/api/v1/mfa/verify-email-activation', { code });
+  async verifyEmailActivation(code: string, password?: string): Promise<RecoveryCodesResponse> {
+    const response = await this.api.post<RecoveryCodesResponse>('/api/v1/mfa/verify-email-activation', { code, password });
     return response.data;
   }
 
@@ -1078,8 +1079,8 @@ class ApiService {
     return response.data;
   }
 
-  async regenerateRecoveryCodes(): Promise<RecoveryCodesResponse> {
-    const response = await this.api.post<RecoveryCodesResponse>('/api/v1/mfa/regenerate-recovery-codes');
+  async regenerateRecoveryCodes(password: string): Promise<RecoveryCodesResponse> {
+    const response = await this.api.post<RecoveryCodesResponse>('/api/v1/mfa/regenerate-recovery-codes', { password });
     return response.data;
   }
 

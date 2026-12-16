@@ -57,6 +57,7 @@ class MfaRepository(IMfaRepository):
         if "email" not in user.mfa_methods:
             user.mfa_methods.append("email")
         user.mfa_enabled = True
+        user.email_verified = True  # the activation code was read from the inbox
         await user.save()
         return True
 

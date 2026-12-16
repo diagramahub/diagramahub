@@ -21,8 +21,9 @@ exponerla a internet, conectar servicios externos y mantenerla al día.
 
 ## Servicios
 
-Una instalación tiene cuatro servicios en la red Docker `diagramahub-network`. Kroki no
-publica ningún puerto: solo el backend habla con él.
+Una instalación tiene cuatro servicios. Kroki corre en su propia red interna
+(`kroki-network`): no publica ningún puerto, solo el backend habla con él y no tiene salida
+hacia MongoDB ni internet.
 
 ```mermaid
 flowchart LR
@@ -30,9 +31,12 @@ flowchart LR
     U -->|":5172 /api/v1"| B[backend<br/>FastAPI]
     subgraph net [diagramahub-network]
         F
-        B -->|"http://kroki:8000"| K[kroki<br/>PlantUML · D2 · DBML]
         B -->|MONGO_URI| M[(mongodb<br/>MongoDB 8)]
     end
+    subgraph knet [kroki-network]
+        K[kroki<br/>PlantUML · D2 · DBML]
+    end
+    B -->|"http://kroki:8000"| K
     B -.->|opcional| X[Resend · Stripe · Google OAuth<br/>proveedores de IA · Sentry]
 ```
 

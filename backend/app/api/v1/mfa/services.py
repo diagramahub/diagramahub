@@ -19,6 +19,7 @@ from app.api.v1.mfa.interfaces import IMfaRepository
 from app.api.v1.mfa.totp_service import TotpService
 from app.api.v1.users.interfaces import IUserRepository
 from app.api.v1.users.repository import UserRepository
+from app.api.v1.users.schemas import UserInDB
 from app.core.security import (
     create_access_token,
     decode_mfa_temp_token,
@@ -63,6 +64,49 @@ class MfaService:
         self.user_repository = user_repository if user_repository is not None else UserRepository()
 
     # ------------------------------------------------------------------
+    # Password confirmation
+    # ------------------------------------------------------------------
+
+    async def authorize_change(self, user: UserInDB, password: str | None) -> None:
+        """Require the password for any MFA change on an account that has MFA on.
+
+        The first activation needs no password, so accounts that only sign in
+        with a provider can enable MFA.
+
+        Args:
+            user: The authenticated user.
+            password: The password sent to confirm the change, if any.
+
+        Raises:
+            HTTPException 400: If the password is missing.
+            HTTPException 403: If it is wrong, or the account has no password.
+        """
+        if user.mfa_enabled:
+            await self._confirm_password(user, password)
+
+    async def _confirm_password(self, user: UserInDB, password: str | None) -> None:
+        """Raise unless ``password`` is the user's current password."""
+        if password and await self.repository.verify_password(str(user.id), password):
+            return
+        if user.is_oauth_only:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "Esta cuenta inicia sesión con un proveedor externo y no tiene contraseña. "
+                    "Usa 'olvidé mi contraseña' para crear una y confirmar este cambio."
+                ),
+            )
+        if not password:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Confirma tu contraseña para cambiar la configuración MFA",
+            )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Contraseña incorrecta",
+        )
+
+    # ------------------------------------------------------------------
     # TOTP setup & activation
     # ------------------------------------------------------------------
 
@@ -79,7 +123,18 @@ class MfaService:
 
         Returns:
             Dict with ``qr_code_base64`` and ``secret_key``.
+
+        Raises:
+            HTTPException 400: If TOTP is already active. Saving a new secret would
+                replace the working one before the user proves they hold the new one.
         """
+        mfa_data = await self.repository.get_mfa_data(user_id)
+        if mfa_data and "totp" in mfa_data.get("mfa_methods", []):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="La aplicación autenticadora ya está activa. Desactívala antes de configurar otra",
+            )
+
         secret = TotpService.generate_secret()
         uri = TotpService.generate_qr_uri(secret, email)
         qr_base64 = TotpService.generate_qr_base64(uri)
@@ -247,32 +302,20 @@ class MfaService:
     # Disable MFA
     # ------------------------------------------------------------------
 
-    async def disable_mfa(self, user_id: str, password: str, method: str) -> None:
+    async def disable_mfa(self, user: UserInDB, password: str, method: str) -> None:
         """Disable a specific MFA method after verifying the user's password.
 
         Args:
-            user_id: The user's ID.
+            user: The authenticated user.
             password: The user's current password for confirmation.
             method: MFA method to disable (``"email"`` or ``"totp"``).
 
         Raises:
-            HTTPException 403: If the password is incorrect.
-            HTTPException 404: If the user is not found.
+            HTTPException 400: If the password is missing.
+            HTTPException 403: If it is wrong, or the account has no password.
         """
-        password_valid = await self.repository.verify_password(user_id, password)
-        if password_valid is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Usuario no encontrado",
-            )
-
-        if not password_valid:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Contraseña incorrecta",
-            )
-
-        await self.repository.disable_mfa(user_id, method)
+        await self._confirm_password(user, password)
+        await self.repository.disable_mfa(str(user.id), method)
 
     # ------------------------------------------------------------------
     # MFA code verification (login flow)

@@ -2,7 +2,7 @@
 
 Ideas de funcionalidades potentes para llevar Diagrama Hub al siguiente nivel.
 
-**Estado** (revisado contra el código de la versión 0.9.2):
+**Estado** (revisado contra el código de la versión 0.9.3):
 
 - ✅ Implementado
 - 🟡 Parcial: existe algo relacionado, pero no lo que describe la idea
@@ -20,6 +20,12 @@ Ideas de funcionalidades potentes para llevar Diagrama Hub al siguiente nivel.
 - ⬜ Node 26 en la imagen del frontend (ya no trae `corepack`: instalar pnpm de otra forma), junto con `@types/node` 26
 - ⬜ Python 3.15 en la imagen del backend (hoy `pyproject.toml` acepta `<3.14`)
 - ⬜ Evaluar MongoDB 8.2 (por ahora se mantiene 8.0, la versión mayor con soporte largo)
+
+### 0.9.3 (completado)
+
+- ✅ Versión de seguridad: cuentas y sesiones, cambios de MFA, vinculación con Google y revisión de la configuración
+- ✅ Kroki 0.38.0 en una red interna; iconos de D2 incrustados por el backend
+- ✅ Dependencias menores del backend y el frontend
 
 ### 0.9.2 (completado)
 

@@ -3,9 +3,19 @@ Core configuration module for Diagramahub backend.
 Manages environment variables and application settings.
 """
 
+import logging
+import re
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger(__name__)
+
+# Placeholders our templates and docs show as JWT_SECRET: each installation needs
+# its own value.
+_PUBLISHED_JWT_SECRET = re.compile(r"<.*>|your[-_].*|tu[-_]secret.*|.*change[-_]this.*", re.I)
+MIN_JWT_SECRET_LENGTH = 32
 
 
 class Settings(BaseSettings):
@@ -13,7 +23,7 @@ class Settings(BaseSettings):
 
     # Project Info
     PROJECT_NAME: str = "Diagramahub"
-    VERSION: str = "0.9.2"
+    VERSION: str = "0.9.3"
     API_V1_PREFIX: str = "/api/v1"
 
     # Global request body limit (bytes). Generous on purpose: freehand
@@ -52,6 +62,23 @@ class Settings(BaseSettings):
     # Security
     JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
+
+    @field_validator("JWT_SECRET")
+    @classmethod
+    def _refuse_published_jwt_secret(cls, value: str) -> str:
+        """Refuse template values; warn about short ones so upgrades keep starting."""
+        if not value.strip() or _PUBLISHED_JWT_SECRET.fullmatch(value.strip()):
+            raise ValueError(
+                "JWT_SECRET is empty or a template value. Set a random one, "
+                "e.g. the output of: openssl rand -base64 32"
+            )
+        if len(value) < MIN_JWT_SECRET_LENGTH:
+            logger.warning(
+                "JWT_SECRET is shorter than 32 characters; "
+                "replace it (every session will be signed out)"
+            )
+        return value
+
     # Unused: session lifetimes are fixed in the login flows (see users/ and
     # oauth/). Kept so existing .env files that still set it keep loading.
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30

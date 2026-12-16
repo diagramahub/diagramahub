@@ -53,34 +53,8 @@ class IKrokiClient(ABC):
 class KrokiClient(IKrokiClient):
     """Concrete HTTP client for the Kroki rendering service."""
 
-    SUPPORTED_DIAGRAM_TYPES: list[str] = [
-        "actdiag",
-        "blockdiag",
-        "bpmn",
-        "bytefield",
-        "c4plantuml",
-        "d2",
-        "dbml",
-        "ditaa",
-        "erd",
-        "excalidraw",
-        "graphviz",
-        "nomnoml",
-        "nwdiag",
-        "packetdiag",
-        "pikchr",
-        "plantuml",
-        "rackdiag",
-        "seqdiag",
-        "structurizr",
-        "svgbob",
-        "symbolator",
-        "umlet",
-        "vega",
-        "vegalite",
-        "wavedrom",
-        "wireviz",
-    ]
+    # Only the types the app offers.
+    SUPPORTED_DIAGRAM_TYPES: list[str] = ["d2", "dbml", "plantuml"]
 
     def __init__(self, base_url: str, timeout: float = 30.0) -> None:
         """

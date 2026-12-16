@@ -2,6 +2,7 @@
 Concrete implementation of prompt history repository.
 """
 
+import re
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -54,7 +55,7 @@ class PromptHistoryRepository(IPromptHistoryRepository):
         if diagram_id:
             query["diagram_id"] = diagram_id
         if search:
-            query["prompt_text"] = {"$regex": search, "$options": "i"}
+            query["prompt_text"] = {"$regex": re.escape(search), "$options": "i"}
 
         entries = (
             await PromptHistoryInDB.find(query).sort("-used_at").skip(skip).limit(limit).to_list()
@@ -69,7 +70,7 @@ class PromptHistoryRepository(IPromptHistoryRepository):
         if diagram_id:
             query["diagram_id"] = diagram_id
         if search:
-            query["prompt_text"] = {"$regex": search, "$options": "i"}
+            query["prompt_text"] = {"$regex": re.escape(search), "$options": "i"}
 
         return await PromptHistoryInDB.find(query).count()
 

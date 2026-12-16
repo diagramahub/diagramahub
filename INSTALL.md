@@ -369,7 +369,7 @@ sudo certbot --nginx -d diagramahub.yourdomain.com
 
 - **JWT_SECRET**: Ensure your `JWT_SECRET` is a strong, random string (at least 32 chars).
 - **Content-Security-Policy**: the production frontend image sends a CSP by default, built at start from `VITE_API_URL` and `VITE_SENTRY_DSN`. `CSP_CONNECT_SRC_EXTRA` adds origins and `CSP_ENABLED=false` turns it off (see the production guide in the docs).
-- **MongoDB**: If using local MongoDB, ensure port `27017` is **NOT** exposed to the public internet (use a firewall like UFW).
+- **MongoDB**: The local MongoDB has no password, so `local-full` publishes port `27017` on `127.0.0.1` only. Do not publish it on other interfaces: ports published by Docker skip firewalls such as UFW.
 - **Backups**: Regularly backup your `mongodb_data` volume.
 
 ---

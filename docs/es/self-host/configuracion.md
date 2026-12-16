@@ -25,7 +25,7 @@ minúsculas.
 
 | Variable | Valor por defecto | Obligatoria | Descripción |
 |---|---|---|---|
-| `JWT_SECRET` | — | **Sí** | Secreto para firmar los tokens de sesión. Sin él, el backend no arranca. Mínimo 32 caracteres aleatorios. Cambiarlo cierra todas las sesiones. |
+| `JWT_SECRET` | — | **Sí** | Secreto para firmar los tokens de sesión. Sin él, o con un valor de ejemplo de las plantillas, el backend no arranca. Mínimo 32 caracteres aleatorios. Cambiarlo cierra todas las sesiones. |
 | `JWT_ALGORITHM` | `HS256` | No | Algoritmo de firma de los JWT. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` | No | **Sin efecto.** Se acepta para no romper archivos `.env` existentes, pero la duración de la sesión la fija cada inicio de sesión (ver [Autenticación](../seguridad/autenticacion.md)). |
 | `AI_ENCRYPTION_KEY` | vacío | **Sí, en la práctica** | Clave Fernet que cifra en la base de datos las API keys de los proveedores de IA, la configuración de las integraciones (Resend, Stripe, Google) y los secretos TOTP del MFA. Si falta, esas operaciones fallan. |

@@ -16,7 +16,7 @@ Diagramahub is an open-source, self-hostable platform for creating, organizing, 
 
 - **License**: Apache 2.0
 - **Status**: Beta (v0.x) — APIs and data structures may change between versions
-- **Current version**: 0.9.2
+- **Current version**: 0.9.3
 - **Repo**: https://github.com/diagramahub/diagramahub
 
 ## Tech Stack
@@ -298,9 +298,10 @@ When creating a new module, you MUST:
 - Password policy: **min 12 chars, max 128 chars and 72 bytes** (bcrypt only uses 72 bytes; `verify` still cuts longer input so pre-0.9 passwords keep working), uppercase + lowercase + digit + special character
 - Rate limiting: 10 login attempts/IP/minute. Lockout: 15 min after 5 failures.
 - Session invalidation on password change (`pca` claim in JWT)
-- MFA: email codes + TOTP (both active simultaneously, configurable default). 8 recovery codes.
+- MFA: email codes + TOTP (both active simultaneously, configurable default). 8 recovery codes. Once MFA is on, every change to it (add/disable a method, regenerate codes) goes through `MfaService` password confirmation.
+- `JWT_SECRET`: the backend refuses to start with a template value (`config.py`); a new placeholder in a template or doc must match `_PUBLISHED_JWT_SECRET`.
 - Session duration: 2 days without MFA, 5 days with MFA. OAuth: 5 days (MFA bypass).
-- OAuth: provider-agnostic (`IOAuthProvider` interface). Google implemented. Auto-link by email. A new provider also needs its authorize host in `OAUTH_AUTHORIZE_DOMAINS` (`frontend/src/utils/externalUrl.ts`): the browser only follows authorize, Stripe and invoice URLs from the API when they are https on an allowed host.
+- OAuth: provider-agnostic (`IOAuthProvider` interface). Google implemented. Auto-link by email: if the email was not verified yet (`UserInDB.email_ownership_proven`), linking revokes the previous password, sessions, MFA and API keys. A new flow that reads a code or link from the inbox must call `mark_email_verified`. A new provider also needs its authorize host in `OAUTH_AUTHORIZE_DOMAINS` (`frontend/src/utils/externalUrl.ts`): the browser only follows authorize, Stripe and invoice URLs from the API when they are https on an allowed host.
 - Security headers: X-Content-Type-Options, X-Frame-Options, HSTS, Referrer-Policy, Permissions-Policy, Cache-Control
 - Swagger/OpenAPI + stack traces disabled in production
 - Sentry: conditional initialization, `before_send` sanitization (filters `Authorization`, `Cookie`, `api_key`, `password`, `token`, `secret`, `jwt`)
@@ -395,7 +396,7 @@ SENTRY_ENABLE_LOGS=True
 VITE_API_URL=http://localhost:5172
 VITE_SENTRY_DSN=
 VITE_APP_ENV=development
-VITE_APP_VERSION=0.9.2
+VITE_APP_VERSION=0.9.3
 ```
 
 ---
@@ -475,7 +476,7 @@ React (Frontend) → Axios (api.ts) → FastAPI Routes → Services (business lo
 
 ## Versioning
 
-SemVer 2.0.0: `MAJOR.MINOR.PATCH`. Current: **0.9.2**.
+SemVer 2.0.0: `MAJOR.MINOR.PATCH`. Current: **0.9.3**.
 
 | Bump | When |
 |------|------|

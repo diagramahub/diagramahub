@@ -61,6 +61,7 @@ Using it from the app: [Sharing diagrams](../guide/sharing.md).
 - **Plan limits** (`max_projects`, `max_diagrams`): checked on the server when creating resources; the client can't skip them.
 - **Per-project isolation**: a diagram can only be filed under folders of its own project; a folder of another project answers as not found, without revealing it exists.
 - **Request size**: 5 MB by default (`MAX_REQUEST_BODY_BYTES`); project imports accept up to 20 MB, with at most 500 files and 50 MB uncompressed.
+- **Isolated rendering**: Kroki runs on an internal network, with no access to MongoDB or the internet, and only receives PlantUML, D2 and DBML. The backend downloads D2's icons, only from `icons.terrastruct.com`, without following redirects and with limits on size, number and time.
 - **Usage rate limits**: server-side diagram rendering (60/min per IP), project exports and imports (per user).
 - **Stripe webhooks**: the signature is verified before any event is processed, and each event is
   applied only once (a repeated delivery is recognized as a duplicate by its `event_id`).

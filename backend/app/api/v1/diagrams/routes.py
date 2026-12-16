@@ -27,6 +27,7 @@ from .fix_service import (
     AIProviderAuthError,
     AIProviderInvalidResponseError,
 )
+from .d2_icons import D2IconEmbedder
 from .kroki_client import IKrokiClient, KrokiClient, KrokiRenderError, KrokiTimeoutError
 from .schemas import (
     DiagramCreate,
@@ -84,6 +85,15 @@ def get_usage_limiter() -> UsageLimiter:
 def get_kroki_client() -> KrokiClient:
     """Get a KrokiClient instance configured with the application settings."""
     return KrokiClient(base_url=settings.KROKI_URL)
+
+
+# One per process: it keeps the icons already downloaded.
+_d2_icon_embedder = D2IconEmbedder()
+
+
+def get_d2_icon_embedder() -> D2IconEmbedder:
+    """Get the shared D2 icon embedder."""
+    return _d2_icon_embedder
 
 
 logger = logging.getLogger(__name__)
@@ -193,6 +203,7 @@ async def render_diagram(
     http_request: Request,
     kroki_client: IKrokiClient = Depends(get_kroki_client),
     service: DiagramService = Depends(get_diagram_service),
+    icon_embedder: D2IconEmbedder = Depends(get_d2_icon_embedder),
 ) -> Response:
     """
     Renderizar diagrama vía Kroki. Endpoint público (sin autenticación).
@@ -208,6 +219,8 @@ async def render_diagram(
             diagram_type=request.diagram_type,
             source=source,
         )
+        if request.diagram_type == "d2":
+            svg = await icon_embedder.embed(svg)
         return Response(content=svg, media_type="image/svg+xml")
 
     except KrokiRenderError as exc:

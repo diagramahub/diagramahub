@@ -5,6 +5,32 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.9.3] - 2026-12-16
+
+Release focused on security improvements, recommended for every installation. See the upgrade notes in `docs/en/release-notes/0.9.3.md`.
+
+### Security
+- Stricter validation of account registration and session tokens.
+- Once MFA is on, adding a method and regenerating the recovery codes also need the password.
+- Linking Google to an account with an unverified email renews its access: previous password, sessions, MFA and API keys are revoked (`UserInDB.email_verified`). Administrators and accounts that are already linked are not affected.
+- Kroki 0.38.0, with its latest security updates, on an internal network (`kroki-network`).
+- The backend asks for its own `JWT_SECRET` instead of a template value and warns under 32 characters; `install.sh` no longer prints it.
+- `local-full` publishes MongoDB on `127.0.0.1` only.
+- Better handling of user text in the Excel export of users and the prompt history search.
+
+### Fixed
+- The authenticator app setup can be cancelled when it fails at the start.
+
+### Changed
+- `POST /diagrams/render` only accepts `plantuml`, `d2` and `dbml`.
+- D2 icons are embedded by the backend (`diagrams/d2_icons.py`), because Kroki 0.38.0 leaves them as links: only from `icons.terrastruct.com`, with limits on size, number and time.
+- **Backend**: FastAPI 0.165.2, Starlette 1.10, pymongo 4.20.2, google-genai 3.8, bcrypt 5.1, websockets 17.4, uvloop 0.24, sentry-sdk 2.78, resend 2.57, stripe 11.6.1, pyotp 2.12.4, and the rest of the lockfile within its ranges.
+- **Frontend**: mermaid 12.4.1, dompurify 3.5.1, axios 1.22, @sentry/react 11.25, i18next 27.2.11, react-router-dom 7.18.7. Dev: vite 8.4.2, vitest 5.1.2, eslint 10.16, typescript-eslint 8.75.
+- Automatic dependency updates wait 7 days after a version is published.
+
+### Removed
+- `react-color` and its types (unused).
+
 ## [0.9.2] - 2026-11-26
 
 ### Added

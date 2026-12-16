@@ -123,3 +123,20 @@ class TestAdminUsersListing:
             sheet.cell(row=2, column=headers.index("License Usage") + 1).value
             == "1 project / 2 diagrams"
         )
+
+    @pytest.mark.asyncio
+    async def test_export_writes_names_as_text(
+        self, authenticated_client: AsyncClient, registered_user: dict
+    ):
+        """Names appear in the spreadsheet exactly as typed."""
+        user = await UserInDB.find_one(UserInDB.email == registered_user["email"])
+        user.full_name = "=Ana & Co\x07"
+        await user.save()
+
+        response = await authenticated_client.get("/api/v1/mfa/admin/users/export")
+
+        # Characters that Excel does not accept are dropped.
+        assert response.status_code == 200
+        cell = load_workbook(BytesIO(response.content)).active.cell(row=2, column=2)
+        assert cell.value == "=Ana & Co"
+        assert cell.data_type == "s"

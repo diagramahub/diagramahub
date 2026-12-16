@@ -72,7 +72,9 @@ When you turn on MFA you get **8 recovery codes**. Use them if you lose access t
 !!! warning "The codes are shown only once"
     Copy them (**Copy all**) and keep them somewhere safe, such as a password manager. If you lose them or run out, use **Regenerate recovery codes**: the previous codes stop working.
 
-Turning a method off requires your current password.
+With MFA on, the app asks for your current password to add another method, regenerate the codes or turn a method off. To change your authenticator app, turn off the current one and set up the new one.
+
+If you only sign in with Google and have no password, create one first under **Security**, in your profile.
 
 ### Session length
 
@@ -87,6 +89,7 @@ Turning a method off requires your current password.
 If the operator enabled Google as a provider, the sign-in and sign-up screens show **Sign in with Google**.
 
 - If you already had an account with the same email, Google is **linked** to that account automatically.
+- The first time, if that email was not verified yet (resetting your password verifies it, for example), the previous password, MFA and API keys are revoked for security. Your projects don't change. You can create another password from your profile, by email.
 - When you sign in with Google, DiagramaHub does not ask for its own second factor: verification is handled by your Google account.
 - Linked external accounts appear in **My Profile → Linked Accounts**.
 - If your account only uses Google and you also want to sign in with email and password, use **Create a password by email**.

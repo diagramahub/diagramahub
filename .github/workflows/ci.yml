@@ -35,7 +35,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
       # D2 validation tests render through a real Kroki (same version as deploy/).
       kroki:
-        image: yuzutech/kroki:0.36.0
+        image: yuzutech/kroki:0.38.0
         ports:
           - 8000:8000
     env:

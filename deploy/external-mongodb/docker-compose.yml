@@ -4,11 +4,12 @@
 
 services:
   kroki:
-    image: yuzutech/kroki:0.36.0
+    image: yuzutech/kroki:0.38.0
     container_name: diagramahub-kroki
     restart: unless-stopped
+    # Kroki only talks to the backend, on its own internal network.
     networks:
-      - diagramahub-network
+      - kroki-network
 
   backend:
     build:
@@ -31,6 +32,7 @@ services:
       - kroki
     networks:
       - diagramahub-network
+      - kroki-network
     # No `command:` override on purpose. The image's CMD runs ./start.sh, which
     # picks gunicorn with WORKERS (default 2) when APP_ENV is production. An
     # override running `uvicorn --reload` here used to ship the development
@@ -61,3 +63,6 @@ services:
 networks:
   diagramahub-network:
     driver: bridge
+  kroki-network:
+    driver: bridge
+    internal: true

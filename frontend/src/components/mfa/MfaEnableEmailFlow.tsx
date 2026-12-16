@@ -5,11 +5,13 @@ import RecoveryCodesModal from './RecoveryCodesModal';
 import { apiErrorMessage, apiErrorStatus } from '../../utils/apiError';
 
 interface MfaEnableEmailFlowProps {
+  /** Confirmed password; needed when MFA is already enabled. */
+  password?: string;
   onComplete: () => void;
   onCancel: () => void;
 }
 
-export default function MfaEnableEmailFlow({ onComplete, onCancel }: MfaEnableEmailFlowProps) {
+export default function MfaEnableEmailFlow({ password, onComplete, onCancel }: MfaEnableEmailFlowProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<'request' | 'verify'>('request');
   const [code, setCode] = useState('');
@@ -22,7 +24,7 @@ export default function MfaEnableEmailFlow({ onComplete, onCancel }: MfaEnableEm
     setLoading(true);
     setError('');
     try {
-      await apiService.enableEmailMfa();
+      await apiService.enableEmailMfa(password);
       setStep('verify');
     } catch (err: unknown) {
       if (apiErrorStatus(err) === 503) {
@@ -40,7 +42,7 @@ export default function MfaEnableEmailFlow({ onComplete, onCancel }: MfaEnableEm
     setLoading(true);
     setError('');
     try {
-      const response = await apiService.verifyEmailActivation(code);
+      const response = await apiService.verifyEmailActivation(code, password);
       if (response.codes && response.codes.length > 0) {
         setRecoveryCodes(response.codes);
         setShowRecoveryCodes(true);

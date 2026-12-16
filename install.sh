@@ -457,7 +457,7 @@ API_V1_PREFIX=/api/v1
 EOF
 
     print_success "Environment file created"
-    print_info "JWT Secret: ${JWT_SECRET:0:20}... (hidden for security)"
+    print_info "JWT Secret: generated (stored in backend/.env)"
 }
 
 setup_docker_compose() {
