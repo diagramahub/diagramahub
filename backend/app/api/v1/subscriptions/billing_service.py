@@ -20,12 +20,12 @@ def invoice_description(invoice) -> str:
     Returns:
         Descripción de la factura
     """
+    # Line items lost `plan` in API version 2025-03-31.basil; Stripe fills the
+    # description of subscription lines ("1 × Pro (at $9.00 / month)").
     if invoice.lines and invoice.lines.data:
         line = invoice.lines.data[0]
         if line.description:
             return line.description
-        if line.plan and line.plan.nickname:
-            return f"Subscription: {line.plan.nickname}"
 
     return "Subscription payment"
 

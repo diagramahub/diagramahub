@@ -159,7 +159,9 @@ class StripePaymentProvider(IPaymentProvider):
             session = stripe.checkout.Session.create(
                 customer=customer_id,
                 mode="setup",
-                payment_method_types=["card"],
+                # payment_method_types left the Checkout API; this filters the
+                # eligible methods down to cards.
+                allowed_payment_method_types=["card"],
                 success_url=success_url,
                 cancel_url=cancel_url,
             )
@@ -171,13 +173,13 @@ class StripePaymentProvider(IPaymentProvider):
         """
         Cancela suscripción en Stripe.
 
-        immediate=True: elimina la suscripción (stripe.Subscription.delete).
+        immediate=True: cancela de inmediato (stripe.Subscription.cancel).
         immediate=False: configura cancel_at_period_end=True para mantener
         acceso hasta el fin del período pagado.
         """
         try:
             if immediate:
-                stripe.Subscription.delete(subscription_id)
+                stripe.Subscription.cancel(subscription_id)
                 return {"status": "cancelled", "cancel_at": None}
 
             subscription = stripe.Subscription.modify(subscription_id, cancel_at_period_end=True)
@@ -195,9 +197,9 @@ class StripePaymentProvider(IPaymentProvider):
             raise PaymentProviderError("stripe", f"Unexpected error: {str(e)}")
 
     async def retrieve_subscription(self, subscription_id: str) -> Optional[Any]:
-        """Obtiene una suscripción de Stripe por su ID."""
+        """Obtiene una suscripción de Stripe por su ID, como dict simple."""
         try:
-            return stripe.Subscription.retrieve(subscription_id)
+            return stripe.Subscription.retrieve(subscription_id).to_dict()
         except stripe.error.StripeError as e:
             raise PaymentProviderError("stripe", str(e))
 
@@ -289,7 +291,11 @@ class StripePaymentProvider(IPaymentProvider):
         except stripe.error.SignatureVerificationError as e:
             raise ValueError(f"Invalid webhook signature: {str(e)}")
 
-        return {"event_id": event.id, "event_type": event.type, "data": event.data.object}
+        # Since stripe-python 13 a StripeObject is not a dict: hand the handler
+        # plain (recursively converted) data.
+        obj = event.data.object
+        data = obj.to_dict() if hasattr(obj, "to_dict") else dict(obj)
+        return {"event_id": event.id, "event_type": event.type, "data": data}
 
     async def validate_configuration(self) -> bool:
         """

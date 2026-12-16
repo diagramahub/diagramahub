@@ -4,6 +4,7 @@ Webhook handler for payment provider events.
 
 import logging
 from datetime import datetime
+from typing import Any, Optional
 
 from fastapi import HTTPException
 
@@ -13,6 +14,35 @@ from .interfaces import IWebhookEventRepository
 from .logger import SubscriptionLogger
 
 logger = logging.getLogger(__name__)
+
+
+def subscription_period(subscription: dict[str, Any]) -> tuple[Optional[int], Optional[int]]:
+    """
+    Billing period of a Stripe subscription as (start, end) Unix timestamps.
+
+    Since API version 2025-03-31.basil the period lives on each subscription
+    item, not on the subscription. A Diagramahub subscription has one item (one
+    plan). Payloads from a webhook endpoint pinned to an older API version
+    still carry it on the subscription, so that shape is read as a fallback.
+    """
+    items = (subscription.get("items") or {}).get("data") or []
+    if items:
+        return items[0].get("current_period_start"), items[0].get("current_period_end")
+    return subscription.get("current_period_start"), subscription.get("current_period_end")
+
+
+def invoice_subscription_id(invoice: dict[str, Any]) -> Optional[str]:
+    """
+    Subscription ID of a Stripe invoice.
+
+    Since API version 2025-03-31.basil it is under
+    parent.subscription_details.subscription; older payloads have it at the top.
+    """
+    details = (invoice.get("parent") or {}).get("subscription_details") or {}
+    subscription = details.get("subscription") or invoice.get("subscription")
+    if isinstance(subscription, dict):  # expanded object
+        return subscription.get("id")
+    return subscription
 
 
 class WebhookHandler:
@@ -128,10 +158,10 @@ class WebhookHandler:
                 stripe_subscription = await self.payment_provider.retrieve_subscription(
                     subscription_id
                 )
-                if stripe_subscription and stripe_subscription.current_period_end:
-                    current_period_end = datetime.fromtimestamp(
-                        stripe_subscription.current_period_end
-                    )
+                if stripe_subscription:
+                    _, period_end = subscription_period(stripe_subscription)
+                    if period_end:
+                        current_period_end = datetime.fromtimestamp(period_end)
             except Exception as e:
                 logger.warning(f"Could not retrieve subscription details from Stripe: {str(e)}")
 
@@ -186,8 +216,7 @@ class WebhookHandler:
         """
         subscription_id = data.get("id")
         status = data.get("status")
-        current_period_start = data.get("current_period_start")
-        current_period_end = data.get("current_period_end")
+        current_period_start, current_period_end = subscription_period(data)
 
         logger.info(f"Updating subscription {subscription_id} to status {status}")
 
@@ -233,7 +262,7 @@ class WebhookHandler:
         1. Extraer subscription_id
         2. Actualizar estado a "payment_failed"
         """
-        subscription_id = data.get("subscription")
+        subscription_id = invoice_subscription_id(data)
 
         logger.warning(f"Payment failed for subscription {subscription_id}")
 
