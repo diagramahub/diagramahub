@@ -62,7 +62,7 @@ export function FavoriteDiagramsTable({ data, published, onUnstar, onRestar }: F
         {removed && (
           <div role="status" className="mx-5 sm:mx-6 mb-3 flex items-center justify-between gap-3 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/60 px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
             <span className="truncate">{t('dashboard.favorites.removed', { title: removed.title })}</span>
-            <button type="button" onClick={undo} className="btn btn-ghost btn-sm flex-shrink-0">
+            <button type="button" onClick={undo} className="btn btn-ghost btn-sm shrink-0">
               {t('dashboard.favorites.undo')}
             </button>
           </div>
@@ -111,9 +111,9 @@ export function FavoriteDiagramsTable({ data, published, onUnstar, onRestar }: F
                       <Link
                         to={`/projects/${d.project_id}/diagrams/${d.id}`}
                         aria-label={t('dashboard.favorites.open', { title: d.title })}
-                        className="flex items-center gap-2.5 min-w-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                        className="flex items-center gap-2.5 min-w-0 rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
                       >
-                        <span className={`flex-shrink-0 w-9 text-center rounded text-[9px] font-bold leading-4 ${badge.className}`} aria-hidden="true">
+                        <span className={`shrink-0 w-9 text-center rounded-sm text-[9px] font-bold leading-4 ${badge.className}`} aria-hidden="true">
                           {badge.label}
                         </span>
                         <span className="min-w-0">
@@ -129,7 +129,7 @@ export function FavoriteDiagramsTable({ data, published, onUnstar, onRestar }: F
                         </span>
                       </Link>
                     </td>
-                    <td className="hidden md:table-cell px-3 py-2.5 text-gray-600 dark:text-gray-400 whitespace-nowrap max-w-[14rem] truncate">
+                    <td className="hidden md:table-cell px-3 py-2.5 text-gray-600 dark:text-gray-400 whitespace-nowrap max-w-56 truncate">
                       <Link to={`/projects/${d.project_id}`} className="hover:text-purple-700 dark:hover:text-purple-300">
                         {d.project_emoji} {d.project_name}
                       </Link>

@@ -88,13 +88,13 @@ type MenuState = MenuTarget & { x: number; y: number };
 
 const MENU_WIDTH = 176; // w-44
 const menuItemClass =
-  'w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-800';
+  'w-full flex items-center gap-2 px-3 py-1.5 text-xs text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-hidden focus:bg-gray-100 dark:focus:bg-gray-800';
 const rowActionClass =
-  'p-1 text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-200/60 dark:hover:bg-gray-700/60 rounded focus:outline-none focus:ring-2 focus:ring-purple-500';
+  'p-1 text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-200/60 dark:hover:bg-gray-700/60 rounded-sm focus:outline-hidden focus:ring-2 focus:ring-purple-500';
 
 function Icon({ d, className = 'w-3.5 h-3.5' }: { d: string; className?: string }) {
   return (
-    <svg className={`${className} flex-shrink-0`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={`${className} shrink-0`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
     </svg>
   );
@@ -403,7 +403,7 @@ export default function DiagramFileBrowser({
     if (renamingDiagramId === diagram.id) {
       return (
         <div key={diagram.id} className="flex items-center gap-2 mx-1 px-2 py-1">
-          <span className={`flex-shrink-0 w-9 text-center rounded text-[9px] font-bold leading-4 ${badge.className}`}>{badge.label}</span>
+          <span className={`shrink-0 w-9 text-center rounded-sm text-[9px] font-bold leading-4 ${badge.className}`}>{badge.label}</span>
           <input
             type="text"
             value={renameValue}
@@ -414,7 +414,7 @@ export default function DiagramFileBrowser({
             }}
             onBlur={commitRename}
             aria-label={t('fileBrowser.rename')}
-            className="flex-1 min-w-0 text-xs border border-gray-300 dark:border-gray-700 rounded px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+            className="flex-1 min-w-0 text-xs border border-gray-300 dark:border-gray-700 rounded-sm px-1.5 py-0.5 focus:outline-hidden focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
             ref={focusAndSelect}
           />
         </div>
@@ -451,21 +451,21 @@ export default function DiagramFileBrowser({
           data-tree-key={`d:${diagram.id}`}
           tabIndex={tabStopKey === `d:${diagram.id}` ? 0 : -1}
           onFocus={() => setActiveKey(`d:${diagram.id}`)}
-          className={`flex-1 text-left px-2 py-1.5 flex items-center gap-2 min-w-0 rounded focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+          className={`flex-1 text-left px-2 py-1.5 flex items-center gap-2 min-w-0 rounded focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
             isCurrent
               ? 'text-purple-700 dark:text-purple-300 font-medium'
               : 'text-gray-700 dark:text-gray-300'
           }`}
         >
           <span
-            className={`flex-shrink-0 w-9 text-center rounded text-[9px] font-bold leading-4 ${badge.className}`}
+            className={`shrink-0 w-9 text-center rounded-sm text-[9px] font-bold leading-4 ${badge.className}`}
             title={badge.name}
           >
             {badge.label}
           </span>
           <span className="truncate">{diagram.title}</span>
           {diagram.is_favorite && (
-            <svg className="w-3 h-3 flex-shrink-0 text-amber-500 dark:text-amber-400" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={t('favorite.marked')}>
+            <svg className="w-3 h-3 shrink-0 text-amber-500 dark:text-amber-400" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={t('favorite.marked')}>
               <title>{t('favorite.marked')}</title>
               <path d={STAR_PATH} />
             </svg>
@@ -529,11 +529,11 @@ export default function DiagramFileBrowser({
                   >
                     {target.id ? (
                       // Folder colors are user-picked hex values, so they can't be Tailwind classes.
-                      <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: target.color }} aria-hidden="true">
+                      <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: target.color }} aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={ICONS.folder} />
                       </svg>
                     ) : (
-                      <span className="w-3.5 text-center flex-shrink-0">{projectEmoji || '📁'}</span>
+                      <span className="w-3.5 text-center shrink-0">{projectEmoji || '📁'}</span>
                     )}
                     <span className="truncate">{target.name}</span>
                     {isHere && <Icon d={ICONS.check} className="w-3.5 h-3.5 ml-auto text-purple-600 dark:text-purple-400" />}
@@ -553,7 +553,7 @@ export default function DiagramFileBrowser({
             </button>
             {onToggleFavorite && (
               <button role="menuitem" className={menuItemClass} onClick={() => { setMenu(null); onToggleFavorite(diagram.id, !diagram.is_favorite); }}>
-                <StarIcon filled={!!diagram.is_favorite} className="w-3.5 h-3.5 flex-shrink-0 text-amber-500 dark:text-amber-400" />
+                <StarIcon filled={!!diagram.is_favorite} className="w-3.5 h-3.5 shrink-0 text-amber-500 dark:text-amber-400" />
                 {diagram.is_favorite ? t('favorite.remove') : t('favorite.add')}
               </button>
             )}
@@ -644,12 +644,12 @@ export default function DiagramFileBrowser({
   return (
     <div className="h-full flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 overflow-hidden">
       {/* Header — project identity + actions */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-gray-200 dark:border-gray-800 shrink-0">
         <div className="flex items-center gap-2 min-w-0" title={projectName}>
-          <span className="text-sm flex-shrink-0">{projectEmoji || '📁'}</span>
+          <span className="text-sm shrink-0">{projectEmoji || '📁'}</span>
           <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">{projectName}</span>
         </div>
-        <div className="flex items-center gap-0.5 flex-shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           <button onClick={() => onNewDiagram(null)} className={rowActionClass} aria-label={t('editor.newDiagram')} title={t('editor.newDiagram')}>
             <Icon d={ICONS.newFile} className="w-4 h-4" />
           </button>
@@ -674,7 +674,7 @@ export default function DiagramFileBrowser({
           {onTogglePin && (
             <button
               onClick={onTogglePin}
-              className={`p-1 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+              className={`p-1 rounded transition-colors focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
                 isPinned
                   ? 'text-purple-600 bg-purple-50 dark:text-purple-400 dark:bg-purple-900/20 hover:bg-purple-100 dark:hover:bg-purple-900/30'
                   : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -693,7 +693,7 @@ export default function DiagramFileBrowser({
       </div>
 
       {/* Search */}
-      <div className="px-2 py-1.5 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+      <div className="px-2 py-1.5 border-b border-gray-100 dark:border-gray-800 shrink-0">
         <div className="relative">
           <span className="absolute inset-y-0 left-2 flex items-center text-gray-400 dark:text-gray-500 pointer-events-none">
             <Icon d={ICONS.search} className="w-3 h-3" />
@@ -705,7 +705,7 @@ export default function DiagramFileBrowser({
             onKeyDown={(e) => { if (e.key === 'Escape' && searchQuery) { e.stopPropagation(); setSearchQuery(''); } }}
             placeholder={t('editor.searchDiagrams')}
             aria-label={t('editor.searchDiagrams')}
-            className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded pl-6 pr-6 py-1 focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
+            className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded-sm pl-6 pr-6 py-1 focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-hidden bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
           />
           {searchQuery && (
             <button
@@ -723,7 +723,7 @@ export default function DiagramFileBrowser({
               type="button"
               onClick={() => setTypeFilter(null)}
               aria-pressed={typeFilter === null}
-              className={`px-1.5 py-0.5 text-[10px] font-semibold rounded focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+              className={`px-1.5 py-0.5 text-[10px] font-semibold rounded focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
                 typeFilter === null
                   ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300'
                   : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -741,7 +741,7 @@ export default function DiagramFileBrowser({
                   onClick={() => setTypeFilter(selected ? null : type)}
                   aria-pressed={selected}
                   title={badge.name}
-                  className={`px-1.5 py-0.5 text-[10px] font-bold rounded focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+                  className={`px-1.5 py-0.5 text-[10px] font-bold rounded focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
                     selected ? badge.className : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
                   }`}
                 >
@@ -767,7 +767,7 @@ export default function DiagramFileBrowser({
         onDrop={rootDrop}
       >
         {fileDropTarget === 'root' && (
-          <div className="mx-2 mb-1 px-2 py-2 border border-dashed border-purple-300 dark:border-purple-700 rounded text-[10px] text-center text-purple-600 dark:text-purple-300 bg-purple-50/60 dark:bg-purple-900/20 pointer-events-none">
+          <div className="mx-2 mb-1 px-2 py-2 border border-dashed border-purple-300 dark:border-purple-700 rounded-sm text-[10px] text-center text-purple-600 dark:text-purple-300 bg-purple-50/60 dark:bg-purple-900/20 pointer-events-none">
             {t('projectImport.dropToImportRoot')}
           </div>
         )}
@@ -775,7 +775,7 @@ export default function DiagramFileBrowser({
           <div
             onDragOver={(e) => folderDragOver(e, null)}
             onDrop={(e) => folderDrop(e, null)}
-            className="mx-2 mb-1 px-2 py-2 border border-dashed border-purple-300 dark:border-purple-700 rounded text-[10px] text-center text-purple-600 dark:text-purple-300 bg-purple-50/60 dark:bg-purple-900/20"
+            className="mx-2 mb-1 px-2 py-2 border border-dashed border-purple-300 dark:border-purple-700 rounded-sm text-[10px] text-center text-purple-600 dark:text-purple-300 bg-purple-50/60 dark:bg-purple-900/20"
           >
             {t('fileBrowser.dropToRoot')}
           </div>
@@ -792,7 +792,7 @@ export default function DiagramFileBrowser({
               onDragOver={(e) => folderDragOver(e, folder.id)}
               onDragLeave={folderDragLeave}
               onDrop={(e) => folderDrop(e, folder.id)}
-              className={`rounded mx-1 transition-colors ${isDropTarget ? 'bg-purple-50 dark:bg-purple-900/20 ring-1 ring-purple-400 dark:ring-purple-600' : ''}`}
+              className={`rounded-sm mx-1 transition-colors ${isDropTarget ? 'bg-purple-50 dark:bg-purple-900/20 ring-1 ring-purple-400 dark:ring-purple-600' : ''}`}
             >
               {editingFolderId === folder.id ? (
                 <div className="flex items-center gap-1 px-2 py-1">
@@ -802,20 +802,20 @@ export default function DiagramFileBrowser({
                     onChange={(e) => onEditingFolderNameChange(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') onSaveFolderEdit(); if (e.key === 'Escape') onCancelFolderEdit(); }}
                     aria-label={t('fileBrowser.rename')}
-                    className="flex-1 min-w-0 text-xs border border-gray-300 dark:border-gray-700 rounded px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                    className="flex-1 min-w-0 text-xs border border-gray-300 dark:border-gray-700 rounded-sm px-1.5 py-0.5 focus:outline-hidden focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                     ref={focusAndSelect}
                     onClick={(e) => e.stopPropagation()}
                   />
-                  <button onClick={onSaveFolderEdit} className="p-1 text-green-600 hover:text-green-700 rounded focus:outline-none focus:ring-2 focus:ring-purple-500" aria-label={t('common.save')}>
+                  <button onClick={onSaveFolderEdit} className="p-1 text-green-600 hover:text-green-700 rounded-sm focus:outline-hidden focus:ring-2 focus:ring-purple-500" aria-label={t('common.save')}>
                     <Icon d={ICONS.check} />
                   </button>
-                  <button onClick={onCancelFolderEdit} className="p-1 text-gray-400 hover:text-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-purple-500" aria-label={t('common.cancel')}>
+                  <button onClick={onCancelFolderEdit} className="p-1 text-gray-400 hover:text-gray-600 rounded-sm focus:outline-hidden focus:ring-2 focus:ring-purple-500" aria-label={t('common.cancel')}>
                     <Icon d={ICONS.close} />
                   </button>
                 </div>
               ) : (
                 <div
-                  className="group flex items-center rounded hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors"
+                  className="group flex items-center rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors"
                   onContextMenu={(e) => openMenuAt(e, { kind: 'folder', id: folder.id })}
                 >
                   <button
@@ -830,11 +830,11 @@ export default function DiagramFileBrowser({
                     data-tree-key={`f:${folder.id}`}
                     tabIndex={tabStopKey === `f:${folder.id}` ? 0 : -1}
                     onFocus={() => setActiveKey(`f:${folder.id}`)}
-                    className="flex-1 min-w-0 flex items-center gap-1.5 px-2 py-1.5 text-gray-700 dark:text-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="flex-1 min-w-0 flex items-center gap-1.5 px-2 py-1.5 text-gray-700 dark:text-gray-300 rounded-sm focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                   >
                     <Icon d={ICONS.chevron} className={`w-3 h-3 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
                     {/* Folder colors are user-picked hex values, so they can't be Tailwind classes. */}
-                    <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: folder.color }} aria-hidden="true">
+                    <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ color: folder.color }} aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={ICONS.folder} />
                     </svg>
                     <span className="truncate font-medium">{folder.name}</span>
@@ -871,7 +871,7 @@ export default function DiagramFileBrowser({
                   {folder.diagrams.length === 0 && (
                     <button
                       onClick={() => onNewDiagram(folder.id)}
-                      className="mx-1 px-2 py-1 flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-purple-600 dark:hover:text-purple-400 rounded focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      className="mx-1 px-2 py-1 flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500 hover:text-purple-600 dark:hover:text-purple-400 rounded-sm focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                     >
                       <Icon d={ICONS.plus} className="w-3 h-3" />
                       {t('fileBrowser.newDiagramHere')}
@@ -903,7 +903,7 @@ export default function DiagramFileBrowser({
             {!isSearching && (
               <button
                 onClick={() => onNewDiagram(null)}
-                className="mt-2 text-xs font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-none focus:ring-2 focus:ring-purple-500 rounded"
+                className="mt-2 text-xs font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-hidden focus:ring-2 focus:ring-purple-500 rounded-sm"
               >
                 {t('editor.newDiagram')}
               </button>
@@ -913,7 +913,7 @@ export default function DiagramFileBrowser({
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-3 py-1 border-t border-gray-200 dark:border-gray-800 text-[10px] text-gray-500 dark:text-gray-400 flex-shrink-0">
+      <div className="flex items-center justify-between px-3 py-1 border-t border-gray-200 dark:border-gray-800 text-[10px] text-gray-500 dark:text-gray-400 shrink-0">
         <span>
           {isSearching
             ? t('fileBrowser.filteredCount', { shown: shownDiagrams, total: totalDiagrams })

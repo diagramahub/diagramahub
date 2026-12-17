@@ -75,13 +75,13 @@ export function CreateApiKeyModal({ isOpen, onClose, onCreated, baseUrl }: Creat
   };
 
   const segment = (on: boolean, level: AccessLevel) =>
-    `h-7 px-2.5 text-xs font-medium rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
+    `h-7 px-2.5 text-xs font-medium rounded transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
       on
         ? level === 'none'
-          ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
+          ? 'bg-white text-gray-900 shadow-xs dark:bg-gray-700 dark:text-white'
           : level === 'read'
-            ? 'bg-purple-600 text-white shadow-sm'
-            : 'bg-amber-500 text-white shadow-sm'
+            ? 'bg-purple-600 text-white shadow-xs'
+            : 'bg-amber-500 text-white shadow-xs'
         : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
     }`;
 
@@ -132,7 +132,7 @@ export function CreateApiKeyModal({ isOpen, onClose, onCreated, baseUrl }: Creat
                   aria-label={t('apiKeys.keyLabel')}
                   className="input font-mono text-xs bg-gray-50 dark:bg-gray-950"
                 />
-                <button type="button" onClick={copy} className="btn btn-secondary flex-shrink-0">
+                <button type="button" onClick={copy} className="btn btn-secondary shrink-0">
                   {copied ? t('apiKeys.copied') : t('apiKeys.copy')}
                 </button>
               </div>

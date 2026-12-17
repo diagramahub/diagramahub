@@ -40,7 +40,7 @@ export default function CodeEditor({
   };
 
   return (
-    <div className={borderless ? 'overflow-hidden' : 'border border-gray-200 dark:border-gray-800 rounded overflow-hidden'}>
+    <div className={borderless ? 'overflow-hidden' : 'border border-gray-200 dark:border-gray-800 rounded-sm overflow-hidden'}>
       <Editor
         beforeMount={handleEditorWillMount}
         height={height}

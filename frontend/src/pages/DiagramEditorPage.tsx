@@ -3066,7 +3066,7 @@ export default function DiagramEditorPage() {
     <div className="h-screen bg-white dark:bg-gray-950 flex flex-col overflow-hidden">
       {/* Unified Toolbar */}
       {!isFullscreen && !isMobile && (
-        <div className="flex items-center h-9 px-3 border-b border-gray-200 bg-white dark:bg-gray-950 dark:border-gray-800 flex-shrink-0">
+        <div className="flex items-center h-9 px-3 border-b border-gray-200 bg-white dark:bg-gray-950 dark:border-gray-800 shrink-0">
           {/* Left: project name + diagram title */}
           <div className="flex items-center gap-1.5 min-w-0">
             {/* Project name with selector */}
@@ -3078,7 +3078,7 @@ export default function DiagramEditorPage() {
               >
                 <span className="truncate">{project?.name || t("editor.defaultProjectName")}</span>
                 <svg
-                  className="w-3 h-3 flex-shrink-0"
+                  className="w-3 h-3 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -3100,7 +3100,7 @@ export default function DiagramEditorPage() {
                       value={projectSearchQuery}
                       onChange={(e) => setProjectSearchQuery(e.target.value)}
                       placeholder={t("breadcrumb.searchProjects")}
-                      className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded px-2 py-1.5 focus:ring-1 focus:ring-purple-500 focus:border-transparent outline-none bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
+                      className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded-sm px-2 py-1.5 focus:ring-1 focus:ring-purple-500 focus:border-transparent outline-hidden bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
                       autoFocus
                     />
                   </div>
@@ -3139,7 +3139,7 @@ export default function DiagramEditorPage() {
             <Tooltip content={t("editor.structure")} position="bottom">
               <button
                 onClick={() => setShowFloatingSidebar(!showFloatingSidebar)}
-                className={`floating-sidebar-button p-1 rounded-md transition-colors flex-shrink-0 ${showFloatingSidebar ? "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300" : "text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-200 dark:hover:bg-gray-800"}`}
+                className={`floating-sidebar-button p-1 rounded-md transition-colors shrink-0 ${showFloatingSidebar ? "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300" : "text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-200 dark:hover:bg-gray-800"}`}
                 aria-label={t("editor.structure")}
               >
                 <svg
@@ -3169,7 +3169,7 @@ export default function DiagramEditorPage() {
                   if (e.key === "Enter") handleSaveDiagramTitle();
                   if (e.key === "Escape") handleCancelEditDiagramTitle();
                 }}
-                className="text-sm font-medium text-gray-900 dark:text-gray-100 bg-transparent border-b-2 border-purple-500 outline-none px-1 py-0.5 max-w-[200px]"
+                className="text-sm font-medium text-gray-900 dark:text-gray-100 bg-transparent border-b-2 border-purple-500 outline-hidden px-1 py-0.5 max-w-[200px]"
                 aria-label={t("editor.editDiagramTitle")}
               />
             ) : (
@@ -3180,7 +3180,7 @@ export default function DiagramEditorPage() {
               >
                 <span className="truncate">{toolbarTitle}</span>
                 <svg
-                  className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0"
+                  className="w-3 h-3 text-gray-400 dark:text-gray-500 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -3209,7 +3209,7 @@ export default function DiagramEditorPage() {
               <button
                 type="button"
                 onClick={() => setShowPublishModal(true)}
-                className="flex-shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className="shrink-0 rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
                 aria-label={`${t(currentPublication.hidden ? "community.public.hidden" : "community.public.label")} · ${t("community.public.manage")}`}
               >
                 <PublicBadge hidden={currentPublication.hidden} />
@@ -3219,7 +3219,7 @@ export default function DiagramEditorPage() {
             {!isEditingDiagramTitle && (
               <button
                 onClick={() => handleNewDiagram(null)}
-                className="p-1 text-gray-400 dark:text-gray-500 hover:text-purple-600 dark:hover:text-purple-400 rounded transition-colors flex-shrink-0"
+                className="p-1 text-gray-400 dark:text-gray-500 hover:text-purple-600 dark:hover:text-purple-400 rounded-sm transition-colors shrink-0"
                 aria-label={t("editor.newDiagram")}
                 title={t("editor.newDiagram")}
               >
@@ -3651,7 +3651,7 @@ export default function DiagramEditorPage() {
 
       {/* Main Content */}
       <div
-        className={`relative flex-1 flex overflow-hidden transition-all ${showNewDiagramModal && isFirstDiagram ? "blur-sm" : ""}`}
+        className={`relative flex-1 flex overflow-hidden transition-all ${showNewDiagramModal && isFirstDiagram ? "blur-xs" : ""}`}
       >
         {/* Diagram switch cover: hides code, preview, footer, description and chat
             until the next diagram is fully loaded and painted, then reveals it all
@@ -3686,7 +3686,7 @@ export default function DiagramEditorPage() {
         {/* File explorer — a real column (like the description panel) so it pushes
             the code panel, preview and status footer instead of covering them. */}
         {showFloatingSidebar && !isMobile && (
-          <div className="floating-sidebar flex flex-shrink-0 h-full">
+          <div className="floating-sidebar flex shrink-0 h-full">
             <div
               className="h-full overflow-hidden"
               style={{ width: fileBrowserWidth }}
@@ -3749,7 +3749,7 @@ export default function DiagramEditorPage() {
               onKeyDown={handleFileBrowserResizeKeyDown}
               onDoubleClick={() => setFileBrowserWidth(FILE_BROWSER_DEFAULT_WIDTH)}
               title={t("fileBrowser.resize")}
-              className="flex items-center justify-center w-1.5 cursor-col-resize flex-shrink-0 bg-gray-100 dark:bg-gray-800 hover:bg-purple-200 dark:hover:bg-purple-800 active:bg-purple-300 focus:outline-none focus:bg-purple-300 dark:focus:bg-purple-700 transition-colors"
+              className="flex items-center justify-center w-1.5 cursor-col-resize shrink-0 bg-gray-100 dark:bg-gray-800 hover:bg-purple-200 dark:hover:bg-purple-800 active:bg-purple-300 focus:outline-hidden focus:bg-purple-300 dark:focus:bg-purple-700 transition-colors"
             >
               <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 rounded-full" />
             </div>
@@ -4147,7 +4147,7 @@ export default function DiagramEditorPage() {
                 {isFullscreen && (
                   <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
                     {/* Indicador de modo pantalla completa */}
-                    <div className="bg-black bg-opacity-75 text-white px-3 py-2 rounded-lg text-xs flex items-center gap-2 backdrop-blur-sm">
+                    <div className="bg-black/75 text-white px-3 py-2 rounded-lg text-xs flex items-center gap-2 backdrop-blur-xs">
                       <svg
                         className="w-4 h-4"
                         fill="none"
@@ -4200,10 +4200,10 @@ export default function DiagramEditorPage() {
 
                 {/* Controles de zoom flotantes en pantalla completa */}
                 {isFullscreen && activeTab === "code" && (
-                  <div className="absolute bottom-4 right-4 z-50 bg-black bg-opacity-75 backdrop-blur-sm rounded-lg p-2 flex items-center gap-2">
+                  <div className="absolute bottom-4 right-4 z-50 bg-black/75 backdrop-blur-xs rounded-lg p-2 flex items-center gap-2">
                     <button
                       onClick={handleZoomOut}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.zoomOut')}
                       aria-label={t('editor.zoomOut')}
                     >
@@ -4226,7 +4226,7 @@ export default function DiagramEditorPage() {
                     </span>
                     <button
                       onClick={handleZoomIn}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.zoomIn')}
                       aria-label={t('editor.zoomIn')}
                     >
@@ -4244,10 +4244,10 @@ export default function DiagramEditorPage() {
                         />
                       </svg>
                     </button>
-                    <div className="w-px h-6 bg-white bg-opacity-30 mx-1"></div>
+                    <div className="w-px h-6 bg-white/30 mx-1"></div>
                     <button
                       onClick={handleFitToScreen}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.fitToScreen')}
                       aria-label={t('editor.fitToScreen')}
                     >
@@ -4267,7 +4267,7 @@ export default function DiagramEditorPage() {
                     </button>
                     <button
                       onClick={handleResetZoom}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.resetView')}
                       aria-label={t('editor.resetView')}
                     >
@@ -4529,7 +4529,7 @@ export default function DiagramEditorPage() {
                       </div>
 
                       {/* Fecha y hora actual con timezone del usuario */}
-                      <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+                      <div className="hidden sm:flex items-center gap-2 shrink-0">
                         <svg
                           className="w-3.5 h-3.5 text-gray-500"
                           fill="none"
@@ -4555,7 +4555,7 @@ export default function DiagramEditorPage() {
               <div className="flex h-full w-full overflow-hidden">
                 {/* Code editor — always mounted (except for freehand), hidden via CSS when not active */}
                 <div
-                  className="flex-shrink-0 overflow-hidden"
+                  className="shrink-0 overflow-hidden"
                   style={{
                     width:
                       showCodeView && !isMobile && currentDiagram?.diagram_type !== "freehand" ? `${codePanelWidth}px` : "0px",
@@ -4572,7 +4572,7 @@ export default function DiagramEditorPage() {
                 {showCodeView && !isMobile && (
                   <div
                     onMouseDown={handleCodeResizeMouseDown}
-                    className="flex-shrink-0 w-1.5 bg-gray-200 dark:bg-gray-800 hover:bg-purple-400 dark:hover:bg-purple-500 active:bg-purple-500 cursor-col-resize transition-colors flex items-center justify-center"
+                    className="shrink-0 w-1.5 bg-gray-200 dark:bg-gray-800 hover:bg-purple-400 dark:hover:bg-purple-500 active:bg-purple-500 cursor-col-resize transition-colors flex items-center justify-center"
                   >
                     <div className="w-0.5 h-8 bg-gray-400 dark:bg-gray-500 rounded-full" />
                   </div>
@@ -4592,13 +4592,13 @@ export default function DiagramEditorPage() {
             {/* Resize handle — outside the overflow-hidden panel so it's always accessible */}
             <div
               onMouseDown={handleDescriptionResizeMouseDown}
-              className="floating-description-resize-handle hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors flex-shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
+              className="floating-description-resize-handle hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
               title={t("editor.dragToResize")}
             >
               <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 rounded-full" />
             </div>
             <div
-              className="floating-description fixed inset-0 sm:static sm:inset-auto border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-col flex-shrink-0 overflow-hidden z-40 sm:z-auto"
+              className="floating-description fixed inset-0 sm:static sm:inset-auto border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-col shrink-0 overflow-hidden z-40 sm:z-auto"
               style={{
                 width:
                   typeof window !== "undefined" && window.innerWidth < 640
@@ -4607,7 +4607,7 @@ export default function DiagramEditorPage() {
               }}
             >
               {/* Header */}
-              <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+              <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 shrink-0">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <svg
@@ -4636,7 +4636,7 @@ export default function DiagramEditorPage() {
                           )
                         }
                         disabled={descriptionFontSize <= 10}
-                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         title={t('editor.decreaseFontSize')}
                         aria-label={t('editor.decreaseFontSize')}
                       >
@@ -4664,7 +4664,7 @@ export default function DiagramEditorPage() {
                           )
                         }
                         disabled={descriptionFontSize >= 32}
-                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         title={t('editor.increaseFontSize')}
                         aria-label={t('editor.increaseFontSize')}
                       >
@@ -4711,7 +4711,7 @@ export default function DiagramEditorPage() {
                         setShowDescriptionView(false);
                         setIsDescriptionPinned(false);
                       }}
-                      className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                      className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                     >
                       <svg
                         className="w-4 h-4"
@@ -4824,7 +4824,7 @@ export default function DiagramEditorPage() {
             {!isMobile && (
               <div
                 onMouseDown={handleChatResizeMouseDown}
-                className="hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors flex-shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
+                className="hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
                 title={t("editor.dragToResize")}
               >
                 <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 rounded-full" />
@@ -4893,7 +4893,7 @@ export default function DiagramEditorPage() {
 
       {/* New Diagram Modal */}
       {showNewDiagramModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div
             className={`bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full mx-4 ${isFirstDiagram ? "max-w-2xl" : "max-w-lg"}`}
           >
@@ -5004,7 +5004,7 @@ export default function DiagramEditorPage() {
                       }`}
                     >
                       <span
-                        className={`text-xl flex-shrink-0 ${newDiagramType === type ? "scale-110" : ""} transition-transform`}
+                        className={`text-xl shrink-0 ${newDiagramType === type ? "scale-110" : ""} transition-transform`}
                       >
                         {icon}
                       </span>
@@ -5020,7 +5020,7 @@ export default function DiagramEditorPage() {
                       </div>
                       {newDiagramType === type && (
                         <svg
-                          className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 ml-auto"
+                          className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0 ml-auto"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -5066,7 +5066,7 @@ export default function DiagramEditorPage() {
                 <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
                   <div className="flex items-start">
                     <svg
-                      className="w-5 h-5 text-purple-500 dark:text-purple-400 mt-0.5 mr-3 flex-shrink-0"
+                      className="w-5 h-5 text-purple-500 dark:text-purple-400 mt-0.5 mr-3 shrink-0"
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -5189,7 +5189,7 @@ export default function DiagramEditorPage() {
 
       {/* New Folder Modal */}
       {showNewFolderModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full mx-4">
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -5244,7 +5244,7 @@ export default function DiagramEditorPage() {
                       onClick={() => setNewFolderColor(color)}
                       aria-label={t("fileBrowser.colorOption", { color })}
                       aria-pressed={newFolderColor === color}
-                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
                         newFolderColor === color
                           ? "border-gray-900 dark:border-white scale-110 ring-2 ring-purple-300"
                           : "border-gray-300 dark:border-gray-700"
@@ -5396,7 +5396,7 @@ export default function DiagramEditorPage() {
       {/* Interaction lock while the AI conversion is in progress. */}
       {isConverting && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-100 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-xs"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="conversion-progress-title"
@@ -5471,7 +5471,7 @@ export default function DiagramEditorPage() {
         <div className="fixed bottom-4 right-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md shadow-lg max-w-md z-50">
           <div className="flex items-start gap-2">
             <svg
-              className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"
+              className="w-5 h-5 text-red-600 shrink-0 mt-0.5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -5493,7 +5493,7 @@ export default function DiagramEditorPage() {
 
       {/* Generated Description Confirmation Modal */}
       {showDescriptionConfirmModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
             {/* Header */}
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
@@ -5715,7 +5715,7 @@ export default function DiagramEditorPage() {
                 />
               </div>
               {/* AI Generate / Refine button — same as desktop */}
-              <div className="flex-shrink-0 pt-3 border-t border-gray-100 dark:border-gray-800">
+              <div className="shrink-0 pt-3 border-t border-gray-100 dark:border-gray-800">
                 {diagramDescription.trim() ? (
                   <button
                     onClick={() => {
@@ -5890,7 +5890,7 @@ export default function DiagramEditorPage() {
                     <select
                       value={diagramTheme}
                       onChange={(e) => setDiagramTheme(e.target.value)}
-                      className="w-full border rounded px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+                      className="w-full border rounded-sm px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
                     >
                       {MERMAID_THEMES.map((theme) => (
                         <option key={theme} value={theme}>
@@ -5906,7 +5906,7 @@ export default function DiagramEditorPage() {
                     <select
                       value={diagramLayout}
                       onChange={(e) => setDiagramLayout(e.target.value)}
-                      className="w-full border rounded px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+                      className="w-full border rounded-sm px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
                     >
                       {MERMAID_LAYOUTS.map((layout) => (
                         <option key={layout} value={layout}>
@@ -5926,7 +5926,7 @@ export default function DiagramEditorPage() {
                   type="color"
                   value={backgroundColor}
                   onChange={(e) => setBackgroundColor(e.target.value)}
-                  className="w-full h-8 rounded cursor-pointer"
+                  className="w-full h-8 rounded-sm cursor-pointer"
                 />
               </div>
               <div>
@@ -5936,7 +5936,7 @@ export default function DiagramEditorPage() {
                 <select
                   value={backgroundPattern}
                   onChange={(e) => setBackgroundPattern(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+                  className="w-full border rounded-sm px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
                 >
                   <option value="plain">{t("editor.plain")}</option>
                   <option value="dots">{t("editor.dots")}</option>

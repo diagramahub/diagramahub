@@ -9,7 +9,7 @@ export default function UserMenu() {
   return (
     <button
       onClick={() => navigate('/profile')}
-      className="flex items-center hover:opacity-80 transition-opacity focus:outline-none"
+      className="flex items-center hover:opacity-80 transition-opacity focus:outline-hidden"
       title={t('nav.myProfile')}
     >
       <PremiumAvatar size="sm" />

@@ -242,7 +242,7 @@ export function SketchConversionModal({
     }`;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div
         ref={panelRef}
         role="dialog"
@@ -277,7 +277,7 @@ export function SketchConversionModal({
                 </div>
                 {selectedIds.length === 0 && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('sketchConversion.scopeHint')}</p>}
                 {/* Diagram canvases stay light, as in the editor. */}
-                <div className="mt-2 bg-white border border-gray-200 dark:border-gray-800 rounded-lg p-2 flex justify-center min-h-[6rem]">
+                <div className="mt-2 bg-white border border-gray-200 dark:border-gray-800 rounded-lg p-2 flex justify-center min-h-24">
                   {previewUrl ? (
                     <img src={previewUrl} alt={t('sketchConversion.previewAlt')} className="max-h-48 max-w-full object-contain" />
                   ) : (

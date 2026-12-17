@@ -21,7 +21,7 @@ export default function UpgradePlanModal({ isOpen, onClose, resourceType, curren
   const resourceLabel = publishFrees ? t('subscription.usage.private_diagrams') : t(`subscription.usage.${resourceType}`, resourceType);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full">
         <div className="p-6">
           <div className="flex items-center justify-center w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-900/30 mx-auto mb-4">

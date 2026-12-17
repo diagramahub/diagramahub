@@ -221,7 +221,7 @@ const MfaVerifyPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4">
-      <div className="max-w-md w-full space-y-6 bg-white dark:bg-gray-900 p-8 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+      <div className="max-w-md w-full space-y-6 bg-white dark:bg-gray-900 p-8 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
         {/* Header */}
         <div>
           <h2 className="mt-4 flex justify-center">
@@ -234,7 +234,7 @@ const MfaVerifyPage: React.FC = () => {
 
         {/* Error message */}
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded relative">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded-sm relative">
             <span className="block sm:inline">{error}</span>
           </div>
         )}
@@ -251,7 +251,7 @@ const MfaVerifyPage: React.FC = () => {
                 onClick={handleSelectTotpMethod}
                 className="w-full flex items-center gap-4 p-4 border border-gray-200 dark:border-gray-800 rounded-lg hover:border-purple-300 dark:hover:border-purple-600 hover:bg-purple-50/50 dark:hover:bg-purple-900/20 transition-colors text-left"
               >
-                <div className="flex-shrink-0 p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg">
+                <div className="shrink-0 p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg">
                   <ShieldIcon className="w-5 h-5" />
                 </div>
                 <div>
@@ -267,7 +267,7 @@ const MfaVerifyPage: React.FC = () => {
                 disabled={sendingEmail}
                 className="w-full flex items-center gap-4 p-4 border border-gray-200 dark:border-gray-800 rounded-lg hover:border-purple-300 dark:hover:border-purple-600 hover:bg-purple-50/50 dark:hover:bg-purple-900/20 transition-colors text-left disabled:opacity-50"
               >
-                <div className="flex-shrink-0 p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg">
+                <div className="shrink-0 p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg">
                   <EmailIcon className="w-5 h-5" />
                 </div>
                 <div>

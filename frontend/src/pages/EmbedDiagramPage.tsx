@@ -150,7 +150,7 @@ export default function EmbedDiagramPage() {
             href={shareUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-none focus:ring-2 focus:ring-purple-500 rounded"
+            className="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-hidden focus:ring-2 focus:ring-purple-500 rounded-sm"
           >
             {t('embed.openInDiagramaHub')}
           </a>
@@ -181,7 +181,7 @@ export default function EmbedDiagramPage() {
           href={shareUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-shrink-0 font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-none focus:ring-2 focus:ring-purple-500 rounded"
+          className="shrink-0 font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-hidden focus:ring-2 focus:ring-purple-500 rounded-sm"
         >
           {t('embed.openInDiagramaHub')}
         </a>

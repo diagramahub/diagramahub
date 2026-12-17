@@ -147,7 +147,7 @@ export default function PlanForm({ plan, onClose, onSuccess }: PlanFormProps) {
   );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div
         ref={panelRef}
         role="dialog"
@@ -159,7 +159,7 @@ export default function PlanForm({ plan, onClose, onSuccess }: PlanFormProps) {
           <h2 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             {plan ? t('admin.plans.form.editTitle', { name: plan.name }) : t('admin.plans.form.createTitle')}
           </h2>
-          <button type="button" onClick={onClose} disabled={loading} className="btn btn-ghost btn-sm !px-2" aria-label={t('admin.plans.form.close')}>
+          <button type="button" onClick={onClose} disabled={loading} className="btn btn-ghost btn-sm px-2!" aria-label={t('admin.plans.form.close')}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -221,7 +221,7 @@ export default function PlanForm({ plan, onClose, onSuccess }: PlanFormProps) {
               <label htmlFor="plan-price" className={labelClass}>
                 {t('admin.plans.form.priceUsd')}
               </label>
-              <div className="relative sm:max-w-[12rem]">
+              <div className="relative sm:max-w-48">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 dark:text-gray-400" aria-hidden="true">
                   $
                 </span>
@@ -275,7 +275,7 @@ export default function PlanForm({ plan, onClose, onSuccess }: PlanFormProps) {
                             return next;
                           })
                         }
-                        className="btn btn-ghost btn-sm !px-2"
+                        className="btn btn-ghost btn-sm px-2!"
                         aria-label={t('admin.plans.form.removeCurrency', { currency: currency.toUpperCase() })}
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -355,11 +355,11 @@ export default function PlanForm({ plan, onClose, onSuccess }: PlanFormProps) {
                   aria-checked={isActive}
                   aria-labelledby="plan-status-label"
                   onClick={() => setIsActive(!isActive)}
-                  className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                  className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 ${
                     isActive ? 'bg-purple-600' : 'bg-gray-300 dark:bg-gray-700'
                   }`}
                 >
-                  <span className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${isActive ? 'translate-x-[18px]' : 'translate-x-[3px]'}`} />
+                  <span className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform ${isActive ? 'translate-x-[18px]' : 'translate-x-[3px]'}`} />
                 </button>
               </div>
             )}

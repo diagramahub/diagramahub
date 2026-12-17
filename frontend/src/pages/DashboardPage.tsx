@@ -96,7 +96,7 @@ function DonutChart({ typeCounts }: { typeCounts: Record<string, number> }) {
         {segments.map((seg) => (
           <div key={seg.type} className="flex items-center gap-1.5 text-sm">
             <span
-              className="w-3 h-3 rounded-full flex-shrink-0"
+              className="w-3 h-3 rounded-full shrink-0"
               style={{ backgroundColor: seg.color }}
             />
             <span className="text-gray-700 dark:text-gray-300">{labelMap[seg.type] || seg.type}</span>
@@ -129,7 +129,7 @@ interface StatCardProps {
 function StatCard({ value, label, iconPath, tone, to, linkLabel }: StatCardProps) {
   const body = (
     <div className="flex items-center gap-3 min-w-0">
-      <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${STAT_TONES[tone]}`}>
+      <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${STAT_TONES[tone]}`}>
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconPath} />
         </svg>
@@ -139,7 +139,7 @@ function StatCard({ value, label, iconPath, tone, to, linkLabel }: StatCardProps
         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{label}</p>
       </div>
       {to && (
-        <svg className="w-4 h-4 flex-shrink-0 text-gray-300 dark:text-gray-600 transition-transform group-hover:translate-x-0.5 group-hover:text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="w-4 h-4 shrink-0 text-gray-300 dark:text-gray-600 transition-transform group-hover:translate-x-0.5 group-hover:text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>
       )}
@@ -151,7 +151,7 @@ function StatCard({ value, label, iconPath, tone, to, linkLabel }: StatCardProps
       to={to}
       title={linkLabel}
       aria-label={linkLabel ? `${value} ${label}. ${linkLabel}` : undefined}
-      className={`${base} group block transition-colors hover:border-purple-300 dark:hover:border-purple-700 hover:bg-purple-50/40 dark:hover:bg-purple-500/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500`}
+      className={`${base} group block transition-colors hover:border-purple-300 dark:hover:border-purple-700 hover:bg-purple-50/40 dark:hover:bg-purple-500/5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500`}
     >
       {body}
     </Link>
@@ -384,13 +384,13 @@ const DashboardPage: React.FC = () => {
                           <img
                             src={`/images/ai-providers/${provider}.svg`}
                             alt={displayName}
-                            className="w-7 h-7 object-contain flex-shrink-0"
+                            className="w-7 h-7 object-contain shrink-0"
                             onError={(e) => { e.currentTarget.style.display = 'none'; }}
                           />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{displayName}</span>
-                              <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 ml-2">{pct}%</span>
+                              <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0 ml-2">{pct}%</span>
                             </div>
                             <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                               <div
@@ -436,7 +436,7 @@ const DashboardPage: React.FC = () => {
                     onClick={() => navigate(`/projects/${d.project_id}/diagrams/${d.id}`)}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors text-left"
                   >
-                    <span className="text-lg flex-shrink-0">{typeIcons[d.diagram_type] || '📄'}</span>
+                    <span className="text-lg shrink-0">{typeIcons[d.diagram_type] || '📄'}</span>
                     <div className="flex-1 min-w-0">
                       <p className="flex items-center gap-2 min-w-0">
                         <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{d.title}</span>
@@ -446,7 +446,7 @@ const DashboardPage: React.FC = () => {
                         {d.project_emoji} {d.project_name} · {typeNames[d.diagram_type] || d.diagram_type} · {new Date(d.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                       </p>
                     </div>
-                    <svg className="w-4 h-4 text-gray-400 dark:text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </button>

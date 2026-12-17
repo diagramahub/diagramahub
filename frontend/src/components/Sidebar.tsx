@@ -236,7 +236,7 @@ export default function Sidebar() {
         onClick={() => navigate(item.path)}
         className={`
           w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-sm transition-colors
-          focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50
+          focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50
           ${active
             ? 'bg-gray-200/70 text-gray-900 font-medium dark:bg-gray-800 dark:text-white'
             : 'text-gray-600 hover:bg-gray-200/50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/60 dark:hover:text-gray-100'
@@ -246,7 +246,7 @@ export default function Sidebar() {
         aria-label={label}
         aria-current={active ? 'page' : undefined}
       >
-        <span className={`flex-shrink-0 ${active ? 'text-purple-600 dark:text-purple-400' : ''}`}>{item.icon}</span>
+        <span className={`shrink-0 ${active ? 'text-purple-600 dark:text-purple-400' : ''}`}>{item.icon}</span>
         {isExpanded && (
           <span className="truncate">{label}</span>
         )}
@@ -272,7 +272,7 @@ export default function Sidebar() {
       <div className={`flex items-center h-14 border-b border-gray-200 dark:border-gray-800 ${isExpanded ? 'px-4' : 'px-2 justify-center'}`}>
         <button
           onClick={() => navigate('/dashboard')}
-          className="transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded-md"
+          className="transition-opacity hover:opacity-80 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 rounded-md"
           aria-label="DiagramaHub"
         >
           {isExpanded ? (
@@ -324,7 +324,7 @@ export default function Sidebar() {
             className="w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-sm text-gray-600 hover:bg-gray-200/50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/60 dark:hover:text-gray-100 transition-colors"
             aria-label={theme === 'light' ? t('sidebar.darkMode') : t('sidebar.lightMode')}
           >
-            <span className="flex-shrink-0">{theme === 'light' ? <MoonIcon /> : <SunIcon />}</span>
+            <span className="shrink-0">{theme === 'light' ? <MoonIcon /> : <SunIcon />}</span>
             <span>
               {theme === 'light' ? t('sidebar.darkMode') : t('sidebar.lightMode')}
             </span>
@@ -359,7 +359,7 @@ export default function Sidebar() {
           <div className="flex items-center gap-2 px-2.5 py-1.5">
             <button
               onClick={() => navigate('/profile')}
-              className="flex-shrink-0 rounded-full hover:ring-2 hover:ring-purple-400 transition-all"
+              className="shrink-0 rounded-full hover:ring-2 hover:ring-purple-400 transition-all"
               aria-label={t('sidebar.profile')}
             >
               <PremiumAvatar size="sm" />
@@ -394,7 +394,7 @@ export default function Sidebar() {
               className="w-full flex items-center gap-2.5 h-8 px-2.5 rounded-md text-sm text-gray-500 hover:bg-gray-200/50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/60 dark:hover:text-gray-100 transition-colors"
               aria-label={t('sidebar.collapse')}
             >
-              <span className="flex-shrink-0"><CollapseIcon /></span>
+              <span className="shrink-0"><CollapseIcon /></span>
               <span>{t('sidebar.collapse')}</span>
             </button>
           ) : (

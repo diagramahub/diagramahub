@@ -197,7 +197,7 @@ export default function MfaSetupSection() {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 mt-6">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800 mt-6">
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800">
           <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">{t('mfa.setup.title')}</h2>
         </div>
@@ -210,7 +210,7 @@ export default function MfaSetupSection() {
 
   return (
     <>
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 mt-6">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800 mt-6">
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center gap-2">
             <ShieldIcon className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -245,7 +245,7 @@ export default function MfaSetupSection() {
             {/* Email MFA card */}
             <div className={`relative rounded-lg border p-4 ${hasEmail ? 'border-green-200 dark:border-green-700 bg-green-50/50 dark:bg-green-900/20' : 'border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/30'}`}>
               <div className="flex items-start gap-3">
-                <div className={`flex-shrink-0 p-2 rounded-lg ${hasEmail ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500'}`}>
+                <div className={`shrink-0 p-2 rounded-lg ${hasEmail ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500'}`}>
                   <EmailIcon className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -295,7 +295,7 @@ export default function MfaSetupSection() {
             {/* TOTP MFA card */}
             <div className={`relative rounded-lg border p-4 ${hasTotp ? 'border-green-200 dark:border-green-700 bg-green-50/50 dark:bg-green-900/20' : 'border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/30'}`}>
               <div className="flex items-start gap-3">
-                <div className={`flex-shrink-0 p-2 rounded-lg ${hasTotp ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500'}`}>
+                <div className={`shrink-0 p-2 rounded-lg ${hasTotp ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500'}`}>
                   <ShieldIcon className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">

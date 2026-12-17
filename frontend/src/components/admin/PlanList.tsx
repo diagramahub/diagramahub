@@ -101,7 +101,7 @@ export default function PlanList() {
             <button
               type="button"
               onClick={() => setNotice(null)}
-              className="flex-shrink-0 opacity-70 hover:opacity-100"
+              className="shrink-0 opacity-70 hover:opacity-100"
               aria-label={t('admin.plans.messages.dismiss')}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

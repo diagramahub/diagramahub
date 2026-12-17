@@ -2330,7 +2330,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
-      window.removeEventListener("blur", blur);
+      window.removeEventListener("blur-sm", blur);
     };
   }, []);
 
@@ -2446,15 +2446,15 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
   ];
 
   // Small style buttons used in the context panel
-  const iconBtnCls = "w-6 h-6 flex items-center justify-center rounded text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800";
-  const iconBtnActiveCls = "w-6 h-6 flex items-center justify-center rounded bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300";
+  const iconBtnCls = "w-6 h-6 flex items-center justify-center rounded-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800";
+  const iconBtnActiveCls = "w-6 h-6 flex items-center justify-center rounded-sm bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300";
 
   // ─── Render ───
   return (
     <div className="flex flex-col h-full bg-gray-50 dark:bg-gray-950 relative">
       {/* Toolbar — hidden in read-only mode */}
       {!readOnly && (
-      <div className="flex items-center gap-1 px-3 py-2 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+      <div className="flex items-center gap-1 px-3 py-2 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shrink-0">
         <div className="flex items-center gap-0.5">
           <button onClick={undo} disabled={!canUndo} title={`${t("freehand.undo")} (${shortcutLabel("Z")})`} aria-label={t("freehand.undo")}
             className="w-8 h-8 flex items-center justify-center rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent">
@@ -2560,7 +2560,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
             const allLocked = selected.length > 0 && selected.every((el) => el.locked);
             return (
               <button onClick={toggleLockSelected} aria-pressed={allLocked} title={`${allLocked ? t("freehand.unlock") : t("freehand.lock")} (${shortcutLabel("L", true)})`}
-                className={`mb-2 w-full flex items-center gap-2 px-2 py-1 text-xs rounded ${allLocked ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+                className={`mb-2 w-full flex items-center gap-2 px-2 py-1 text-xs rounded-sm ${allLocked ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d={allLocked ? "M8 11V7a4 4 0 018 0v4" : "M8 11V7a4 4 0 017.5-2"}/></svg>
                 {allLocked ? t("freehand.unlock") : t("freehand.lock")}
               </button>
@@ -2570,7 +2570,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
           {/* Convert just this part of the sketch into a diagram */}
           {onConvertSelection && (
             <button onClick={() => onConvertSelection([...selectedIds])} title={t("freehand.convertSelectionHint")}
-              className="mb-2 w-full flex items-center gap-2 px-2 py-1 text-xs rounded text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30">
+              className="mb-2 w-full flex items-center gap-2 px-2 py-1 text-xs rounded-sm text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/30">
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
               {t("freehand.convertSelection")}
             </button>
@@ -2594,12 +2594,12 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
           {(selectedIds.size >= 2 || allSameGroup) && (
             <div className="mb-2 pb-2 border-b border-gray-100 dark:border-gray-800">
               {allSameGroup ? (
-                <button onClick={ungroupSelected} title={t("freehand.ungroup")} className="w-full flex items-center gap-2 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
+                <button onClick={ungroupSelected} title={t("freehand.ungroup")} className="w-full flex items-center gap-2 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-sm">
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7M17 14v7"/></svg>
                   {t("freehand.ungroup")}
                 </button>
               ) : (
-                <button onClick={groupSelected} title={t("freehand.group")} className="w-full flex items-center gap-2 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
+                <button onClick={groupSelected} title={t("freehand.group")} className="w-full flex items-center gap-2 px-2 py-1 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-sm">
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M8 10v1a3 3 0 003 3h3M16 8v-1a3 3 0 00-3-3h-3"/></svg>
                   {t("freehand.group")}
                 </button>
@@ -2614,7 +2614,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
               <div className="flex flex-wrap gap-1">
                 {STICKY_COLORS.map((c) => (
                   <button key={c} onClick={() => { setStickyColor(c); updateStyle("fillColor", c); }}
-                    className={`w-5 h-5 rounded border-2 ${(single ? single.fillColor : stickyColor) === c ? "border-purple-500 scale-110" : "border-gray-300 dark:border-gray-700"}`}
+                    className={`w-5 h-5 rounded-sm border-2 ${(single ? single.fillColor : stickyColor) === c ? "border-purple-500 scale-110" : "border-gray-300 dark:border-gray-700"}`}
                     style={{ backgroundColor: c }} aria-label={c} />
                 ))}
               </div>
@@ -2645,7 +2645,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
                   const label = t(`freehand.sketch${key.charAt(0).toUpperCase()}${key.slice(1)}`);
                   return (
                     <button key={key} onClick={() => onSketchStyle(value)} role="radio" aria-checked={active} title={label}
-                      className={`px-2 h-6 rounded text-[11px] ${active ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+                      className={`px-2 h-6 rounded-sm text-[11px] ${active ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
                       {label}
                     </button>
                   );
@@ -2680,7 +2680,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
                   const active = (single.fillStyle ?? "hachure") === value;
                   return (
                     <button key={value} onClick={() => onFillStyle(value)} role="radio" aria-checked={active}
-                      className={`px-2 h-6 rounded text-[11px] ${active ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+                      className={`px-2 h-6 rounded-sm text-[11px] ${active ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
                       {t(`freehand.${key}`)}
                     </button>
                   );
@@ -2700,7 +2700,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
                   return (
                     <button key={family} onClick={() => onFontFamily(family)} role="radio" aria-checked={active} title={label}
                       style={{ fontFamily: FREEHAND_FONT_FAMILIES[family] }}
-                      className={`px-2 h-6 rounded text-[11px] ${active ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
+                      className={`px-2 h-6 rounded-sm text-[11px] ${active ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
                       {label}
                     </button>
                   );
@@ -2716,7 +2716,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
               <div className="flex gap-1">
                 {FREEHAND_STROKE_WIDTHS.map((w) => (
                   <button key={w} onClick={() => onStrokeWidth(w)}
-                    className={`w-7 h-6 flex items-center justify-center rounded text-xs ${strokeWidth === w ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                    className={`w-7 h-6 flex items-center justify-center rounded-sm text-xs ${strokeWidth === w ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"}`}
                     aria-label={`${w}px`}>{w}</button>
                 ))}
               </div>
@@ -2835,7 +2835,7 @@ export default function FreehandCanvas({ initialState, onChange, handleRef, zoom
                   if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancelTextEdit(); }
                 }}
                 rows={lines}
-                className="bg-transparent text-center font-medium border-none outline-none resize-none overflow-hidden pointer-events-auto"
+                className="bg-transparent text-center font-medium border-none outline-hidden resize-none overflow-hidden pointer-events-auto"
                 style={{ color: el.strokeColor || "#1e1e1e", fontSize: fs * zoom, fontFamily: fontStackFor(el.fontFamily), lineHeight: TEXT_LINE_HEIGHT, width: textW * zoom, height: Math.min(textH, isTextType ? textH : el.height) * zoom }}
               />
             </div>

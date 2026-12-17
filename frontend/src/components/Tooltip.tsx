@@ -65,9 +65,9 @@ export default function Tooltip({ content, children, position = 'top', delay = 2
       case 'right':
         return 'translate-y-[-50%]';
       case 'left':
-        return 'translate-x-[-100%] translate-y-[-50%]';
+        return '-translate-x-full translate-y-[-50%]';
       case 'top':
-        return 'translate-x-[-50%] translate-y-[-100%]';
+        return 'translate-x-[-50%] -translate-y-full';
       case 'bottom':
         return 'translate-x-[-50%]';
     }
@@ -86,7 +86,7 @@ export default function Tooltip({ content, children, position = 'top', delay = 2
           sidebar) would otherwise trap the tooltip under later editor panels. */}
       {isVisible && createPortal(
         <div
-          className={`fixed z-[9999] pointer-events-none ${getTransformClass()}`}
+          className={`fixed z-9999 pointer-events-none ${getTransformClass()}`}
           style={{ top: coords.top, left: coords.left }}
         >
           <div className="bg-gray-900 dark:bg-gray-800 text-white text-xs font-medium px-3 py-2 rounded-lg shadow-lg whitespace-nowrap">

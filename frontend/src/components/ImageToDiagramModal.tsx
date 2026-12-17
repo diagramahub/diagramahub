@@ -184,7 +184,7 @@ export function ImageToDiagramModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div
         ref={panelRef}
         role="dialog"
@@ -220,19 +220,19 @@ export function ImageToDiagramModal({
               setDragOver(false);
               pick(e.dataTransfer.files?.[0]);
             }}
-            className={`w-full border-2 border-dashed rounded-lg p-4 flex flex-col items-center justify-center gap-2 min-h-[10rem] focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors ${
+            className={`w-full border-2 border-dashed rounded-lg p-4 flex flex-col items-center justify-center gap-2 min-h-40 focus:outline-hidden focus:ring-2 focus:ring-purple-500 transition-colors ${
               dragOver
                 ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20'
                 : 'border-gray-300 dark:border-gray-700 hover:border-purple-300 dark:hover:border-purple-700'
             }`}
           >
             {previewUrl ? (
-              <span className="relative inline-block max-w-full overflow-hidden rounded">
-                <img src={previewUrl} alt={t('imageToDiagram.previewAlt')} className="max-h-48 max-w-full rounded object-contain block" />
+              <span className="relative inline-block max-w-full overflow-hidden rounded-sm">
+                <img src={previewUrl} alt={t('imageToDiagram.previewAlt')} className="max-h-48 max-w-full rounded-sm object-contain block" />
                 {generating && (
                   // The AI "reading" the picture: a tint and a sweeping line.
                   <span className="absolute inset-0 bg-purple-600/10 dark:bg-purple-400/10" aria-hidden="true">
-                    <span className="animate-image-scan absolute inset-x-0 top-[44%] h-[12%] bg-gradient-to-b from-transparent via-purple-500/40 to-transparent">
+                    <span className="animate-image-scan absolute inset-x-0 top-[44%] h-[12%] bg-linear-to-b from-transparent via-purple-500/40 to-transparent">
                       <span className="absolute inset-x-0 top-1/2 h-0.5 bg-purple-500 dark:bg-purple-300 shadow-[0_0_8px_2px_rgba(168,85,247,0.6)]" />
                     </span>
                   </span>

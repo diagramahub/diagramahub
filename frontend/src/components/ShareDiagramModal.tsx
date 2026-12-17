@@ -232,7 +232,7 @@ const ShareDiagramModal: React.FC<ShareDiagramModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-modal-title"
@@ -245,7 +245,7 @@ const ShareDiagramModal: React.FC<ShareDiagramModalProps> = ({
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+              <div className="shrink-0 w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                 <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
@@ -294,7 +294,7 @@ const ShareDiagramModal: React.FC<ShareDiagramModalProps> = ({
                     type="text"
                     readOnly
                     value={existingLink.share_url}
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-sm focus:outline-none"
+                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-sm focus:outline-hidden"
                     aria-label={t('sharing.sharedLinkAria')}
                   />
                   <button
@@ -332,7 +332,7 @@ const ShareDiagramModal: React.FC<ShareDiagramModalProps> = ({
                       type="text"
                       readOnly
                       value={plainAccessCode}
-                      className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-sm font-mono tracking-wider focus:outline-none"
+                      className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-sm font-mono tracking-wider focus:outline-hidden"
                       aria-label={t('sharing.accessCode')}
                     />
                     <button
@@ -521,7 +521,7 @@ const ShareDiagramModal: React.FC<ShareDiagramModalProps> = ({
                   role="switch"
                   aria-checked={allowCopyCode}
                   onClick={() => setAllowCopyCode(!allowCopyCode)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-hidden focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
                     allowCopyCode ? 'bg-purple-600' : 'bg-gray-300 dark:bg-gray-700'
                   }`}
                 >
@@ -549,7 +549,7 @@ const ShareDiagramModal: React.FC<ShareDiagramModalProps> = ({
                   role="switch"
                   aria-checked={allowEmbed}
                   onClick={() => setAllowEmbed(!allowEmbed)}
-                  className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-hidden focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
                     allowEmbed ? 'bg-purple-600' : 'bg-gray-300 dark:bg-gray-700'
                   }`}
                 >

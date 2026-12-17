@@ -39,7 +39,7 @@ export function ImageConversionProgress({ phase, uploadFraction, elapsed, model,
           const state = stepState(step, phase);
           return (
             <li key={step} className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex-shrink-0 w-4 h-4 flex items-center justify-center" aria-hidden="true">
+              <span className="mt-0.5 shrink-0 w-4 h-4 flex items-center justify-center" aria-hidden="true">
                 {state === 'done' ? (
                   <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />

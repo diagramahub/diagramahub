@@ -63,7 +63,7 @@ export default function CurrencyPriceTable({ plan, onPriceChanged }: CurrencyPri
                     <button
                       type="button"
                       onClick={() => setDeletingCurrency(currency)}
-                      className="btn btn-ghost btn-sm !px-1.5 text-red-600 dark:text-red-400"
+                      className="btn btn-ghost btn-sm px-1.5! text-red-600 dark:text-red-400"
                       aria-label={t('admin.plans.prices.remove', { currency: currency.toUpperCase() })}
                       title={t('admin.plans.prices.remove', { currency: currency.toUpperCase() })}
                     >

@@ -11,7 +11,7 @@ import { modelReadsImages } from '../utils/imageInput';
 import { STAR_PATH } from './FavoriteStarButton';
 
 const ACTION_BUTTON =
-  'p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500';
+  'p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500';
 
 export default function AIIntegrationsSection() {
   const { t } = useTranslation();
@@ -111,7 +111,7 @@ export default function AIIntegrationsSection() {
             <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">{t('ai.subtitle')}</p>
           </div>
           {!!settings?.providers.length && (
-            <button type="button" onClick={() => setIsModalOpen(true)} className="btn btn-secondary btn-sm self-start sm:self-auto flex-shrink-0">
+            <button type="button" onClick={() => setIsModalOpen(true)} className="btn btn-secondary btn-sm self-start sm:self-auto shrink-0">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
@@ -163,14 +163,14 @@ export default function AIIntegrationsSection() {
                   >
                     {/* Name */}
                     <div className="flex items-start gap-3">
-                      <span className="w-9 h-9 rounded-lg bg-gray-50 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
+                      <span className="w-9 h-9 rounded-lg bg-gray-50 dark:bg-gray-800 flex items-center justify-center shrink-0">
                         <img src={`/images/ai-providers/${provider.provider}.svg`} alt="" className="w-5 h-5 object-contain" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate" title={name}>{name}</h3>
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{providerName}</p>
                       </div>
-                      {isDefault && <span className="badge flex-shrink-0">{t('ai.status.default')}</span>}
+                      {isDefault && <span className="badge shrink-0">{t('ai.status.default')}</span>}
                     </div>
 
                     {/* Model and key */}
@@ -179,13 +179,13 @@ export default function AIIntegrationsSection() {
                       <dd className="flex items-center gap-1.5 min-w-0">
                         <span className="font-mono text-gray-800 dark:text-gray-200 truncate" title={provider.model}>{provider.model}</span>
                         {readsImages && (
-                          <svg className="w-3.5 h-3.5 flex-shrink-0 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label={t('ai.form.readsImages')}>
+                          <svg className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" role="img" aria-label={t('ai.form.readsImages')}>
                             <title>{t('ai.form.readsImages')}</title>
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                         )}
                         {retired && (
-                          <span className="flex-shrink-0 text-amber-600 dark:text-amber-400" title={t('ai.form.retiredHint')}>({t('ai.form.retired')})</span>
+                          <span className="shrink-0 text-amber-600 dark:text-amber-400" title={t('ai.form.retiredHint')}>({t('ai.form.retired')})</span>
                         )}
                       </dd>
                       <dt className="text-gray-500 dark:text-gray-400 whitespace-nowrap">{t('ai.form.apiKey')}</dt>
@@ -196,13 +196,13 @@ export default function AIIntegrationsSection() {
                     <div className="mt-auto pt-3">
                       <div className="mt-1 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400 min-w-0">
-                          <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${provider.is_active ? 'bg-green-500' : 'bg-gray-400 dark:bg-gray-600'}`} aria-hidden="true" />
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${provider.is_active ? 'bg-green-500' : 'bg-gray-400 dark:bg-gray-600'}`} aria-hidden="true" />
                           <span className="truncate">
                             {provider.is_active ? t('ai.status.active') : t('ai.status.inactive')}
                             {!isAvailable && ` · ${t('ai.status.comingSoon')}`}
                           </span>
                         </span>
-                        <div className="flex items-center gap-0.5 flex-shrink-0">
+                        <div className="flex items-center gap-0.5 shrink-0">
                           {isAvailable && !isDefault && (
                             <button
                               type="button"
@@ -233,7 +233,7 @@ export default function AIIntegrationsSection() {
                             type="button"
                             onClick={() => setRemoveIndex(index)}
                             disabled={busy}
-                            className={`${ACTION_BUTTON} hover:!text-red-600 dark:hover:!text-red-400`}
+                            className={`${ACTION_BUTTON} hover:text-red-600! dark:hover:text-red-400!`}
                             aria-label={`${t('ai.removeProvider')}: ${name}`}
                             title={t('ai.removeProvider')}
                           >
@@ -255,7 +255,7 @@ export default function AIIntegrationsSection() {
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
-              className="mt-1 w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded focus:ring-purple-500"
+              className="mt-1 w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded-sm focus:ring-purple-500"
               checked={settings?.auto_fix_generated !== false}
               disabled={!settings}
               onChange={(e) => handleAutoFixChange(e.target.checked)}

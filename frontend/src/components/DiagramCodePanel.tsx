@@ -53,7 +53,7 @@ function FixButton({ diagramId, diagramType, errorContext, onFixSuccess, onFixEr
     <button
       onClick={handleFix}
       disabled={isFixing}
-      className="p-1 rounded transition-colors text-purple-500 hover:text-purple-400 disabled:opacity-50"
+      className="p-1 rounded-sm transition-colors text-purple-500 hover:text-purple-400 disabled:opacity-50"
       aria-label={t('editor.fixWithAI')}
       title={t('editor.fixWithAI')}
     >
@@ -165,7 +165,7 @@ export default function DiagramCodePanel({
   return (
     <div className="h-full flex flex-col bg-white dark:bg-gray-950 overflow-hidden">
       {/* Title bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 bg-gray-100 dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-gray-100 dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 shrink-0">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-mono text-gray-600 dark:text-gray-400">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -189,7 +189,7 @@ export default function DiagramCodePanel({
           )}
           <button
             onClick={onCopy}
-            className={`p-1 rounded transition-colors ${copied ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'}`}
+            className={`p-1 rounded-sm transition-colors ${copied ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'}`}
             aria-label={copied ? t('editor.copied') : t('editor.copyCode')}
           >
             {copied ? (
@@ -200,7 +200,7 @@ export default function DiagramCodePanel({
           </button>
           <button
             onClick={onClose}
-            className="p-1 rounded transition-colors text-gray-500 hover:text-gray-300"
+            className="p-1 rounded-sm transition-colors text-gray-500 hover:text-gray-300"
             aria-label={t('common.close')}
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -253,7 +253,7 @@ export default function DiagramCodePanel({
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-3 py-1 bg-gray-100 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 text-xs font-mono text-gray-600 dark:text-gray-400 flex-shrink-0">
+      <div className="flex items-center justify-between px-3 py-1 bg-gray-100 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 text-xs font-mono text-gray-600 dark:text-gray-400 shrink-0">
         <div className="flex items-center gap-2">
           {hasError ? (
             <span className="flex items-center gap-1 text-red-400">

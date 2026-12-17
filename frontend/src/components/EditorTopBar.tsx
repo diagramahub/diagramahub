@@ -57,7 +57,7 @@ export default function EditorTopBar({
   };
 
   return (
-    <div className="flex items-center h-10 px-3 border-b border-gray-200 bg-white dark:bg-gray-950 dark:border-gray-800 flex-shrink-0">
+    <div className="flex items-center h-10 px-3 border-b border-gray-200 bg-white dark:bg-gray-950 dark:border-gray-800 shrink-0">
       {/* Back to Dashboard */}
       <button
         onClick={() => navigate('/dashboard')}
@@ -102,7 +102,7 @@ export default function EditorTopBar({
           onChange={(e) => setEditValue(e.target.value)}
           onBlur={handleFinishEditing}
           onKeyDown={handleKeyDown}
-          className="text-sm font-medium text-gray-900 dark:text-gray-100 bg-transparent border-b-2 border-purple-500 outline-none px-1 py-0.5 max-w-[200px]"
+          className="text-sm font-medium text-gray-900 dark:text-gray-100 bg-transparent border-b-2 border-purple-500 outline-hidden px-1 py-0.5 max-w-[200px]"
           aria-label={t('editor.editDiagramTitle')}
         />
       ) : (
@@ -112,7 +112,7 @@ export default function EditorTopBar({
           title={t('editor.clickToEditTitle')}
         >
           <span className="truncate">{diagramTitle}</span>
-          <svg className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-3 h-3 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
           </svg>
         </button>

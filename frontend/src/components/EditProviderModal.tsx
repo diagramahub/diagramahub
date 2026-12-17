@@ -151,7 +151,7 @@ export default function EditProviderModal({
   if (!isOpen || !provider) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
@@ -177,7 +177,7 @@ export default function EditProviderModal({
               {t('ai.form.provider')}
             </label>
             <div className="p-4 border-2 border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 flex items-center space-x-3">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 <img 
                   src={`/images/ai-providers/${provider.provider}.svg`} 
                   alt={AI_PROVIDER_NAMES[provider.provider]}
@@ -326,7 +326,7 @@ export default function EditProviderModal({
               id="is_active"
               checked={formData.is_active}
               onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 dark:border-gray-700 rounded"
+              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 dark:border-gray-700 rounded-sm"
             />
             <label htmlFor="is_active" className="ml-2 text-sm text-gray-700 dark:text-gray-300">
               {t('ai.form.isActive')}

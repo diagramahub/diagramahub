@@ -163,7 +163,7 @@ export default function ExportProjectModal({
   const numberFormat = new Intl.NumberFormat(i18n.language?.startsWith('en') ? 'en-US' : 'es-ES');
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="export-project-title">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="export-project-title">
       <div ref={panelRef} className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-lg w-full overflow-y-auto max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
@@ -273,7 +273,7 @@ export default function ExportProjectModal({
               type="checkbox"
               checked={descriptions}
               onChange={(e) => setDescriptions(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500 dark:border-gray-700 dark:bg-gray-800"
+              className="h-4 w-4 rounded-sm border-gray-300 text-purple-600 focus:ring-purple-500 dark:border-gray-700 dark:bg-gray-800"
             />
             {t('projectExport.includeDescriptions')}
           </label>

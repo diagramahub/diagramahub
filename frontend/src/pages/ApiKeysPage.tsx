@@ -25,7 +25,7 @@ const METHOD_CLASS: Record<HttpMethod, string> = {
 };
 
 function MethodBadge({ method }: { method: HttpMethod }) {
-  return <span className={`inline-block w-14 text-center rounded px-1 py-0.5 text-[10px] font-bold font-mono ${METHOD_CLASS[method]}`}>{method}</span>;
+  return <span className={`inline-block w-14 text-center rounded-sm px-1 py-0.5 text-[10px] font-bold font-mono ${METHOD_CLASS[method]}`}>{method}</span>;
 }
 
 function PermissionChip({ area, level }: { area: ApiKeyArea; level: AccessLevel }) {
@@ -116,9 +116,9 @@ export default function ApiKeysPage() {
 
   const card = 'rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900';
   const tabClass = (on: boolean) =>
-    `h-10 px-3 text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
+    `h-10 px-3 text-sm whitespace-nowrap transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
       on
-        ? 'text-gray-900 dark:text-white font-medium shadow-[inset_0_-2px_0_theme(colors.purple.600)] dark:shadow-[inset_0_-2px_0_theme(colors.purple.400)]'
+        ? 'text-gray-900 dark:text-white font-medium shadow-[inset_0_-2px_0_var(--color-purple-600)] dark:shadow-[inset_0_-2px_0_var(--color-purple-400)]'
         : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
     }`;
   const code = snippet(recipe, BASE_URL, language);
@@ -172,7 +172,7 @@ export default function ApiKeysPage() {
                     <li key={k.id} className="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
                       <div className="flex-1 min-w-0">
                         <p className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-gray-100">
-                          <svg className="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                           </svg>
                           <span className="truncate">{k.name}</span>
@@ -219,7 +219,7 @@ export default function ApiKeysPage() {
                 </h2>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{t('apiKeys.agent.description')}</p>
               </div>
-              <div className="flex flex-wrap gap-2 flex-shrink-0">
+              <div className="flex flex-wrap gap-2 shrink-0">
                 <CopyButton text={agentDoc} label={t('apiKeys.agent.copy')} className="btn btn-primary">
                   {t('apiKeys.agent.copy')}
                 </CopyButton>
@@ -258,7 +258,7 @@ export default function ApiKeysPage() {
               <div className="border-t border-gray-200 dark:border-gray-800 md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
                 <ul className="p-2 md:border-r border-b md:border-b-0 border-gray-200 dark:border-gray-800 flex md:flex-col gap-1 overflow-x-auto" role="tablist" aria-label={t('apiKeys.usage.recipes')}>
                   {RECIPES.map((r) => (
-                    <li key={r.key} className="flex-shrink-0">
+                    <li key={r.key} className="shrink-0">
                       <button
                         type="button"
                         role="tab"
@@ -318,12 +318,12 @@ export default function ApiKeysPage() {
                     <ul className="mt-2 space-y-1">
                       {API_REFERENCE.filter((ep) => ep.areas[0] === area).map((ep) => (
                         <li key={`${ep.method} ${ep.path}`} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs">
-                          <span className="flex items-center gap-2 sm:w-[26rem] flex-shrink-0 min-w-0">
+                          <span className="flex items-center gap-2 sm:w-104 shrink-0 min-w-0">
                             <MethodBadge method={ep.method} />
                             <code className="font-mono text-gray-900 dark:text-gray-100 truncate" title={ep.path}>{ep.path}</code>
                           </span>
                           <span className="flex-1 text-gray-600 dark:text-gray-400">{t(`apiKeys.endpoints.${ep.key}`)}</span>
-                          <span className="flex gap-1 flex-shrink-0">
+                          <span className="flex gap-1 shrink-0">
                             {needsOf(ep).map(([a, level]) => <PermissionChip key={a} area={a} level={level} />)}
                           </span>
                         </li>

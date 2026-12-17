@@ -46,7 +46,7 @@ const MfaBanner: React.FC = () => {
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <svg
-            className="w-5 h-5 flex-shrink-0"
+            className="w-5 h-5 shrink-0"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -63,10 +63,10 @@ const MfaBanner: React.FC = () => {
             {t('mfa.banner.message')}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleNavigateToSecurity}
-            className="px-3 py-1.5 text-sm font-medium bg-white text-purple-700 rounded-md hover:bg-purple-50 transition-colors shadow-sm"
+            className="px-3 py-1.5 text-sm font-medium bg-white text-purple-700 rounded-md hover:bg-purple-50 transition-colors shadow-xs"
           >
             {t('mfa.banner.enable')}
           </button>

@@ -68,7 +68,7 @@ export const DiagramDiffView: React.FC<DiagramDiffViewProps> = ({
   const diffLines = getDiffLines();
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-6xl w-full max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
@@ -104,7 +104,7 @@ export const DiagramDiffView: React.FC<DiagramDiffViewProps> = ({
                   {t('editor.lineCount', { count: originalLines.length })}
                 </span>
               </div>
-              <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm">
+              <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-xs">
                 <div className="bg-gray-100 dark:bg-gray-900 px-3 py-1.5 border-b border-gray-300 dark:border-gray-700">
                   <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">original.{fileExtension}</span>
                 </div>
@@ -121,10 +121,10 @@ export const DiagramDiffView: React.FC<DiagramDiffViewProps> = ({
                             : 'bg-gray-50 dark:bg-gray-900/50'
                         }`}
                       >
-                        <span className="inline-block w-12 flex-shrink-0 text-right pr-3 py-1 text-gray-400 dark:text-gray-500 select-none border-r border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+                        <span className="inline-block w-12 shrink-0 text-right pr-3 py-1 text-gray-400 dark:text-gray-500 select-none border-r border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
                           {line.original ? idx + 1 : ''}
                         </span>
-                        <span className={`inline-block w-6 flex-shrink-0 text-center py-1 select-none ${
+                        <span className={`inline-block w-6 shrink-0 text-center py-1 select-none ${
                           line.type === 'removed' ? 'text-red-600 dark:text-red-400 font-bold' : 
                           line.type === 'modified' ? 'text-orange-600 dark:text-orange-400 font-bold' : 
                           'text-gray-300 dark:text-gray-600'
@@ -157,7 +157,7 @@ export const DiagramDiffView: React.FC<DiagramDiffViewProps> = ({
                   {t('editor.lineCount', { count: correctedLines.length })}
                 </span>
               </div>
-              <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm">
+              <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-xs">
                 <div className="bg-gray-100 dark:bg-gray-900 px-3 py-1.5 border-b border-gray-300 dark:border-gray-700">
                   <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">corrected.{fileExtension}</span>
                 </div>
@@ -174,10 +174,10 @@ export const DiagramDiffView: React.FC<DiagramDiffViewProps> = ({
                             : 'bg-gray-50 dark:bg-gray-900/50'
                         }`}
                       >
-                        <span className="inline-block w-12 flex-shrink-0 text-right pr-3 py-1 text-gray-400 dark:text-gray-500 select-none border-r border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+                        <span className="inline-block w-12 shrink-0 text-right pr-3 py-1 text-gray-400 dark:text-gray-500 select-none border-r border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
                           {line.corrected ? idx + 1 : ''}
                         </span>
-                        <span className={`inline-block w-6 flex-shrink-0 text-center py-1 select-none ${
+                        <span className={`inline-block w-6 shrink-0 text-center py-1 select-none ${
                           line.type === 'added' ? 'text-green-600 dark:text-green-400 font-bold' : 
                           line.type === 'modified' ? 'text-orange-600 dark:text-orange-400 font-bold' : 
                           'text-gray-300 dark:text-gray-600'

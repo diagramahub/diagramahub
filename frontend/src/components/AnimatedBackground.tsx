@@ -7,7 +7,7 @@ import React from 'react';
 const AnimatedBackground: React.FC = () => {
   return (
     <div className="fixed inset-0 -z-10 bg-gray-50 dark:bg-gray-950" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(theme(colors.gray.300)_1px,transparent_1px)] [background-size:20px_20px] opacity-60 dark:bg-[radial-gradient(theme(colors.gray.800)_1px,transparent_1px)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(var(--color-gray-300)_1px,transparent_1px)] bg-size-[20px_20px] opacity-60 dark:bg-[radial-gradient(var(--color-gray-800)_1px,transparent_1px)]" />
     </div>
   );
 };

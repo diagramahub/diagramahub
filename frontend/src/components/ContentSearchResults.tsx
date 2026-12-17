@@ -85,17 +85,17 @@ export function ContentSearchResults({
             key={r.id}
             type="button"
             onClick={() => onOpen(r.id)}
-            className="w-full text-left px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800/50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full text-left px-2 py-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800/50 focus:outline-hidden focus:ring-2 focus:ring-purple-500"
           >
             <span className="flex items-center gap-1.5">
-              <span className={`text-[9px] font-bold px-1 rounded ${badge.className}`}>{badge.label}</span>
+              <span className={`text-[9px] font-bold px-1 rounded-sm ${badge.className}`}>{badge.label}</span>
               <span className="truncate text-gray-700 dark:text-gray-300">{r.title}</span>
             </span>
             {r.snippet && (
               <span className="block mt-0.5 text-[10px] leading-snug text-gray-500 dark:text-gray-400 line-clamp-2 break-all">
                 {highlightParts(r.snippet, query).map((part, i) =>
                   part.match ? (
-                    <mark key={i} className="bg-yellow-200 text-gray-900 dark:bg-yellow-600/60 dark:text-gray-100 rounded-sm">
+                    <mark key={i} className="bg-yellow-200 text-gray-900 dark:bg-yellow-600/60 dark:text-gray-100 rounded-xs">
                       {part.text}
                     </mark>
                   ) : (

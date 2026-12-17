@@ -155,7 +155,7 @@ export default function ImportProjectModal({
   const canImport = !!preview && preview.allowed && preview.diagram_count > 0 && !busy && !loadingPreview;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="import-project-title">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="import-project-title">
       <div ref={panelRef} className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-lg w-full overflow-y-auto max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
@@ -194,7 +194,7 @@ export default function ImportProjectModal({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+              className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-hidden focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
             >
               {t('projectImport.chooseFiles')}
             </button>
@@ -207,9 +207,9 @@ export default function ImportProjectModal({
               {files.map((file, index) => (
                 <li key={`${file.name}:${file.size}`} className="flex items-center justify-between gap-2 px-3 py-1.5">
                   <span className="truncate text-gray-800 dark:text-gray-200">{file.name}</span>
-                  <span className="flex items-center gap-2 flex-shrink-0 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="flex items-center gap-2 shrink-0 text-xs text-gray-500 dark:text-gray-400">
                     {formatBytes(file.size)}
-                    <button onClick={() => removeFile(index)} disabled={busy} aria-label={t('projectImport.removeFile', { file: file.name })} className="p-0.5 rounded text-gray-400 hover:text-red-500 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-40">
+                    <button onClick={() => removeFile(index)} disabled={busy} aria-label={t('projectImport.removeFile', { file: file.name })} className="p-0.5 rounded-sm text-gray-400 hover:text-red-500 focus:outline-hidden focus:ring-2 focus:ring-purple-500 disabled:opacity-40">
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                   </span>
@@ -239,11 +239,11 @@ export default function ImportProjectModal({
                     <ul className="max-h-40 overflow-y-auto space-y-1" aria-label={t('projectImport.diagramsList')}>
                       {preview.diagrams.map((d) => (
                         <li key={d.source} className="flex items-center gap-2 text-xs">
-                          <span className={`w-9 text-center rounded text-[9px] font-bold leading-4 flex-shrink-0 ${TYPE_BADGES[d.diagram_type] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>{TYPE_LABELS[d.diagram_type] ?? d.diagram_type}</span>
+                          <span className={`w-9 text-center rounded-sm text-[9px] font-bold leading-4 shrink-0 ${TYPE_BADGES[d.diagram_type] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>{TYPE_LABELS[d.diagram_type] ?? d.diagram_type}</span>
                           <span className="truncate text-gray-800 dark:text-gray-200" title={d.source}>{d.folder ? `${d.folder}/` : ''}{d.title}</span>
-                          {d.has_description && <span className="text-gray-400 flex-shrink-0">{t('projectImport.withDescription')}</span>}
+                          {d.has_description && <span className="text-gray-400 shrink-0">{t('projectImport.withDescription')}</span>}
                           {d.warnings.length > 0 && (
-                            <span className="text-amber-600 dark:text-amber-400 flex-shrink-0" title={d.warnings.join(', ')}>
+                            <span className="text-amber-600 dark:text-amber-400 shrink-0" title={d.warnings.join(', ')}>
                               {t('projectImport.partial')}
                             </span>
                           )}

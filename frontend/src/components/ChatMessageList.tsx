@@ -171,7 +171,7 @@ export default function ChatMessageList({
               <button
                 type="button"
                 onClick={() => onDeleteMessage(msg.id)}
-                className={`absolute -top-2 ${msg.role === 'user' ? '-left-2' : '-right-2'} p-0.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm`}
+                className={`absolute -top-2 ${msg.role === 'user' ? '-left-2' : '-right-2'} p-0.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity shadow-xs`}
                 title={t('chat.deleteMessage')}
               >
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,15 +181,15 @@ export default function ChatMessageList({
             )}
 
             {msg.role === 'assistant' && !msg.improved_code ? (
-              <div className="chat-markdown break-words">
+              <div className="chat-markdown wrap-break-word">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
               </div>
             ) : msg.role === 'assistant' && msg.improved_code ? (
-              <div className="chat-markdown break-words mb-2">
+              <div className="chat-markdown wrap-break-word mb-2">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
               </div>
             ) : msg.role !== 'assistant' ? (
-              <p className="whitespace-pre-wrap break-words">
+              <p className="whitespace-pre-wrap wrap-break-word">
                 {msg.content}
               </p>
             ) : null}

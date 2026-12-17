@@ -18,7 +18,7 @@ export function PublicationCardView({ publication: p, onToggleStar }: Publicatio
   const badge = TYPE_BADGES[p.diagram_type];
   return (
     <article className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden flex flex-col hover:border-gray-300 dark:hover:border-gray-700 transition-colors">
-      <Link to={`/community/${p.id}`} className="block focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500" aria-label={p.title}>
+      <Link to={`/community/${p.id}`} className="block focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-purple-500" aria-label={p.title}>
         <DiagramThumbnail
           cacheKey={`${p.id}:${p.updated_at}`}
           content={p.content}
@@ -29,26 +29,26 @@ export function PublicationCardView({ publication: p, onToggleStar }: Publicatio
       </Link>
       <div className="p-4 flex-1 flex flex-col">
         <div className="flex items-center gap-2 mb-1">
-          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${badge.className}`}>{badge.label}</span>
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-sm ${badge.className}`}>{badge.label}</span>
           <span className="text-xs text-gray-500 dark:text-gray-400">{t(`community.categories.${p.category}`)}</span>
           {p.featured && (
-            <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+            <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-sm bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
               {t('community.featured')}
             </span>
           )}
           {p.hidden && (
-            <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
+            <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-sm bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">
               {t('community.hiddenBadge')}
             </span>
           )}
         </div>
         <h3 className="text-[15px] font-semibold text-gray-900 dark:text-gray-100 line-clamp-2">
-          <Link to={`/community/${p.id}`} className="hover:underline focus:outline-none focus:ring-2 focus:ring-purple-500 rounded">
+          <Link to={`/community/${p.id}`} className="hover:underline focus:outline-hidden focus:ring-2 focus:ring-purple-500 rounded-sm">
             {p.title}
           </Link>
         </h3>
         {p.description && (
-          <MarkdownPreview compact className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 break-words">
+          <MarkdownPreview compact className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 wrap-break-word">
             {p.description}
           </MarkdownPreview>
         )}
@@ -61,7 +61,7 @@ export function PublicationCardView({ publication: p, onToggleStar }: Publicatio
               onClick={() => onToggleStar(p)}
               aria-pressed={p.starred_by_me}
               aria-label={p.starred_by_me ? t('community.unstar') : t('community.star')}
-              className={`flex items-center gap-1 rounded px-1 focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+              className={`flex items-center gap-1 rounded px-1 focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
                 p.starred_by_me ? 'text-amber-500' : 'hover:text-amber-500'
               }`}
             >

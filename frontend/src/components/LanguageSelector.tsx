@@ -106,7 +106,7 @@ export default function LanguageSelector({ compact = false }: LanguageSelectorPr
       <button
         ref={triggerRef}
         onClick={toggle}
-        className={`w-full flex items-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+        className={`w-full flex items-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-colors focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
           compact ? 'justify-center px-3 py-2' : 'gap-2 px-3 py-2'
         }`}
         title={compact ? undefined : t('sidebar.language')}
@@ -143,7 +143,7 @@ export default function LanguageSelector({ compact = false }: LanguageSelectorPr
         <div
           ref={menuRef}
           role="menu"
-          className="fixed w-44 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-[9999]"
+          className="fixed w-44 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-9999"
           style={menuPos}
         >
           {options}

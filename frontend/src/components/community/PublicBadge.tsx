@@ -27,7 +27,7 @@ export function PublicBadge({ hidden = false, compact = false, className = '' }:
 
   if (compact) {
     return (
-      <span className={`inline-flex flex-shrink-0 ${tone} ${className}`} title={tooltip}>
+      <span className={`inline-flex shrink-0 ${tone} ${className}`} title={tooltip}>
         {icon}
         <span className="sr-only">{label}</span>
       </span>
@@ -35,7 +35,7 @@ export function PublicBadge({ hidden = false, compact = false, className = '' }:
   }
   return (
     <span
-      className={`inline-flex flex-shrink-0 items-center gap-1 rounded-md px-1.5 h-5 text-[11px] font-medium ring-1 ring-inset ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 h-5 text-[11px] font-medium ring-1 ring-inset ${
         hidden
           ? 'bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30'
           : 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30'

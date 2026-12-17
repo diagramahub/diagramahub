@@ -29,9 +29,9 @@ export function CommunityShell({ children }: { children: React.ReactNode }) {
   const next = `?next=${encodeURIComponent(here)}`;
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-      <header className="sticky top-0 z-30 h-14 border-b border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-950/90 backdrop-blur">
+      <header className="sticky top-0 z-30 h-14 border-b border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-950/90 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center gap-2 sm:gap-3">
-          <Link to="/community" className="flex items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500" aria-label={t('community.title')}>
+          <Link to="/community" className="flex items-center gap-2 rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500" aria-label={t('community.title')}>
             <BrandLogo size="md" markOnly className="sm:hidden" />
             <BrandLogo size="md" className="hidden sm:inline-flex" />
           </Link>

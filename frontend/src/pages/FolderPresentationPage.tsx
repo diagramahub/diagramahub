@@ -138,7 +138,7 @@ export default function FolderPresentationPage() {
   }, [current, t]);
 
   const controlClass =
-    'p-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-30 disabled:hover:bg-transparent transition-colors';
+    'p-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 focus:outline-hidden focus:ring-2 focus:ring-purple-500 disabled:opacity-30 disabled:hover:bg-transparent transition-colors';
 
   if (loadError || (project && slides.length === 0)) {
     return (
@@ -251,7 +251,7 @@ export default function FolderPresentationPage() {
         {showNotes && current.description && (
           <aside
             aria-label={t('presentation.notes')}
-            className="w-80 flex-shrink-0 border-l border-white/10 overflow-y-auto p-4"
+            className="w-80 shrink-0 border-l border-white/10 overflow-y-auto p-4"
           >
             <MarkdownPreview tone="invert">{current.description}</MarkdownPreview>
           </aside>

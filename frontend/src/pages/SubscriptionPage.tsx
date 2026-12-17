@@ -73,7 +73,7 @@ export default function SubscriptionPage() {
 
             {/* Change Plan Button - hide for admin */}
             {user?.role !== 'admin' && !showPlanSelector && (
-              <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 p-6">
+              <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800 p-6">
                 <button
                   onClick={() => setShowPlanSelector(true)}
                   className="btn btn-primary w-full"
