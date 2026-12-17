@@ -51,13 +51,15 @@ interface MarkdownPreviewProps {
   /** One clamped paragraph for cards: no headings, tables or code blocks. */
   compact?: boolean;
   className?: string;
+  /** E.g. a font size: the prose sizes are in em, so everything scales along. */
+  style?: React.CSSProperties;
 }
 
 /** A diagram description rendered from Markdown (GFM: tables, task lists, strikethrough). */
-export function MarkdownPreview({ children, tone = 'default', compact = false, className = '' }: MarkdownPreviewProps) {
+export function MarkdownPreview({ children, tone = 'default', compact = false, className = '', style }: MarkdownPreviewProps) {
   if (compact) {
     return (
-      <div className={className}>
+      <div className={className} style={style}>
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPACT}>
           {children}
         </ReactMarkdown>
@@ -65,7 +67,7 @@ export function MarkdownPreview({ children, tone = 'default', compact = false, c
     );
   }
   return (
-    <div className={`${BLOCK_CLASSES[tone]} ${className}`}>
+    <div className={`${BLOCK_CLASSES[tone]} ${className}`} style={style}>
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
     </div>
   );

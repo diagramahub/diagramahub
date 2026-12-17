@@ -1935,7 +1935,6 @@
     "counter": "{{current}} of {{total}}",
     "previous": "Previous diagram",
     "next": "Next diagram",
-    "notes": "Notes",
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "exit": "Exit presentation",
@@ -1957,8 +1956,6 @@
     "overview": "Overview",
     "shortcuts": "Keyboard shortcuts",
     "swipeHint": "On touch screens, swipe left or right to change slides.",
-    "noNotes": "This slide has no notes",
-    "hideNotes": "Hide notes",
     "timer": "Timer",
     "timerReset": "Elapsed time: {{time}}. Reset timer",
     "timerResetHint": "Click to reset",
@@ -1972,13 +1969,14 @@
       "previous": "Previous slide",
       "firstLast": "First / last",
       "overview": "Overview",
-      "notes": "Show or hide notes",
       "zoom": "Zoom in / out / fit",
       "timer": "Show or hide the timer",
       "blackout": "Black screen",
       "fullscreen": "Full screen",
       "help": "Keyboard shortcuts",
-      "exit": "Reset zoom or exit"
+      "exit": "Stop drawing, reset the zoom or leave",
+      "description": "Show or hide the description",
+      "stopDrawing": "Back to the normal pointer"
     },
     "keyCaps": {
       "space": "Space",
@@ -1988,7 +1986,55 @@
       "pageDown": "PgDn",
       "home": "Home",
       "end": "End",
-      "escape": "Esc"
+      "escape": "Esc",
+      "undo": "Ctrl/⌘+Z"
+    },
+    "toolbar": "Presentation tools",
+    "hint": "Use ← and → to move, P to draw and D to show the description. Press ? for every shortcut.",
+    "hintTouch": "Swipe to change slides. Pick the pen in the bar to draw over the diagram.",
+    "hintDismiss": "Got it",
+    "description": {
+      "title": "Description",
+      "show": "Show description",
+      "hide": "Hide description",
+      "none": "this diagram has no description",
+      "position": "Description position",
+      "side": "Beside the diagram",
+      "bottom": "Below the diagram",
+      "smaller": "Smaller text",
+      "larger": "Larger text"
+    },
+    "ink": {
+      "layer": "Presenter drawings",
+      "color": "Color",
+      "undo": "Undo",
+      "clear": "Clear the drawings on this slide",
+      "tools": {
+        "cursor": "Normal pointer",
+        "pen": "Pen",
+        "highlighter": "Highlighter",
+        "laser": "Laser pointer",
+        "eraser": "Eraser"
+      },
+      "colors": {
+        "red": "Red",
+        "yellow": "Yellow",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "black": "Black",
+        "white": "White"
+      },
+      "sizes": {
+        "thin": "Thin line",
+        "medium": "Medium line",
+        "thick": "Thick line"
+      }
+    },
+    "keyGroups": {
+      "navigate": "Navigate",
+      "draw": "Draw",
+      "view": "View"
     }
   },
   "imageToDiagram": {

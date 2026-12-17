@@ -1935,7 +1935,6 @@
     "counter": "{{current}} de {{total}}",
     "previous": "Diagrama anterior",
     "next": "Diagrama siguiente",
-    "notes": "Notas",
     "fullscreen": "Pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",
     "exit": "Salir de la presentación",
@@ -1957,8 +1956,6 @@
     "overview": "Vista general",
     "shortcuts": "Atajos de teclado",
     "swipeHint": "En pantallas táctiles, desliza a la izquierda o a la derecha para cambiar de diapositiva.",
-    "noNotes": "Esta diapositiva no tiene notas",
-    "hideNotes": "Ocultar notas",
     "timer": "Cronómetro",
     "timerReset": "Tiempo transcurrido: {{time}}. Reiniciar cronómetro",
     "timerResetHint": "Clic para reiniciar",
@@ -1972,13 +1969,14 @@
       "previous": "Diapositiva anterior",
       "firstLast": "Primera / última",
       "overview": "Vista general",
-      "notes": "Mostrar u ocultar notas",
       "zoom": "Acercar / alejar / ajustar",
       "timer": "Mostrar u ocultar cronómetro",
       "blackout": "Pantalla en negro",
       "fullscreen": "Pantalla completa",
       "help": "Atajos de teclado",
-      "exit": "Quitar el zoom o salir"
+      "exit": "Dejar de dibujar, quitar el zoom o salir",
+      "description": "Mostrar u ocultar la descripción",
+      "stopDrawing": "Volver al puntero normal"
     },
     "keyCaps": {
       "space": "Espacio",
@@ -1988,7 +1986,55 @@
       "pageDown": "AvPág",
       "home": "Inicio",
       "end": "Fin",
-      "escape": "Esc"
+      "escape": "Esc",
+      "undo": "Ctrl/⌘+Z"
+    },
+    "toolbar": "Herramientas de la presentación",
+    "hint": "Usa ← y → para avanzar, P para dibujar y D para mostrar la descripción. Pulsa ? para ver todos los atajos.",
+    "hintTouch": "Desliza para cambiar de diapositiva. Con la pluma de la barra puedes dibujar sobre el diagrama.",
+    "hintDismiss": "Entendido",
+    "description": {
+      "title": "Descripción",
+      "show": "Mostrar descripción",
+      "hide": "Ocultar descripción",
+      "none": "este diagrama no tiene descripción",
+      "position": "Posición de la descripción",
+      "side": "Al lado del diagrama",
+      "bottom": "Debajo del diagrama",
+      "smaller": "Texto más pequeño",
+      "larger": "Texto más grande"
+    },
+    "ink": {
+      "layer": "Dibujos del presentador",
+      "color": "Color",
+      "undo": "Deshacer",
+      "clear": "Borrar los dibujos de esta diapositiva",
+      "tools": {
+        "cursor": "Puntero normal",
+        "pen": "Pluma",
+        "highlighter": "Resaltador",
+        "laser": "Puntero láser",
+        "eraser": "Borrador"
+      },
+      "colors": {
+        "red": "Rojo",
+        "yellow": "Amarillo",
+        "green": "Verde",
+        "blue": "Azul",
+        "purple": "Morado",
+        "black": "Negro",
+        "white": "Blanco"
+      },
+      "sizes": {
+        "thin": "Trazo fino",
+        "medium": "Trazo medio",
+        "thick": "Trazo grueso"
+      }
+    },
+    "keyGroups": {
+      "navigate": "Navegar",
+      "draw": "Dibujar",
+      "view": "Vista"
     }
   },
   "imageToDiagram": {

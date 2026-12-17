@@ -3,7 +3,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import apiService from '../services/api';
 import type { Diagram, ProjectWithDiagrams } from '../types/project';
-import { MarkdownPreview } from '../components/MarkdownPreview';
 import {
   buildDeck,
   presentableFolders,
@@ -12,13 +11,32 @@ import {
   type Slide,
 } from '../utils/presentation';
 import DeckSelector from '../components/presentation/DeckSelector';
-import DiagramSlideView, { type SlideView } from '../components/presentation/DiagramSlideView';
+import DiagramSlideView, { type SlideOverlayContext, type SlideView } from '../components/presentation/DiagramSlideView';
 import TitleSlideView from '../components/presentation/TitleSlideView';
 import OverviewDialog from '../components/presentation/OverviewDialog';
 import ShortcutsDialog from '../components/presentation/ShortcutsDialog';
 import PresentationTimer from '../components/presentation/PresentationTimer';
 import PresentationIcon from '../components/presentation/PresentationIcon';
 import { prefetchSlideRender } from '../components/presentation/slideRenderCache';
+import InkLayer from '../components/presentation/InkLayer';
+import PresenterToolbar from '../components/presentation/PresenterToolbar';
+import DescriptionPanel from '../components/presentation/DescriptionPanel';
+import {
+  PEN_SIZES,
+  commitInk,
+  parseInk,
+  serializeInk,
+  undoInk,
+  type InkSlide,
+  type InkStroke,
+  type InkTool,
+} from '../utils/presentationInk';
+import {
+  DESCRIPTION_FONT_SIZES,
+  loadPresentationPrefs,
+  savePresentationPrefs,
+  type PresentationPrefs,
+} from '../utils/presentationPrefs';
 
 const FIT_VIEW: SlideView = { zoom: 1, x: 0, y: 0 };
 const ZOOM_STEP = 1.25;
@@ -26,6 +44,21 @@ const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 6;
 const IDLE_MS = 2500;
 const SWIPE_PX = 50;
+const HINT_MS = 9000;
+const NO_ANCHOR = () => null;
+// Touch screens get a hint about swiping and the toolbar instead of keys.
+const coarsePointer = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+const TITLE_OVERLAY: SlideOverlayContext = { anchor: NO_ANCHOR, layoutKey: 0, zoom: 1 };
+
+const inkStorageKey = (projectId: string | undefined) => `presentation.ink.${projectId ?? ''}`;
+
+function loadInk(projectId: string | undefined): Record<string, InkSlide> {
+  try {
+    return parseInk(sessionStorage.getItem(inkStorageKey(projectId)));
+  } catch {
+    return {};
+  }
+}
 
 /** Keys typed into a field (or with a modifier, e.g. browser shortcuts) are not presentation shortcuts. */
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -60,7 +93,11 @@ export default function FolderPresentationPage() {
 
   const [project, setProject] = useState<ProjectWithDiagrams | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [showNotes, setShowNotes] = useState(false);
+  const [prefs, setPrefs] = useState<PresentationPrefs>(loadPresentationPrefs);
+  const [tool, setTool] = useState<InkTool>('cursor');
+  // Drawings last for the browser tab (sessionStorage), per slide; undo history only in memory.
+  const [ink, setInk] = useState<Record<string, InkSlide>>(() => loadInk(projectId));
+  const [hintVisible, setHintVisible] = useState(() => !loadPresentationPrefs().hintSeen);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -94,7 +131,52 @@ export default function FolderPresentationPage() {
   const currentView = current && view.key === current.key ? view : FIT_VIEW;
   const canZoom = current?.kind === 'diagram' && current.diagram.diagram_type !== 'freehand';
   const notes = current ? slideNotes(current) : '';
-  const notesVisible = showNotes && !!notes;
+  const notesVisible = prefs.showDescription && !!notes;
+  const slideInk = current ? ink[current.key] : undefined;
+
+  const updatePrefs = useCallback((patch: Partial<PresentationPrefs>) => {
+    setPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      savePresentationPrefs(next);
+      return next;
+    });
+  }, []);
+  const toggleDescription = useCallback(
+    () => updatePrefs({ showDescription: !prefs.showDescription }),
+    [updatePrefs, prefs.showDescription],
+  );
+  const dismissHint = useCallback(() => {
+    setHintVisible(false);
+    updatePrefs({ hintSeen: true });
+  }, [updatePrefs]);
+
+  const setSlideStrokes = useCallback((key: string, strokes: InkStroke[]) => {
+    setInk((prev) => ({ ...prev, [key]: commitInk(prev[key], strokes) }));
+  }, []);
+  const undoSlideInk = useCallback(() => {
+    if (!current) return;
+    const key = current.key;
+    setInk((prev) => (prev[key]?.past.length ? { ...prev, [key]: undoInk(prev[key]) } : prev));
+  }, [current]);
+  const clearSlideInk = useCallback(() => {
+    if (current && slideInk?.strokes.length) setSlideStrokes(current.key, []);
+  }, [current, slideInk, setSlideStrokes]);
+  // Same key again puts the tool down.
+  const pickTool = useCallback((next: InkTool) => setTool((prev) => (prev === next ? 'cursor' : next)), []);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(inkStorageKey(projectId), serializeInk(ink));
+    } catch {
+      // Full or unavailable storage: the drawings stay until the page closes.
+    }
+  }, [ink, projectId]);
+
+  useEffect(() => {
+    if (!hintVisible) return;
+    const timer = window.setTimeout(dismissHint, HINT_MS);
+    return () => window.clearTimeout(timer);
+  }, [hintVisible, dismissHint]);
 
   const titleOf = useCallback(
     (slide: Slide) =>
@@ -221,7 +303,13 @@ export default function FolderPresentationPage() {
       }
       // Dialogs and the deck menu handle their own keys.
       if (overviewOpen || helpOpen || deckMenuOpen) return;
-      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+      if (isTypingTarget(e.target)) return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoSlideInk();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       switch (key) {
         case 'ArrowRight':
@@ -247,8 +335,24 @@ export default function FolderPresentationPage() {
           e.preventDefault();
           go(slides.length - 1);
           break;
+        case 'd':
         case 'n':
-          setShowNotes((v) => !v);
+          toggleDescription();
+          break;
+        case 'p':
+          pickTool('pen');
+          break;
+        case 'h':
+          pickTool('highlighter');
+          break;
+        case 'l':
+          pickTool('laser');
+          break;
+        case 'e':
+          pickTool('eraser');
+          break;
+        case 'c':
+          clearSlideInk();
           break;
         case 'f':
           toggleFullscreen();
@@ -280,15 +384,34 @@ export default function FolderPresentationPage() {
           zoomBy(null);
           break;
         case 'Escape':
-          // Escape first drops the zoom; in browser full screen it only leaves full screen.
-          if (currentView.zoom !== 1) zoomBy(null);
+          // Escape first puts the drawing tool down, then drops the zoom;
+          // in browser full screen it only leaves full screen.
+          if (tool !== 'cursor') setTool('cursor');
+          else if (currentView.zoom !== 1) zoomBy(null);
           else if (!document.fullscreenElement) exit();
           break;
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [blackout, overviewOpen, helpOpen, deckMenuOpen, go, index, slides.length, toggleFullscreen, zoomBy, currentView.zoom, exit]);
+  }, [
+    blackout,
+    overviewOpen,
+    helpOpen,
+    deckMenuOpen,
+    go,
+    index,
+    slides.length,
+    toggleFullscreen,
+    zoomBy,
+    currentView.zoom,
+    exit,
+    tool,
+    pickTool,
+    toggleDescription,
+    clearSlideInk,
+    undoSlideInk,
+  ]);
 
   // Render the neighbouring diagrams ahead, once the current slide had its turn.
   useEffect(() => {
@@ -302,7 +425,8 @@ export default function FolderPresentationPage() {
     return () => window.clearTimeout(timer);
   }, [slides, index]);
 
-  const swipeEnabled = current?.kind === 'title' || (canZoom && currentView.zoom === 1);
+  // A drawing tool takes the touch: dragging draws instead of changing slides.
+  const swipeEnabled = tool === 'cursor' && (current?.kind === 'title' || (canZoom && currentView.zoom === 1));
   const onTouchStart = (e: React.TouchEvent) => {
     touchRef.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
   };
@@ -347,7 +471,22 @@ export default function FolderPresentationPage() {
     );
   }
 
-  const counter = t('presentation.counter', { current: index + 1, total: slides.length });
+  const penPx = PEN_SIZES.find((size) => size.id === prefs.penSize)?.px ?? 4;
+  const inkColor = tool === 'highlighter' ? prefs.highlighterColor : prefs.penColor;
+  const renderInk = (context: SlideOverlayContext) => (
+    <InkLayer
+      key={current.key}
+      strokes={slideInk?.strokes ?? []}
+      tool={tool}
+      color={inkColor}
+      penWidth={penPx}
+      zoom={context.zoom}
+      anchor={context.anchor}
+      layoutKey={context.layoutKey}
+      onChange={(strokes) => setSlideStrokes(current.key, strokes)}
+      label={t('presentation.ink.layer')}
+    />
+  );
 
   return (
     <div
@@ -374,17 +513,7 @@ export default function FolderPresentationPage() {
         </div>
 
         {showTimer && <PresentationTimer startedAt={timerStart} onReset={() => setTimerStart(Date.now())} />}
-        <span className="text-xs tabular-nums text-gray-400 px-1" aria-hidden="true">{counter}</span>
 
-        <button
-          type="button"
-          onClick={() => setOverviewOpen(true)}
-          aria-label={t('presentation.overview')}
-          title={`${t('presentation.overview')} (G)`}
-          className={iconButton}
-        >
-          <PresentationIcon name="grid" />
-        </button>
         <button
           type="button"
           onClick={() => setShowTimer((v) => !v)}
@@ -394,17 +523,6 @@ export default function FolderPresentationPage() {
           className={`${iconButton} hidden sm:inline-flex`}
         >
           <PresentationIcon name="clock" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowNotes((v) => !v)}
-          disabled={!notes}
-          aria-pressed={notesVisible}
-          aria-label={t('presentation.notes')}
-          title={notes ? `${t('presentation.notes')} (N)` : t('presentation.noNotes')}
-          className={iconButton}
-        >
-          <PresentationIcon name="notes" />
         </button>
         <button
           type="button"
@@ -439,16 +557,19 @@ export default function FolderPresentationPage() {
         {t('presentation.slideAnnouncement', { current: index + 1, total: slides.length, title: titleOf(current) })}
       </p>
 
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row">
+      <div className={`flex-1 min-h-0 flex flex-col ${prefs.descriptionPosition === 'side' ? 'md:flex-row' : ''}`}>
         <main
-          className="flex-1 min-w-0 min-h-0 relative flex items-center justify-center p-3 sm:p-6"
+          className="flex-1 min-w-0 min-h-0 relative flex items-center justify-center px-3 pt-3 pb-16 sm:px-6 sm:pt-6 sm:pb-20"
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
           {current.kind === 'title' ? (
-            <TitleSlideView slide={current} title={titleOf(current)} projectName={project.name} />
+            <div className="relative w-full h-full flex items-center justify-center">
+              <TitleSlideView slide={current} title={titleOf(current)} projectName={project.name} />
+              {renderInk(TITLE_OVERLAY)}
+            </div>
           ) : (
-            <DiagramSlideView diagram={current.diagram} view={currentView} onPan={pan} />
+            <DiagramSlideView diagram={current.diagram} view={currentView} onPan={pan} renderOverlay={renderInk} />
           )}
 
           <button
@@ -470,66 +591,61 @@ export default function FolderPresentationPage() {
             <PresentationIcon name="next" className="w-8 h-8" />
           </button>
 
-          {canZoom && (
+          {hintVisible && !hideChrome && (
             <div
-              role="group"
-              aria-label={t('presentation.zoom')}
-              className={`dark absolute bottom-5 right-5 sm:bottom-8 sm:right-8 flex items-center gap-0.5 p-1 rounded-lg border border-gray-800 bg-gray-900/90 shadow-lg ${fade}`}
+              role="status"
+              className="dark absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 w-max max-w-[calc(100%-2rem)] px-4 py-2.5 rounded-xl border border-purple-500/30 bg-gray-900/95 shadow-lg text-sm text-gray-200"
             >
-              <button
-                type="button"
-                onClick={() => zoomBy(1 / ZOOM_STEP)}
-                disabled={currentView.zoom <= MIN_ZOOM}
-                aria-label={t('presentation.zoomOut')}
-                title={`${t('presentation.zoomOut')} (−)`}
-                className="btn btn-ghost btn-sm px-2!"
-              >
-                <PresentationIcon name="zoomOut" className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => zoomBy(null)}
-                disabled={currentView.zoom === 1}
-                aria-label={t('presentation.zoomReset')}
-                title={`${t('presentation.zoomReset')} (0)`}
-                className="btn btn-ghost btn-sm px-2! min-w-14 font-mono tabular-nums text-xs disabled:opacity-100"
-              >
-                {Math.round(currentView.zoom * 100)}%
-              </button>
-              <button
-                type="button"
-                onClick={() => zoomBy(ZOOM_STEP)}
-                disabled={currentView.zoom >= MAX_ZOOM}
-                aria-label={t('presentation.zoomIn')}
-                title={`${t('presentation.zoomIn')} (+)`}
-                className="btn btn-ghost btn-sm px-2!"
-              >
-                <PresentationIcon name="zoomIn" className="w-4 h-4" />
+              <span>{t(coarsePointer ? 'presentation.hintTouch' : 'presentation.hint')}</span>
+              <button type="button" onClick={dismissHint} className="btn btn-secondary btn-sm shrink-0">
+                {t('presentation.hintDismiss')}
               </button>
             </div>
           )}
+
+          <PresenterToolbar
+            index={index}
+            total={slides.length}
+            onPrevious={() => go(index - 1)}
+            onNext={() => go(index + 1)}
+            onOverview={() => setOverviewOpen(true)}
+            tool={tool}
+            onTool={setTool}
+            color={inkColor}
+            onColor={(color) => updatePrefs(tool === 'highlighter' ? { highlighterColor: color } : { penColor: color })}
+            penSize={prefs.penSize}
+            onPenSize={(penSize) => updatePrefs({ penSize })}
+            canUndo={!!slideInk?.past.length}
+            onUndo={undoSlideInk}
+            hasInk={!!slideInk?.strokes.length}
+            onClear={clearSlideInk}
+            hasDescription={!!notes}
+            descriptionShown={notesVisible}
+            onToggleDescription={toggleDescription}
+            zoom={{
+              enabled: canZoom,
+              value: currentView.zoom,
+              min: MIN_ZOOM,
+              max: MAX_ZOOM,
+              onIn: () => zoomBy(ZOOM_STEP),
+              onOut: () => zoomBy(1 / ZOOM_STEP),
+              onReset: () => zoomBy(null),
+            }}
+            className={fade}
+          />
         </main>
 
         {notesVisible && (
-          <aside
-            aria-label={t('presentation.notes')}
-            className="dark shrink-0 flex flex-col max-h-[40vh] md:max-h-none md:w-80 border-t md:border-t-0 md:border-l border-white/10"
-          >
-            <div className="flex items-center justify-between px-4 pt-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('presentation.notes')}</h2>
-              <button
-                type="button"
-                onClick={() => setShowNotes(false)}
-                aria-label={t('presentation.hideNotes')}
-                className="btn btn-ghost btn-sm px-2!"
-              >
-                <PresentationIcon name="close" className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="min-h-0 overflow-y-auto px-4 pb-4 pt-2">
-              <MarkdownPreview tone="invert">{notes}</MarkdownPreview>
-            </div>
-          </aside>
+          <DescriptionPanel
+            text={notes}
+            position={prefs.descriptionPosition}
+            onPosition={(descriptionPosition) => updatePrefs({ descriptionPosition })}
+            size={prefs.descriptionSize}
+            onSize={(size) =>
+              updatePrefs({ descriptionSize: Math.max(0, Math.min(DESCRIPTION_FONT_SIZES.length - 1, size)) })
+            }
+            onClose={() => updatePrefs({ showDescription: false })}
+          />
         )}
       </div>
 
