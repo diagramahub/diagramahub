@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, type CSSProperties, type ReactNode, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -51,7 +51,14 @@ interface MarkdownEditorProps {
   maxLength?: number;
   /** Open in edit mode instead of the rendered preview. */
   startEditing?: boolean;
+  /** Controlled edit mode, so it survives the panel closing and reopening. */
+  editing?: boolean;
+  onEditingChange?: (editing: boolean) => void;
+  /** Shown at the right of the header (e.g. the save status). */
+  status?: ReactNode;
 }
+
+const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
 export default function MarkdownEditor({
   value,
@@ -61,16 +68,33 @@ export default function MarkdownEditor({
   fontSize,
   maxLength,
   startEditing = false,
+  editing,
+  onEditingChange,
+  status,
 }: MarkdownEditorProps) {
-  const [isEditing, setIsEditing] = useState(startEditing);
-  const { t } = useTranslation();
+  const [localEditing, setLocalEditing] = useState(startEditing);
+  const isEditing = editing ?? localEditing;
+  const setIsEditing = useCallback(
+    (next: boolean) => {
+      setLocalEditing(next);
+      onEditingChange?.(next);
+    },
+    [onEditingChange],
+  );
+  const [hitLimit, setHitLimit] = useState(false);
+  const { t, i18n } = useTranslation();
   const editorPlaceholder = placeholder ?? t("markdownEditor.placeholder");
 
   const handleChange = useCallback(
     (val: string) => {
+      // Over the limit: keep what fits and say so (the extra text used to be
+      // dropped silently while the editor still showed it).
       if (maxLength && val.length > maxLength) {
+        setHitLimit(true);
+        onChange(val.slice(0, maxLength));
         return;
       }
+      setHitLimit(false);
       onChange(val);
     },
     [onChange, maxLength],
@@ -92,18 +116,52 @@ export default function MarkdownEditor({
     [editorPlaceholder, t],
   );
 
+  const nearLimit = !!maxLength && value.length >= maxLength * 0.9;
+  const counter = (
+    <span
+      className={`text-[11px] tabular-nums ${nearLimit || hitLimit ? "text-amber-600 dark:text-amber-400" : "text-gray-400 dark:text-gray-500"}`}
+      title={hitLimit ? t("markdownEditor.limitReached") : undefined}
+    >
+      {maxLength && nearLimit
+        ? t("markdownEditor.charsOfLimit", {
+            count: value.length,
+            used: value.length.toLocaleString(i18n.language),
+            limit: maxLength.toLocaleString(i18n.language),
+          })
+        : t("markdownEditor.words", { count: countWords(value) })}
+    </span>
+  );
+
+  // Escape leaves edit mode (back to the rendered text); the text is already kept.
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && !event.defaultPrevented && isEditing) {
+      event.stopPropagation();
+      setIsEditing(false);
+    }
+  };
+
   return (
-    <div className={`flex flex-col h-full ${className}`}>
+    <div
+      className={`flex flex-col h-full ${className}`}
+      onKeyDown={handleKeyDown}
+      style={fontSize ? ({ "--mde-font-size": `${fontSize}px` } as CSSProperties) : undefined}
+    >
       {isEditing ? (
         <>
           {/* Edit mode header */}
           <div className="flex items-center justify-between px-4 py-2 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shrink-0">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              {t("markdownEditor.editing")}
+            <span className="flex items-center gap-3 min-w-0">
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                {t("markdownEditor.editing")}
+              </span>
+              {counter}
             </span>
+            <span className="flex items-center gap-3 shrink-0">
+            {status}
             <button
               onClick={() => setIsEditing(false)}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 rounded-md transition-colors"
+              title={t("markdownEditor.doneHint")}
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-500/10 hover:bg-purple-100 dark:hover:bg-purple-500/20 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50"
             >
               <svg
                 className="w-3.5 h-3.5"
@@ -120,6 +178,7 @@ export default function MarkdownEditor({
               </svg>
               {t("markdownEditor.done")}
             </button>
+            </span>
           </div>
           {/* EasyMDE WYSIWYG */}
           <div className="flex-1 overflow-auto markdown-wysiwyg">
@@ -134,9 +193,14 @@ export default function MarkdownEditor({
         <>
           {/* Read-only mode header */}
           <div className="flex items-center justify-between px-4 py-2 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shrink-0">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              {t('editor.description')}
+            <span className="flex items-center gap-3 min-w-0">
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                {t('editor.description')}
+              </span>
+              {value && counter}
             </span>
+            <span className="flex items-center gap-3 shrink-0">
+            {status}
             <button
               onClick={() => setIsEditing(true)}
               className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-purple-700 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-md transition-colors"
@@ -158,6 +222,7 @@ export default function MarkdownEditor({
               </svg>
               {t("markdownEditor.edit")}
             </button>
+            </span>
           </div>
           {/* Markdown preview */}
           <div className="flex-1 overflow-auto bg-white dark:bg-gray-900">

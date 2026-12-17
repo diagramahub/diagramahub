@@ -78,6 +78,7 @@ import { FavoriteStarButton } from "../components/FavoriteStarButton";
 import { usePublishedDiagrams } from "../hooks/usePublishedDiagrams";
 import { useNonPassiveWheel } from "../hooks/useNonPassiveWheel";
 import { MarkdownPreview } from "../components/MarkdownPreview";
+import { SaveStatusIndicator, type SaveStatus } from "../components/SaveStatusIndicator";
 
 /** File explorer column width bounds (px). */
 const FILE_BROWSER_MIN_WIDTH = 200;
@@ -90,6 +91,13 @@ const clampFileBrowserWidth = (width: number) =>
 
 /** Stable empty selection for the sketch conversion dialog when it's closed. */
 const EMPTY_IDS: string[] = [];
+
+/** A hand-drawn seed that stays the same for a diagram (0-999). */
+const seedForDiagram = (id: string) => {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return hash % 1000;
+};
 
 export default function DiagramEditorPage() {
   const { projectId, diagramId } = useParams();
@@ -324,9 +332,7 @@ export default function DiagramEditorPage() {
   } | null>(null);
 
   // Autosave state
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">(
-    "idle",
-  );
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
 
   // Collapsible panels state
@@ -378,6 +384,10 @@ export default function DiagramEditorPage() {
   const [codePanelWidth, setCodePanelWidth] = useState(350);
   const isResizingCode = useRef(false);
   const [showDescriptionView, setShowDescriptionView] = useState(false);
+  // Edit mode of the description lives here so closing/reopening the panel keeps it.
+  const [descriptionEditing, setDescriptionEditing] = useState(false);
+  const descriptionEditingRef = useRef(false);
+  descriptionEditingRef.current = descriptionEditing;
   const [isDescriptionPinned, setIsDescriptionPinned] = useState(false);
   const [descriptionPanelWidth, setDescriptionPanelWidth] = useState(384);
   const [descriptionFontSize, setDescriptionFontSize] = useState(14);
@@ -458,11 +468,6 @@ export default function DiagramEditorPage() {
 
   // Render error state (from Kroki)
   const [renderError, setRenderError] = useState<string | null>(null);
-
-  // Debug: Log error state
-  useEffect(() => {
-    console.log("🔍 Diagram Error State:", diagramError);
-  }, [diagramError]);
 
   // Load AI Settings
   useEffect(() => {
@@ -556,7 +561,9 @@ export default function DiagramEditorPage() {
         !target.closest(".floating-appearance-button") &&
         !target.closest(".floating-sidebar-button")
       ) {
-        if (!isDescriptionPinned) {
+        // Never while editing it (the click may be in the code editor to check
+        // something), nor for clicks inside a dialog opened from the panel.
+        if (!isDescriptionPinned && !descriptionEditingRef.current && !target.closest('[role="dialog"]')) {
           setShowDescriptionView(false);
         }
       }
@@ -1220,6 +1227,7 @@ export default function DiagramEditorPage() {
 
   // Render diagram (Mermaid or PlantUML)
   const renderSeq = useRef(0);
+  const lastRenderedDiagramId = useRef<string | null>(null);
   useEffect(() => {
     const renderId = ++renderSeq.current;
     const doRender = async () => {
@@ -1303,15 +1311,18 @@ export default function DiagramEditorPage() {
       }
     };
 
-    // Render immediately on first load, then with debounce for subsequent changes
-    if (currentDiagram) {
-      // If diagram just loaded, render immediately
-      doRender();
-    } else {
-      // For new diagrams or while editing, use debounce
-      const debounce = setTimeout(doRender, 500); // Increased debounce time
-      return () => clearTimeout(debounce);
+    // Render a newly opened diagram at once; while typing, wait for a pause.
+    // (The check was inverted: with a diagram open, every keystroke rendered,
+    // which for PlantUML/D2/DBML meant one Kroki request per key.)
+    const openedId = currentDiagram?.id ?? null;
+    if (lastRenderedDiagramId.current !== openedId) {
+      lastRenderedDiagramId.current = openedId;
+      void doRender();
+      return;
     }
+    const delay = isServerRenderedType(currentDiagram?.diagram_type || "mermaid") ? 450 : 250;
+    const debounce = setTimeout(() => void doRender(), delay);
+    return () => clearTimeout(debounce);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleFitToScreen is declared later and redeclared every render; the effect reruns on code changes
   }, [fullDiagramCode, currentDiagram, diagramCode, t]);
 
@@ -1339,6 +1350,9 @@ export default function DiagramEditorPage() {
   // only the newest pending save is sent.
   const persistDiagram = useCallback(async function persist(save: PendingSave) {
     if (inFlightSave.current) return; // sent from the finally below once it settles
+    // Already confirmed or replaced by a newer edit (e.g. Ctrl+S saved it and then
+    // its debounce timer fired): nothing to send.
+    if (pendingSave.current !== save) return;
     inFlightSave.current = save;
     try {
       setSaveStatus("saving");
@@ -1374,13 +1388,14 @@ export default function DiagramEditorPage() {
         };
       });
 
-      // Hide "Guardado" after 2 seconds
+      // "Guardado" for 2 s, then "Guardado hace…" — unless a newer edit is waiting.
       setTimeout(() => {
-        setSaveStatus("idle");
+        setSaveStatus((status) => (status === "saved" ? "idle" : status));
       }, 2000);
+      if (pendingSave.current) setSaveStatus("pending");
     } catch (err) {
       console.error("Error autosaving:", err);
-      setSaveStatus("idle");
+      setSaveStatus("error");
       // Over the code size cap: retrying can't help until the code gets shorter.
       const detail = apiErrorDetail(err) as { error?: string; limit?: number } | undefined;
       if (detail?.error === "diagram_too_large") {
@@ -1420,10 +1435,11 @@ export default function DiagramEditorPage() {
             theme: diagramTheme,
             layout: diagramLayout,
             look: diagramLook,
+            // Stable per diagram: a random seed changed the content on every
+            // recompute, so any unrelated change (description, panel width…)
+            // saved a "new" diagram.
             handDrawnSeed:
-              diagramLook === "handDrawn"
-                ? Math.floor(Math.random() * 1000)
-                : undefined,
+              diagramLook === "handDrawn" ? seedForDiagram(currentDiagram.id) : undefined,
             fontFamily: diagramFontFamily || undefined,
             fontSize: diagramFontSize
               ? parseInt(diagramFontSize)
@@ -1492,11 +1508,13 @@ export default function DiagramEditorPage() {
       // Not while a save is in flight: that PUT will store the edited version,
       // so the undone state must still be saved after it.
       pendingSave.current = null;
+      setSaveStatus((status) => (status === "pending" ? "idle" : status));
       return;
     }
 
     const save: PendingSave = { id: currentDiagram.id, payload: updateData, key };
     pendingSave.current = save;
+    if (!inFlightSave.current) setSaveStatus("pending");
     const debounce = setTimeout(() => void persistDiagram(save), 1500);
     return () => clearTimeout(debounce);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zoom/pan are saved by the viewport effect (silently); listing them would autosave content on every pan
@@ -1539,6 +1557,23 @@ export default function DiagramEditorPage() {
     const save = pendingSave.current;
     if (save && !inFlightSave.current) await persistDiagram(save);
   }, [persistDiagram]);
+
+  const retrySave = useCallback(async () => {
+    const save = pendingSave.current;
+    if (save) await persistDiagram(save);
+  }, [persistDiagram]);
+
+  // Ctrl/⌘+S anywhere in the editor (code, description, title) saves right away
+  // instead of opening the browser's "Save page" dialog.
+  useEffect(() => {
+    const handleSaveShortcut = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      void flushPendingSave();
+    };
+    document.addEventListener("keydown", handleSaveShortcut);
+    return () => document.removeEventListener("keydown", handleSaveShortcut);
+  }, [flushPendingSave]);
 
   // Tab hidden / closing: flush now; warn before unload if something is pending.
   useEffect(() => {
@@ -2013,22 +2048,10 @@ export default function DiagramEditorPage() {
     }
   };
 
-  const handleAcceptDescription = async () => {
+  const handleAcceptDescription = () => {
+    // Saved by the autosave queue like any edit (a separate PUT here raced it
+    // and its failure was silent).
     setDiagramDescription(generatedDescription);
-
-    // Auto-save if we have a current diagram
-    if (currentDiagram && projectId) {
-      try {
-        await api.updateDiagram(currentDiagram.id, {
-          description: generatedDescription,
-        });
-        setSaveStatus("saved");
-        setLastSavedTime(new Date());
-      } catch (error) {
-        console.error("Error saving description:", error);
-      }
-    }
-
     setShowDescriptionConfirmModal(false);
     setGeneratedDescription("");
   };
@@ -2073,24 +2096,24 @@ export default function DiagramEditorPage() {
   };
 
   // Improve diagram with AI
-  const handleImproveAccept = async (improvedCode: string) => {
+  // Applying an AI proposal goes through the autosave queue (its own PUT raced
+  // the autosave and stored the code without the embedded theme config), and can
+  // be undone from the toast for a few seconds.
+  const [appliedUndo, setAppliedUndo] = useState<{ previous: string } | null>(null);
+  const handleImproveAccept = (improvedCode: string) => {
+    if (improvedCode === diagramCode) return;
+    setAppliedUndo({ previous: diagramCode });
     setDiagramCode(improvedCode);
-    setSaveStatus("idle");
-
-    // Auto-save if we have a current diagram
-    if (currentDiagram && projectId) {
-      try {
-        await api.updateDiagram(currentDiagram.id, {
-          content: improvedCode,
-        });
-        setSaveStatus("saved");
-        setLastSavedTime(new Date());
-      } catch (error: unknown) {
-        console.error("Error saving improved diagram:", error);
-        setSaveStatus("idle");
-      }
-    }
   };
+  useEffect(() => {
+    if (!appliedUndo) return;
+    const timeout = setTimeout(() => setAppliedUndo(null), 8000);
+    return () => clearTimeout(timeout);
+  }, [appliedUndo]);
+  useEffect(() => {
+    setAppliedUndo(null);
+    setDescriptionEditing(false);
+  }, [diagramId]);
 
   // Ajustar diagrama a pantalla
   const handleFitToScreen = () => {
@@ -3716,6 +3739,9 @@ export default function DiagramEditorPage() {
                   onExportProject={() => setExportProjectModal({ isOpen: true, folderId: null })}
                   onExportFolder={(id) => setExportProjectModal({ isOpen: true, folderId: id })}
                   onPresent={(folderId) => navigate(`/projects/${projectId}/present${folderId ? `?folder=${folderId}` : ''}`)}
+                  onPresentFrom={(presentId, folderId) =>
+                    navigate(`/projects/${projectId}/present?${folderId ? `folder=${folderId}&` : ''}start=${presentId}`)
+                  }
                   onImportFiles={openImport}
                   onDragStart={handleDragStart}
                   onDragOver={handleDragOver}
@@ -4378,61 +4404,13 @@ export default function DiagramEditorPage() {
                       {/* Información del lado izquierdo */}
                       <div className="flex items-center gap-2 sm:gap-4 min-w-0 overflow-x-auto scrollbar-hide">
                         {/* Estado de guardado con timestamp */}
-                        <div className="flex items-center gap-1.5">
-                          {saveStatus === "saving" && (
-                            <>
-                              <svg
-                                className="w-3.5 h-3.5 animate-spin text-purple-600"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                              >
-                                <circle
-                                  className="opacity-25"
-                                  cx="12"
-                                  cy="12"
-                                  r="10"
-                                  stroke="currentColor"
-                                  strokeWidth="4"
-                                ></circle>
-                                <path
-                                  className="opacity-75"
-                                  fill="currentColor"
-                                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                ></path>
-                              </svg>
-                              <span className="text-gray-600">
-                                {t("editor.saving")}
-                              </span>
-                            </>
-                          )}
-                          {saveStatus === "saved" && lastSavedTime && (
-                            <>
-                              <svg
-                                className="w-3.5 h-3.5 text-green-600"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M5 13l4 4L19 7"
-                                />
-                              </svg>
-                              <span className="text-green-600">
-                                {t("editor.savedAgo", {
-                                  time: getTimeAgo(lastSavedTime),
-                                })}
-                              </span>
-                            </>
-                          )}
-                          {saveStatus === "idle" && (
-                            <span className="text-gray-400">
-                              {t("editor.noChanges")}
-                            </span>
-                          )}
-                        </div>
+                        <SaveStatusIndicator
+                          status={saveStatus}
+                          lastSavedTime={lastSavedTime}
+                          timeAgo={getTimeAgo}
+                          onRetry={() => void retrySave()}
+                          onSaveNow={() => void flushPendingSave()}
+                        />
 
                         {/* Separador */}
                         <div className="h-3 w-px bg-gray-300"></div>
@@ -4811,6 +4789,18 @@ export default function DiagramEditorPage() {
                   minHeight="100%"
                   fontSize={descriptionFontSize}
                   maxLength={50000}
+                  editing={descriptionEditing}
+                  onEditingChange={setDescriptionEditing}
+                  status={
+                    <SaveStatusIndicator
+                      compact
+                      status={saveStatus}
+                      lastSavedTime={lastSavedTime}
+                      timeAgo={getTimeAgo}
+                      onRetry={() => void retrySave()}
+                      onSaveNow={() => void flushPendingSave()}
+                    />
+                  }
                 />
               </div>
             </div>
@@ -5285,6 +5275,29 @@ export default function DiagramEditorPage() {
       {/* Error message */}
       <ErrorToast message={project ? error : null} onClose={clearError} />
 
+      {/* Undo for an applied AI proposal */}
+      {appliedUndo && (
+        <div
+          role="status"
+          className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xl bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 shadow-lg ring-1 ring-black/5 dark:ring-white/10 pl-4 pr-2 py-2 text-sm"
+        >
+          <svg className="w-4 h-4 text-green-400 dark:text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+          <span>{t("editor.proposalApplied")}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setDiagramCode(appliedUndo.previous);
+              setAppliedUndo(null);
+            }}
+            className="rounded-md px-2 py-1 font-medium text-purple-300 dark:text-purple-700 hover:bg-white/10 dark:hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50"
+          >
+            {t("editor.undo")}
+          </button>
+        </div>
+      )}
+
       {/* Delete Folder Confirmation Modal */}
       <DeleteFolderModal
         isOpen={deleteFolderModal.isOpen}
@@ -5710,8 +5723,19 @@ export default function DiagramEditorPage() {
                   value={diagramDescription}
                   onChange={setDiagramDescription}
                   fontSize={descriptionFontSize}
-                  onFontSizeChange={setDescriptionFontSize}
                   maxLength={50000}
+                  editing={descriptionEditing}
+                  onEditingChange={setDescriptionEditing}
+                  status={
+                    <SaveStatusIndicator
+                      compact
+                      status={saveStatus}
+                      lastSavedTime={lastSavedTime}
+                      timeAgo={getTimeAgo}
+                      onRetry={() => void retrySave()}
+                      onSaveNow={() => void flushPendingSave()}
+                    />
+                  }
                 />
               </div>
               {/* AI Generate / Refine button — same as desktop */}
@@ -5804,6 +5828,9 @@ export default function DiagramEditorPage() {
               currentDiagramId={diagramId}
               onClose={() => setShowFloatingSidebar(false)}
               onPresent={(folderId) => navigate(`/projects/${projectId}/present${folderId ? `?folder=${folderId}` : ''}`)}
+                  onPresentFrom={(presentId, folderId) =>
+                    navigate(`/projects/${projectId}/present?${folderId ? `folder=${folderId}&` : ''}start=${presentId}`)
+                  }
               onNewDiagram={(folderId) => {
                 setShowFloatingSidebar(false);
                 handleNewDiagram(folderId || null);

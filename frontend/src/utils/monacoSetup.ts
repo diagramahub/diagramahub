@@ -1,23 +1,27 @@
 import type { Monaco } from '@monaco-editor/react';
 import { registerD2Language } from './d2Language';
+import { registerDiagramLanguages } from './diagramLanguages';
 
 /** Monaco theme used in dark mode, matching the app's dark palette. */
 export const MONACO_DARK_THEME = 'kiro-dark';
 export const MONACO_LIGHT_THEME = 'vs';
 
 /**
- * Monaco language for a diagram type. Monaco has no Mermaid, PlantUML or DBML
- * grammar, so those use the closest built-in one; D2 has its own tokenizer.
+ * Monaco language for a diagram type: D2, Mermaid and DBML have their own
+ * tokenizers; PlantUML uses the closest built-in grammar.
  */
 export function monacoLanguageFor(diagramType: string): string {
   if (diagramType === 'd2') return 'd2';
   if (diagramType === 'plantuml') return 'java';
-  return 'markdown';
+  if (diagramType === 'dbml') return 'dbml';
+  if (diagramType === 'mermaid') return 'mermaid';
+  return 'plaintext';
 }
 
 /** Register the custom languages and themes. Safe to call more than once. */
 export function setupMonaco(monaco: Monaco) {
   registerD2Language(monaco);
+  registerDiagramLanguages(monaco);
   monaco.editor.defineTheme(MONACO_DARK_THEME, {
     base: 'vs-dark',
     inherit: true,
@@ -31,6 +35,8 @@ export function setupMonaco(monaco: Monaco) {
       { token: 'function', foreground: 'c4b5fd' },
       { token: 'operator', foreground: 'a5b4fc' },
       { token: 'delimiter', foreground: '94a3b8' },
+      { token: 'annotation', foreground: 'f0abfc' },
+      { token: 'identifier', foreground: 'e2e8f0' },
     ],
     colors: {
       'editor.background': '#111827',

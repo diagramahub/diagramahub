@@ -22,7 +22,7 @@ describe('monacoLanguageFor', () => {
   it('maps diagram types like the editor does', () => {
     expect(monacoLanguageFor('d2')).toBe('d2');
     expect(monacoLanguageFor('plantuml')).toBe('java');
-    expect(monacoLanguageFor('mermaid')).toBe('markdown');
-    expect(monacoLanguageFor('dbml')).toBe('markdown');
+    expect(monacoLanguageFor('mermaid')).toBe('mermaid');
+    expect(monacoLanguageFor('dbml')).toBe('dbml');
   });
 });
