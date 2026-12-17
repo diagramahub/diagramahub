@@ -44,6 +44,8 @@ interface DiagramFileBrowserProps {
   onExportFolder?: (id: string) => void;
   /** Present a folder (id) or the whole project (null) in full screen. */
   onPresent?: (folderId: string | null) => void;
+  /** Present the diagram's folder (or the whole project, for a root diagram) starting at that diagram. */
+  onPresentFrom?: (diagramId: string, folderId: string | null) => void;
   /** Import files into a folder (null = root); `files` is null when the user should pick them. */
   onImportFiles?: (files: File[] | null, folderId: string | null) => void;
   onDragStart: (id: string) => void;
@@ -153,6 +155,7 @@ export default function DiagramFileBrowser({
   onExportProject,
   onExportFolder,
   onPresent,
+  onPresentFrom,
   onImportFiles,
   onDragStart,
   onDragOver,
@@ -570,6 +573,12 @@ export default function DiagramFileBrowser({
               <Icon d={ICONS.project} />
               {t('fileBrowser.moveToProject')}
             </button>
+            {onPresentFrom && (
+              <button role="menuitem" className={menuItemClass} onClick={() => { setMenu(null); onPresentFrom(diagram.id, currentFolderId); }}>
+                <Icon d={ICONS.present} />
+                {t('presentation.presentFromHere')}
+              </button>
+            )}
             <div className="h-px bg-gray-200 dark:bg-gray-800 my-1" />
             <button
               role="menuitem"
@@ -601,8 +610,15 @@ export default function DiagramFileBrowser({
               {t('projectImport.importHere')}
             </button>
           )}
-          {onPresent && folder.diagrams.length > 0 && (
-            <button role="menuitem" className={menuItemClass} onClick={() => { setMenu(null); onPresent(folder.id); }}>
+          {onPresent && (
+            // aria-disabled (not disabled) so the "empty folder" tooltip still shows on hover.
+            <button
+              role="menuitem"
+              aria-disabled={folder.diagrams.length === 0}
+              title={folder.diagrams.length === 0 ? t('presentation.folderEmpty') : undefined}
+              className={`${menuItemClass} aria-disabled:opacity-50 aria-disabled:cursor-default aria-disabled:hover:bg-transparent`}
+              onClick={() => { if (folder.diagrams.length === 0) return; setMenu(null); onPresent(folder.id); }}
+            >
               <Icon d={ICONS.present} />
               {t('presentation.presentFolder')}
             </button>
