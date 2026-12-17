@@ -10,6 +10,8 @@ bundled mermaid, so the reference can't drift from the parser.
 """
 
 import json
+import re
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -139,3 +141,105 @@ def type_reference_for_code(code: str) -> str:
         )
     features = tuple(f for f in mermaid_feature_syntaxes() if keyword in f.applies_to)
     return _features_section(features) if features else ""
+
+
+# Words that name a newer type in a chat request (lowercase, accents removed).
+_REQUEST_WORDS: dict[str, tuple[str, ...]] = {
+    "mindmap": ("mindmap", "mind map", "mapa mental", "lluvia de ideas", "brainstorm"),
+    "timeline": ("timeline", "linea de tiempo", "linea del tiempo", "cronologia", "hitos"),
+    "quadrantChart": ("quadrant", "cuadrante", "matriz 2x2", "esfuerzo vs impacto"),
+    "journey": (
+        "journey",
+        "customer journey",
+        "recorrido del usuario",
+        "viaje del usuario",
+        "user journey",
+    ),
+    "requirementDiagram": ("requirement", "requisito", "requerimiento", "sysml"),
+    "C4Context": ("c4",),
+    "sankey-beta": ("sankey",),
+    "xychart-beta": (
+        "xychart",
+        "grafica de barras",
+        "grafica de lineas",
+        "bar chart",
+        "line chart",
+        "grafico de barras",
+    ),
+    "block-beta": ("block-beta", "diagrama de bloques", "block diagram"),
+    "packet": ("packet", "paquete de red", "cabecera", "bits"),
+    "kanban": ("kanban", "tablero"),
+    "architecture-beta": (
+        "architecture-beta",
+        "arquitectura en la nube",
+        "infraestructura",
+        "cloud architecture",
+    ),
+    "radar-beta": ("radar", "spider", "arana"),
+    "treemap-beta": ("treemap", "mapa de arbol"),
+    "venn-beta": ("venn", "conjuntos"),
+    "usecase-beta": ("usecase", "use case", "caso de uso", "casos de uso"),
+    "swimlane-beta": ("swimlane", "carril", "carriles", "multifuncional"),
+    "agentflow-beta": ("agentflow", "flujo de agentes", "agentes de ia", "ai agent", "llm"),
+    "ishikawa-beta": (
+        "ishikawa",
+        "espina de pescado",
+        "fishbone",
+        "causa raiz",
+        "causa-efecto",
+        "causa y efecto",
+    ),
+    "cynefin-beta": ("cynefin",),
+    "wardley-beta": ("wardley",),
+    "treeView-beta": (
+        "treeview",
+        "arbol de archivos",
+        "arbol de carpetas",
+        "estructura de carpetas",
+        "file tree",
+    ),
+    "eventmodeling": ("eventmodeling", "event modeling", "modelado de eventos"),
+    "railroad-beta": ("railroad", "gramatica", "grammar"),
+}
+
+# A request to change the diagram's type: it may land on any of them.
+_CONVERT_RE = re.compile(
+    r"\b(conviert\w*|convert\w*|transform\w*|cambia\w* (?:a|el tipo)|otro tipo|tipo de diagrama|"
+    r"turn (?:it )?into|as an? \w+ (?:diagram|chart)|rehaz\w* como|en forma de)\b"
+)
+
+
+def _plain(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def chat_mermaid_types_reference(user_message: str, code: str) -> str:
+    """The newer types for one chat turn: a one-line index of all of them, plus the
+    full syntax of those the request names (all of them for a conversion or an
+    empty diagram). Sending every syntax on every turn cost ~4k tokens."""
+    syntaxes = mermaid_type_syntaxes()
+    message = _plain(user_message or "")
+    current = syntax_for_keyword(mermaid_diagram_keyword(code))
+    if not (code or "").strip() or _CONVERT_RE.search(message):
+        wanted = list(syntaxes)
+    else:
+        wanted = [
+            keyword
+            for keyword, words in _REQUEST_WORDS.items()
+            if keyword in syntaxes and any(re.search(rf"\b{re.escape(w)}", message) for w in words)
+        ]
+    if current is not None and current.keyword not in wanted:
+        # The diagram's own type always goes in full: fixing or editing a newer type
+        # without its rules made the model rewrite it as a flowchart.
+        wanted.insert(0, current.keyword)
+    index = "\n".join(f"- {s.keyword}: {s.use_for}" for s in syntaxes.values())
+    full = "\n\n".join(format_type_syntax(syntaxes[k]) for k in wanted)
+    header = (
+        "OTHER MERMAID DIAGRAM TYPES (verified against the parser; valid in addition to the "
+        "types above):\n"
+        f"{index}\n"
+        "Use one only when the request fits it, following its verified syntax exactly: never "
+        "invent keywords or mix syntax between types."
+    )
+    return f"{header}\n\nVERIFIED SYNTAX:\n\n{full}" if full else header

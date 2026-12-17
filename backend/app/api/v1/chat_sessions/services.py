@@ -186,6 +186,13 @@ def _error_text(exc: Exception, language: str) -> str:
 # --- Auto-retry constants ---
 MAX_RETRIES = 2
 
+# What became of a diagram the assistant proposed (added to its turn in the history).
+_PROPOSAL_NOTES = {
+    ImprovementStatus.ACCEPTED: "[Propuesta de diagrama: el usuario la aplicó; ya está en el diagrama actual]",
+    ImprovementStatus.REJECTED: "[Propuesta de diagrama: el usuario la rechazó; no está en el diagrama actual]",
+    ImprovementStatus.PENDING: "[Propuesta de diagrama: el usuario aún no la aplica; no está en el diagrama actual]",
+}
+
 # --- Context compaction constants ---
 CHARS_PER_TOKEN = 4
 CONTEXT_THRESHOLD = 0.80
@@ -473,6 +480,7 @@ class ChatSessionService:
                 diagram_type,
                 language,
                 preset_action.value if preset_action else None,
+                user_message=content,
             )
 
             response_mode = self._detect_response_mode(content, preset_action)
@@ -522,17 +530,11 @@ class ChatSessionService:
                     display_text = self._truncated_notice(language)
             if improved_code:
 
-                # Auto-retry: validate syntax and retry if invalid
-                # Skip retry for PlantUML and DBML — their validators give false positives
-                # with skinparam blocks and complex syntax. Let Kroki be the final validator.
-                skip_retry = diagram_type in (
-                    "plantuml",
-                    "uml",
-                    "dbml",
-                ) or not await self._auto_fix_enabled(user_id)
+                # Auto-retry: check the code renders and ask for a fix when it doesn't
+                skip_retry = not await self._auto_fix_enabled(user_id)
                 retries = 0
                 while improved_code and retries < MAX_RETRIES and not skip_retry:
-                    validation = await SyntaxValidator.validate(improved_code, diagram_type)
+                    validation = await SyntaxValidator.render_check(improved_code, diagram_type)
                     if validation.is_valid:
                         break
 
@@ -544,19 +546,7 @@ class ChatSessionService:
                         validation.error_message,
                     )
 
-                    # Build retry context with the error message
-                    if language == "es":
-                        retry_msg = (
-                            f"El código de diagrama que generaste tiene un error de sintaxis: "
-                            f"{validation.error_message}. "
-                            f"Por favor corrige el error y genera el diagrama completo nuevamente."
-                        )
-                    else:
-                        retry_msg = (
-                            f"The diagram code you generated has a syntax error: "
-                            f"{validation.error_message}. "
-                            f"Please fix the error and generate the complete diagram again."
-                        )
+                    retry_msg = self._retry_message(improved_code, validation, language)
 
                     # Append the error as a user message in the history for retry
                     retry_history = history + [
@@ -697,7 +687,7 @@ class ChatSessionService:
             yield mode_event(response_mode)
 
             # Emit initial phase
-            yield phase_event("Thinking…" if language == "en" else "Pensando…")
+            yield phase_event("Thinking…" if language == "en" else "Pensando…", step="thinking")
 
             # Build context
             RECENT_WINDOW = 4
@@ -751,9 +741,9 @@ class ChatSessionService:
                 diagram_type,
                 language,
                 preset_action.value if preset_action else None,
+                user_message=content,
             )
 
-            response_mode = self._detect_response_mode(content, preset_action)
             # Every chat reply may carry a diagram (the model decides the intent),
             # so all get the code budget: it is a cap, short answers don't use it.
             self._use_code_budget(client)
@@ -789,7 +779,7 @@ class ChatSessionService:
                                 if language == "en"
                                 else "Analizando tu diagrama…"
                             )
-                            yield phase_event(analyzing_phase)
+                            yield phase_event(analyzing_phase, step="analyzing")
 
                         # --- Think-tag filtering ---
                         # Buffer content to detect and strip <think>...</think>
@@ -855,7 +845,7 @@ class ChatSessionService:
                             ) + len(
                                 chunk
                             ):
-                                yield phase_event(generating_phase)
+                                yield phase_event(generating_phase, step="generating")
 
                     # Flush remaining buffer after stream ends
                     if think_buffer and not in_think_block:
@@ -911,36 +901,28 @@ class ChatSessionService:
                     improved_code = None
                     display_text = self._truncated_notice(language)
             if improved_code:
-                # Auto-retry: validate syntax (skip for plantuml/dbml)
-                skip_retry = diagram_type in (
-                    "plantuml",
-                    "uml",
-                    "dbml",
-                ) or not await self._auto_fix_enabled(user_id)
+                # Auto-retry: check the code renders (Kroki for PlantUML, D2 and DBML)
+                skip_retry = not await self._auto_fix_enabled(user_id)
+                if improved_code and not skip_retry:
+                    yield phase_event(
+                        "Validating syntax…" if language == "en" else "Validando sintaxis…",
+                        step="validating",
+                    )
                 retries = 0
                 while improved_code and retries < MAX_RETRIES and not skip_retry:
-                    validation = await SyntaxValidator.validate(improved_code, diagram_type)
+                    validation = await SyntaxValidator.render_check(improved_code, diagram_type)
                     if validation.is_valid:
                         break
 
                     retries += 1
-                    validating_phase = (
-                        "Validating syntax…" if language == "en" else "Validando sintaxis…"
+                    fixing_phase = (
+                        "Fixing a syntax error…"
+                        if language == "en"
+                        else "Corrigiendo un error de sintaxis…"
                     )
-                    yield phase_event(validating_phase)
+                    yield phase_event(fixing_phase, step="fixing", attempt=retries)
 
-                    if language == "es":
-                        retry_msg = (
-                            f"El código de diagrama que generaste tiene un error de sintaxis: "
-                            f"{validation.error_message}. "
-                            f"Por favor corrige el error y genera el diagrama completo nuevamente."
-                        )
-                    else:
-                        retry_msg = (
-                            f"The diagram code you generated has a syntax error: "
-                            f"{validation.error_message}. "
-                            f"Please fix the error and generate the complete diagram again."
-                        )
+                    retry_msg = self._retry_message(improved_code, validation, language)
 
                     retry_history = history + [
                         {"role": "assistant", "content": ai_text},
@@ -1201,6 +1183,38 @@ class ChatSessionService:
             "max_tokens": CODE_MAX_TOKENS,
             "max_output_tokens": CODE_MAX_TOKENS,
         }
+
+    @staticmethod
+    def _retry_message(code: str, validation, language: str) -> str:
+        """The corrective request: the renderer's error, the lines around it, and
+        an explicit "change only what breaks" so the fix doesn't rewrite the rest."""
+        error = (validation.error_message or "").strip()
+        line_no = validation.error_line
+        if not line_no:
+            match = re.search(r"\bline\s+(\d+)", error, re.IGNORECASE)
+            line_no = int(match.group(1)) if match else None
+        context = ""
+        lines = code.split("\n")
+        if line_no and 1 <= line_no <= len(lines):
+            start, end = max(1, line_no - 2), min(len(lines), line_no + 2)
+            numbered = "\n".join(
+                f"{'>' if i == line_no else ' '} {i:>3} | {lines[i - 1]}"
+                for i in range(start, end + 1)
+            )
+            context = f"\n\n{'Líneas' if language == 'es' else 'Lines'} {start}-{end}:\n{numbered}"
+        if language == "es":
+            return (
+                f"El diagrama que generaste no se renderiza. Error del renderizador: {error}{context}\n\n"
+                "Corrige solo lo que causa el error, conserva todo lo demás igual y devuelve el "
+                "diagrama completo con el mismo formato (<<<DIAGRAM>>> ... <<<END_DIAGRAM>>> y la "
+                "explicación breve)."
+            )
+        return (
+            f"The diagram you generated does not render. Renderer error: {error}{context}\n\n"
+            "Fix only what causes the error, keep everything else as is and return the complete "
+            "diagram in the same format (<<<DIAGRAM>>> ... <<<END_DIAGRAM>>> and the brief "
+            "explanation)."
+        )
 
     @staticmethod
     def _truncated_notice(language: str) -> str:
@@ -1482,7 +1496,7 @@ class ChatSessionService:
                     "role": "assistant",
                     "content": (
                         f"[Contexto de la conversación]\n{summary}\n\n"
-                        "IMPORTANTE: El diagrama actual ya refleja todos los cambios anteriores. "
+                        "IMPORTANTE: El diagrama actual ya refleja los cambios que el usuario aplicó. "
                         "Si el usuario pide modificaciones, genera el código COMPLETO entre <<<DIAGRAM>>> y <<<END_DIAGRAM>>>."
                     ),
                 }
@@ -1503,7 +1517,13 @@ class ChatSessionService:
         # Add context messages (historical)
         for m in context_messages:
             role = "user" if m.role == MessageRole.USER else "assistant"
-            history.append({"role": role, "content": m.content})
+            content = m.content or ""
+            note = _PROPOSAL_NOTES.get(getattr(m, "improvement_status", None))
+            if role == "assistant" and getattr(m, "improved_code", None) and note:
+                # The stored reply has no code: tell the model what became of the
+                # diagram it proposed, so "undo that" or "try again" make sense.
+                content = f"{content}\n\n{note}".strip()
+            history.append({"role": role, "content": content})
 
         # Add the last user message with a clear marker
         if last_msg.role == MessageRole.USER:

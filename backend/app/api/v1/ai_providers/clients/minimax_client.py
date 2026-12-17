@@ -4,13 +4,18 @@ Uses OpenAI-compatible API format.
 """
 
 import json
-import time
 
 import httpx
 from typing import AsyncGenerator, Dict, Any, List, Optional
 
 from ..model_catalog import recommended_model
-from .base import CODE_MAX_TOKENS, BaseAIClient, provider_error
+from .base import (
+    COMPLETION_TIMEOUT,
+    CODE_MAX_TOKENS,
+    BaseAIClient,
+    iterate_with_idle_timeout,
+    provider_error,
+)
 from ..prompts import (
     build_description_prompt,
     build_chat_system_prompt,
@@ -78,7 +83,9 @@ class MinimaxClient(BaseAIClient):
             "stream": False,
         }
 
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(COMPLETION_TIMEOUT, connect=10.0)
+        ) as client:
             try:
                 response = await client.post(
                     f"{self.BASE_URL}/chat/completions",
@@ -265,13 +272,9 @@ class MinimaxClient(BaseAIClient):
                     if response.status_code != 200:
                         body = (await response.aread()).decode("utf-8", errors="replace")
                         raise provider_error(self.provider_name, response.status_code, body)
-
-                    last_token_time = time.time()
-                    async for line in response.aiter_lines():
-                        if time.time() - last_token_time > 60:
-                            raise ValueError(
-                                f"{self.provider_name} stream timeout: " "no token received in 60s"
-                            )
+                    async for line in iterate_with_idle_timeout(
+                        response.aiter_lines(), self.provider_name
+                    ):
 
                         if not line.startswith("data: "):
                             continue
@@ -293,7 +296,6 @@ class MinimaxClient(BaseAIClient):
                         delta = choices[0].get("delta", {})
                         content = delta.get("content")
                         if content:
-                            last_token_time = time.time()
                             yield content
 
         except httpx.TimeoutException:

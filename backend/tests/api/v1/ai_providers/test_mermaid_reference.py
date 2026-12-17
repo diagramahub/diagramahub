@@ -86,3 +86,37 @@ def test_flowchart_extras_teach_motion_and_bpmn() -> None:
     assert "FLOWCHART EXTRAS" in build_code_system_prompt("mermaid", "es")
     assert "FLOWCHART EXTRAS" in flow_fix and "bpmn-start" in flow_fix
     assert "FLOWCHART EXTRAS" not in build_fix_prompt(VENN, "mermaid", None, "es")
+
+
+def test_chat_reference_sends_only_the_index_for_a_plain_edit():
+    from app.api.v1.ai_providers.mermaid_reference import chat_mermaid_types_reference
+
+    text = chat_mermaid_types_reference("agrega un paso de validación", "flowchart TD\n A-->B")
+    assert "- mindmap:" in text and "VERIFIED SYNTAX" not in text
+
+
+def test_chat_reference_adds_the_syntax_of_a_named_type():
+    from app.api.v1.ai_providers.mermaid_reference import chat_mermaid_types_reference
+
+    text = chat_mermaid_types_reference("Hazme un MAPA MENTAL de esto", "flowchart TD\n A-->B")
+    syntax = text.split("VERIFIED SYNTAX:", 1)[1]
+    assert "mindmap" in syntax and "kanban" not in syntax
+
+
+def test_chat_reference_sends_every_syntax_for_a_conversion_or_an_empty_diagram():
+    from app.api.v1.ai_providers.mermaid_reference import (
+        chat_mermaid_types_reference,
+        mermaid_type_syntaxes,
+    )
+
+    for message, code in (("conviértelo a otro tipo", "flowchart TD\n A-->B"), ("crea algo", "")):
+        syntax = chat_mermaid_types_reference(message, code).split("VERIFIED SYNTAX:", 1)[1]
+        assert all(keyword in syntax for keyword in mermaid_type_syntaxes())
+
+
+def test_chat_reference_always_includes_the_current_newer_type():
+    from app.api.v1.ai_providers.mermaid_reference import chat_mermaid_types_reference
+
+    text = chat_mermaid_types_reference("corrige el error", "swimlane-beta\n  lane A")
+    syntax = text.split("VERIFIED SYNTAX:", 1)[1]
+    assert "swimlane-beta" in syntax and "kanban" not in syntax

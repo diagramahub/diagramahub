@@ -208,6 +208,27 @@ class SyntaxValidator:
             return ValidationResult(is_valid=True, error_message=None, error_line=None)
 
     @staticmethod
+    async def render_check(code: str, diagram_type: str) -> ValidationResult:
+        """Whether AI-generated code renders, for the chat's corrective retries.
+
+        PlantUML and DBML go straight to the real renderer: their structural
+        validators gave false positives (skinparam blocks, complex syntax), which
+        is why the chat used to skip retries for them altogether. D2's check
+        already ends in Kroki; Mermaid's parser lives in the browser, so it keeps
+        the structural check (the frontend runs the real parse).
+        """
+        kind = (diagram_type or "").lower()
+        if kind in ("plantuml", "uml", "dbml"):
+            if not code or not code.strip():
+                return ValidationResult(
+                    is_valid=False, error_message="El código del diagrama está vacío"
+                )
+            return await SyntaxValidator.kroki_verdict(
+                "dbml" if kind == "dbml" else "plantuml", code
+            )
+        return await SyntaxValidator.validate(code, diagram_type)
+
+    @staticmethod
     async def validate_d2(code: str) -> ValidationResult:
         """
         Validar sintaxis estructural básica de código D2.

@@ -3,15 +3,13 @@ Google Gemini AI client implementation.
 Usa el nuevo SDK google-genai (reemplaza al deprecado google-generativeai).
 """
 
-import time
-
 from google.genai import errors as genai_errors
 from google import genai
 from google.genai import types
 from typing import AsyncGenerator, Dict, Any, Optional
 
 from ..model_catalog import recommended_model
-from .base import CODE_MAX_TOKENS, BaseAIClient, provider_error
+from .base import CODE_MAX_TOKENS, BaseAIClient, iterate_with_idle_timeout, provider_error
 from ..prompts import (
     build_description_prompt,
     build_chat_system_prompt,
@@ -245,23 +243,18 @@ class GeminiClient(BaseAIClient):
         full_prompt = "\n".join(conversation_parts)
 
         try:
-            last_token_time = time.time()
-            async for chunk in await self.client.aio.models.generate_content_stream(
+            stream = await self.client.aio.models.generate_content_stream(
                 model=self.model,
                 contents=full_prompt,
                 config=self._gen_config(max_tokens=max_tokens),
-            ):
+            )
+            async for chunk in iterate_with_idle_timeout(stream, self.provider_name):
                 candidates = getattr(chunk, "candidates", None) or []
                 if candidates and str(getattr(candidates[0], "finish_reason", "") or "").endswith(
                     "MAX_TOKENS"
                 ):
                     self.last_truncated = True
-                if time.time() - last_token_time > 60:
-                    raise ValueError(
-                        f"{self.provider_name} stream timeout: no token received in 60s"
-                    )
                 if chunk.text:
-                    last_token_time = time.time()
                     yield chunk.text
 
         except ValueError:
