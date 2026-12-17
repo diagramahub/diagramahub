@@ -361,17 +361,12 @@
     "model": "Modelo",
     "recommended": "Recomendado",
     "quickActions": {
-      "explain": "🧠 Explicar",
-      "improveUi": "🎨 Mejorar UI",
-      "improveProcess": "⚙️ Mejorar Proceso",
-      "fix": "🛠️ Reparar",
       "explainPrompt": "Explica este diagrama de forma clara y breve.",
       "improveUiPrompt": "Mejora la UI del diagrama, haciéndolo más claro, ordenado y legible.",
       "improveProcessPrompt": "Mejora el proceso del diagrama para que sea más eficiente y claro.",
       "fixPrompt": "Corrige errores de sintaxis, estructura o renderizado del diagrama actual. Mantén la intención original y devuelve el diagrama completo corregido."
     },
     "panelTitle": "Chat con IA",
-    "empty": "Envía un mensaje para comenzar",
     "copied": "Copiado",
     "copyContent": "Copiar contenido",
     "copyCode": "Copiar código",
@@ -385,20 +380,8 @@
       "hours": "hace {{count}} h",
       "days": "hace {{count}} d"
     },
-    "phase": {
-      "thinking": "Pensando…",
-      "generating": "Generando código…"
-    },
     "preview": {
-      "expand": "Ver en grande",
-      "accept": "✓ Aceptar",
-      "reject": "✗ Rechazar",
-      "accepted": "✓ Mejora aceptada",
-      "rejected": "✗ Mejora rechazada",
-      "restore": "↩ Restaurar",
-      "restoreTitle": "Restaurar esta versión",
-      "use": "↩ Utilizar",
-      "useTitle": "Utilizar esta versión"
+      "expand": "Ver en grande"
     },
     "sessions": {
       "select": "Seleccionar sesión",
@@ -407,7 +390,8 @@
       "finalized": "finalizada",
       "messages_one": "{{count}} mensaje",
       "messages_other": "{{count}} mensajes",
-      "rename": "Renombrar"
+      "rename": "Renombrar",
+      "label": "Sesiones de chat"
     },
     "errors": {
       "loadSessions": "Error al cargar las sesiones",
@@ -421,7 +405,85 @@
       "noStreamBody": "El servidor no devolvió una respuesta. Inténtalo de nuevo.",
       "network": "Se interrumpió la conexión. Inténtalo de nuevo."
     },
-    "readsImages": "Lee imágenes"
+    "readsImages": "Lee imágenes",
+    "inputPlaceholder": "Pide un cambio o haz una pregunta…",
+    "inputLabel": "Mensaje para la IA",
+    "inputHint": "Enter para enviar · Shift+Enter para nueva línea",
+    "stop": "Detener",
+    "scrollToBottom": "Ir al final",
+    "elapsed": "{{seconds}} s",
+    "modelMenu": "Modelo: {{model}}. Cambiar modelo",
+    "quickActionsLabel": "Acciones rápidas",
+    "emptyState": {
+      "title": "¿Qué hacemos con este diagrama?",
+      "subtitle": "Pide cambios en lenguaje natural o empieza con una sugerencia."
+    },
+    "presets": {
+      "explain": {
+        "label": "Explicar",
+        "description": "Entiende qué representa el diagrama"
+      },
+      "improveUi": {
+        "label": "Mejorar diseño",
+        "description": "Más claro, ordenado y legible"
+      },
+      "improveProcess": {
+        "label": "Mejorar proceso",
+        "description": "Haz el flujo más eficiente"
+      },
+      "fix": {
+        "label": "Reparar",
+        "description": "Corrige errores de sintaxis o renderizado"
+      }
+    },
+    "steps": {
+      "thinking": "Pensando…",
+      "analyzing": "Analizando tu diagrama…",
+      "writing": "Escribiendo respuesta…",
+      "generating": "Generando el diagrama…",
+      "validating": "Validando que se renderice…",
+      "fixing": "Corrigiendo un error de sintaxis ({{attempt}}/{{max}})…",
+      "done": "Listo"
+    },
+    "stepper": {
+      "thinking": "Pensando",
+      "generating": "Generando",
+      "validating": "Validando",
+      "fixing": "Corrigiendo ({{attempt}}/{{max}})",
+      "done": "Listo"
+    },
+    "proposal": {
+      "title": "Diagrama propuesto",
+      "lines": "líneas",
+      "changeSummary": "{{added}} líneas añadidas y {{removed}} eliminadas respecto al diagrama actual",
+      "identical": "Igual al diagrama actual",
+      "showChanges": "Ver cambios",
+      "hideChanges": "Ocultar cambios",
+      "apply": "Aplicar",
+      "discard": "Descartar",
+      "applied": "Aplicado",
+      "discarded": "Descartado",
+      "reapply": "Volver a aplicar",
+      "applyAnyway": "Aplicar esta versión",
+      "generating": "Preparando la propuesta…"
+    },
+    "diff": {
+      "label": "Cambios propuestos",
+      "added": "Añadida:",
+      "removed": "Eliminada:"
+    },
+    "autoFix": {
+      "title": "Corrección automática: se detectó un error de sintaxis",
+      "showDetails": "Ver detalles",
+      "hideDetails": "Ocultar",
+      "errorLabel": "Error"
+    },
+    "confirm": {
+      "deleteSessionTitle": "Eliminar sesión",
+      "deleteSessionMessage": "Se eliminarán la sesión y todos sus mensajes. Esta acción no se puede deshacer.",
+      "deleteMessageTitle": "Eliminar mensaje",
+      "deleteMessageMessage": "El mensaje se eliminará de esta sesión. Esta acción no se puede deshacer."
+    }
   },
   "installation": {
     "title": "Bienvenido a DiagramaHub",
@@ -891,7 +953,13 @@
       "explanation": "Explicación de los cambios:",
       "original": "Código original",
       "corrected": "Código corregido",
-      "apply": "Aplicar corrección"
+      "apply": "Aplicar corrección",
+      "identical": "La corrección no cambia el código.",
+      "changes": "Cambios",
+      "showAll": "Ver todo el código",
+      "onlyChanges": "Ver solo los cambios",
+      "added": "Agregada:",
+      "removed": "Eliminada:"
     },
     "editDescription": "Editar descripción",
     "resetView": "Restablecer vista (100%)",
@@ -901,7 +969,22 @@
     "resizePanels": "Redimensionar paneles",
     "deleteDiagramConfirm": "¿Estás seguro de que quieres eliminar el diagrama \"{{name}}\"? Esta acción no se puede deshacer.",
     "loadingEditor": "Cargando editor...",
-    "diagramTooLarge": "El código pasa del máximo de {{limit}} caracteres; no se guardó."
+    "diagramTooLarge": "El código pasa del máximo de {{limit}} caracteres; no se guardó.",
+    "saveStatus": {
+      "unsaved": "Cambios sin guardar",
+      "saveNow": "Guardar ahora ({{shortcut}})",
+      "saved": "Guardado",
+      "error": "No se pudo guardar",
+      "retry": "Reintentar"
+    },
+    "proposalApplied": "Propuesta aplicada al diagrama",
+    "codeView": {
+      "textSize": "Tamaño del texto",
+      "smallerText": "Texto más pequeño",
+      "largerText": "Texto más grande",
+      "wordWrap": "Ajustar líneas largas",
+      "errorAtLine": "Error en la línea {{line}}"
+    }
   },
   "projectImport": {
     "title": "Importar diagramas",
@@ -1858,7 +1941,55 @@
     "exit": "Salir de la presentación",
     "empty": "No hay diagramas para presentar.",
     "loadError": "No se pudo cargar el proyecto.",
-    "back": "Volver al editor"
+    "back": "Volver al editor",
+    "presentFromHere": "Presentar desde aquí",
+    "folderEmpty": "La carpeta no tiene diagramas",
+    "presentWholeProject": "Presentar todo el proyecto",
+    "chooseDeck": "Elegir qué presentar",
+    "wholeProject": "Todo el proyecto",
+    "folders": "Carpetas",
+    "projectKicker": "Proyecto",
+    "folderKicker": "Carpeta",
+    "rootSection": "Diagramas sin carpeta",
+    "kindCover": "Portada",
+    "kindSection": "Sección",
+    "slideAnnouncement": "Diapositiva {{current}} de {{total}}: {{title}}",
+    "overview": "Vista general",
+    "shortcuts": "Atajos de teclado",
+    "swipeHint": "En pantallas táctiles, desliza a la izquierda o a la derecha para cambiar de diapositiva.",
+    "noNotes": "Esta diapositiva no tiene notas",
+    "hideNotes": "Ocultar notas",
+    "timer": "Cronómetro",
+    "timerReset": "Tiempo transcurrido: {{time}}. Reiniciar cronómetro",
+    "timerResetHint": "Clic para reiniciar",
+    "zoom": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "zoomReset": "Ajustar a la pantalla",
+    "blackoutExit": "Pantalla en negro. Pulsa cualquier tecla o haz clic para volver",
+    "keys": {
+      "next": "Siguiente diapositiva",
+      "previous": "Diapositiva anterior",
+      "firstLast": "Primera / última",
+      "overview": "Vista general",
+      "notes": "Mostrar u ocultar notas",
+      "zoom": "Acercar / alejar / ajustar",
+      "timer": "Mostrar u ocultar cronómetro",
+      "blackout": "Pantalla en negro",
+      "fullscreen": "Pantalla completa",
+      "help": "Atajos de teclado",
+      "exit": "Quitar el zoom o salir"
+    },
+    "keyCaps": {
+      "space": "Espacio",
+      "shiftSpace": "Mayús+Espacio",
+      "backspace": "Retroceso",
+      "pageUp": "RePág",
+      "pageDown": "AvPág",
+      "home": "Inicio",
+      "end": "Fin",
+      "escape": "Esc"
+    }
   },
   "imageToDiagram": {
     "button": "Desde imagen",
@@ -2191,7 +2322,13 @@
       "horizontal-rule": "Línea horizontal",
       "preview": "Vista previa",
       "side-by-side": "Lado a lado"
-    }
+    },
+    "words_one": "{{count}} palabra",
+    "words_other": "{{count}} palabras",
+    "charsOfLimit_one": "{{used}} de {{limit}} caracteres",
+    "charsOfLimit_other": "{{used}} de {{limit}} caracteres",
+    "limitReached": "Llegaste al límite: el texto extra no se guardó",
+    "doneHint": "Terminar de editar (Esc)"
   },
   "apiKeys": {
     "title": "API Keys",

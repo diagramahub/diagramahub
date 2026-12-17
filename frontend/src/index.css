@@ -297,10 +297,11 @@ code {
   animation: slide-in-right 0.2s ease-out;
 }
 
-/* Estilos markdown compactos para burbujas de chat */
+/* Compact markdown for AI chat bubbles (same classes while streaming and once saved) */
 .chat-markdown {
   font-size: 0.875rem;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .chat-markdown p {
   margin: 0.25em 0;
@@ -315,10 +316,19 @@ code {
   margin: 0.25em 0;
   padding-left: 1.25em;
 }
+/* Preflight removes list markers */
+.chat-markdown ul { list-style: disc; }
+.chat-markdown ol { list-style: decimal; }
+.chat-markdown a {
+  color: var(--color-purple-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .chat-markdown li {
   margin: 0.1em 0;
 }
 .chat-markdown code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
   background: rgba(0,0,0,0.06);
   padding: 0.1em 0.35em;
   border-radius: 0.25em;
@@ -371,6 +381,9 @@ code {
 }
 
 /* Dark mode: chat-markdown */
+.dark .chat-markdown a {
+  color: var(--color-purple-400);
+}
 .dark .chat-markdown code {
   background: rgba(255,255,255,0.1);
 }
@@ -398,7 +411,7 @@ code {
   flex: 1;
   border: none;
   border-radius: 0;
-  font-size: 14px;
+  font-size: var(--mde-font-size, 14px);
   padding: 8px;
 }
 

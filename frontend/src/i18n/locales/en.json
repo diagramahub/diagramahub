@@ -361,17 +361,12 @@
     "model": "Model",
     "recommended": "Recommended",
     "quickActions": {
-      "explain": "🧠 Explain",
-      "improveUi": "🎨 Improve UI",
-      "improveProcess": "⚙️ Improve Process",
-      "fix": "🛠️ Fix",
       "explainPrompt": "Explain this diagram clearly and briefly.",
       "improveUiPrompt": "Improve the diagram UI so it is clearer, cleaner, and easier to read.",
       "improveProcessPrompt": "Improve the process represented by the diagram to make it more efficient and clear.",
       "fixPrompt": "Fix any syntax, structure, or rendering issues in the current diagram. Keep the original intent and return the complete corrected diagram."
     },
     "panelTitle": "AI chat",
-    "empty": "Send a message to get started",
     "copied": "Copied",
     "copyContent": "Copy content",
     "copyCode": "Copy code",
@@ -385,20 +380,8 @@
       "hours": "{{count}} h ago",
       "days": "{{count}} d ago"
     },
-    "phase": {
-      "thinking": "Thinking…",
-      "generating": "Generating code…"
-    },
     "preview": {
-      "expand": "View larger",
-      "accept": "✓ Accept",
-      "reject": "✗ Reject",
-      "accepted": "✓ Change accepted",
-      "rejected": "✗ Change rejected",
-      "restore": "↩ Restore",
-      "restoreTitle": "Restore this version",
-      "use": "↩ Use",
-      "useTitle": "Use this version"
+      "expand": "View larger"
     },
     "sessions": {
       "select": "Select session",
@@ -407,7 +390,8 @@
       "finalized": "finished",
       "messages_one": "{{count}} message",
       "messages_other": "{{count}} messages",
-      "rename": "Rename"
+      "rename": "Rename",
+      "label": "Chat sessions"
     },
     "errors": {
       "loadSessions": "Couldn't load the sessions",
@@ -421,7 +405,85 @@
       "noStreamBody": "The server sent no reply. Try again.",
       "network": "The connection was interrupted. Try again."
     },
-    "readsImages": "Reads images"
+    "readsImages": "Reads images",
+    "inputPlaceholder": "Ask for a change or a question…",
+    "inputLabel": "Message to the AI",
+    "inputHint": "Enter to send · Shift+Enter for a new line",
+    "stop": "Stop",
+    "scrollToBottom": "Jump to latest",
+    "elapsed": "{{seconds}} s",
+    "modelMenu": "Model: {{model}}. Change model",
+    "quickActionsLabel": "Quick actions",
+    "emptyState": {
+      "title": "What should we do with this diagram?",
+      "subtitle": "Ask for changes in plain language or start with a suggestion."
+    },
+    "presets": {
+      "explain": {
+        "label": "Explain",
+        "description": "Understand what the diagram shows"
+      },
+      "improveUi": {
+        "label": "Improve design",
+        "description": "Clearer, tidier and easier to read"
+      },
+      "improveProcess": {
+        "label": "Improve process",
+        "description": "Make the flow more efficient"
+      },
+      "fix": {
+        "label": "Fix",
+        "description": "Correct syntax or rendering errors"
+      }
+    },
+    "steps": {
+      "thinking": "Thinking…",
+      "analyzing": "Analyzing your diagram…",
+      "writing": "Writing the answer…",
+      "generating": "Generating the diagram…",
+      "validating": "Checking that it renders…",
+      "fixing": "Fixing a syntax error ({{attempt}}/{{max}})…",
+      "done": "Done"
+    },
+    "stepper": {
+      "thinking": "Thinking",
+      "generating": "Generating",
+      "validating": "Validating",
+      "fixing": "Fixing ({{attempt}}/{{max}})",
+      "done": "Done"
+    },
+    "proposal": {
+      "title": "Proposed diagram",
+      "lines": "lines",
+      "changeSummary": "{{added}} lines added and {{removed}} removed compared to the current diagram",
+      "identical": "Same as the current diagram",
+      "showChanges": "View changes",
+      "hideChanges": "Hide changes",
+      "apply": "Apply",
+      "discard": "Discard",
+      "applied": "Applied",
+      "discarded": "Discarded",
+      "reapply": "Apply again",
+      "applyAnyway": "Apply this version",
+      "generating": "Preparing the proposal…"
+    },
+    "diff": {
+      "label": "Proposed changes",
+      "added": "Added:",
+      "removed": "Removed:"
+    },
+    "autoFix": {
+      "title": "Automatic fix: a syntax error was detected",
+      "showDetails": "Details",
+      "hideDetails": "Hide",
+      "errorLabel": "Error"
+    },
+    "confirm": {
+      "deleteSessionTitle": "Delete session",
+      "deleteSessionMessage": "The session and all its messages will be deleted. This can't be undone.",
+      "deleteMessageTitle": "Delete message",
+      "deleteMessageMessage": "The message will be removed from this session. This can't be undone."
+    }
   },
   "installation": {
     "title": "Welcome to DiagramaHub",
@@ -891,7 +953,13 @@
       "explanation": "What changed:",
       "original": "Original code",
       "corrected": "Fixed code",
-      "apply": "Apply fix"
+      "apply": "Apply fix",
+      "identical": "The fix doesn't change the code.",
+      "changes": "Changes",
+      "showAll": "Show all the code",
+      "onlyChanges": "Show only the changes",
+      "added": "Added:",
+      "removed": "Removed:"
     },
     "editDescription": "Edit description",
     "resetView": "Reset view (100%)",
@@ -901,7 +969,22 @@
     "resizePanels": "Resize panels",
     "deleteDiagramConfirm": "Are you sure you want to delete the \"{{name}}\" diagram? This action cannot be undone.",
     "loadingEditor": "Loading editor...",
-    "diagramTooLarge": "The code is over the maximum of {{limit}} characters; it wasn't saved."
+    "diagramTooLarge": "The code is over the maximum of {{limit}} characters; it wasn't saved.",
+    "saveStatus": {
+      "unsaved": "Unsaved changes",
+      "saveNow": "Save now ({{shortcut}})",
+      "saved": "Saved",
+      "error": "Couldn't save",
+      "retry": "Retry"
+    },
+    "proposalApplied": "Proposal applied to the diagram",
+    "codeView": {
+      "textSize": "Text size",
+      "smallerText": "Smaller text",
+      "largerText": "Larger text",
+      "wordWrap": "Wrap long lines",
+      "errorAtLine": "Error on line {{line}}"
+    }
   },
   "projectImport": {
     "title": "Import diagrams",
@@ -1858,7 +1941,55 @@
     "exit": "Exit presentation",
     "empty": "There are no diagrams to present.",
     "loadError": "Couldn't load the project.",
-    "back": "Back to the editor"
+    "back": "Back to the editor",
+    "presentFromHere": "Present from here",
+    "folderEmpty": "This folder has no diagrams",
+    "presentWholeProject": "Present the whole project",
+    "chooseDeck": "Choose what to present",
+    "wholeProject": "Whole project",
+    "folders": "Folders",
+    "projectKicker": "Project",
+    "folderKicker": "Folder",
+    "rootSection": "Diagrams without a folder",
+    "kindCover": "Cover",
+    "kindSection": "Section",
+    "slideAnnouncement": "Slide {{current}} of {{total}}: {{title}}",
+    "overview": "Overview",
+    "shortcuts": "Keyboard shortcuts",
+    "swipeHint": "On touch screens, swipe left or right to change slides.",
+    "noNotes": "This slide has no notes",
+    "hideNotes": "Hide notes",
+    "timer": "Timer",
+    "timerReset": "Elapsed time: {{time}}. Reset timer",
+    "timerResetHint": "Click to reset",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Fit to screen",
+    "blackoutExit": "Black screen. Press any key or click to return",
+    "keys": {
+      "next": "Next slide",
+      "previous": "Previous slide",
+      "firstLast": "First / last",
+      "overview": "Overview",
+      "notes": "Show or hide notes",
+      "zoom": "Zoom in / out / fit",
+      "timer": "Show or hide the timer",
+      "blackout": "Black screen",
+      "fullscreen": "Full screen",
+      "help": "Keyboard shortcuts",
+      "exit": "Reset zoom or exit"
+    },
+    "keyCaps": {
+      "space": "Space",
+      "shiftSpace": "Shift+Space",
+      "backspace": "Backspace",
+      "pageUp": "PgUp",
+      "pageDown": "PgDn",
+      "home": "Home",
+      "end": "End",
+      "escape": "Esc"
+    }
   },
   "imageToDiagram": {
     "button": "From image",
@@ -2191,7 +2322,13 @@
       "horizontal-rule": "Horizontal line",
       "preview": "Preview",
       "side-by-side": "Side by side"
-    }
+    },
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words",
+    "charsOfLimit_one": "{{used}} of {{limit}} characters",
+    "charsOfLimit_other": "{{used}} of {{limit}} characters",
+    "limitReached": "You reached the limit: the extra text wasn't saved",
+    "doneHint": "Finish editing (Esc)"
   },
   "apiKeys": {
     "title": "API Keys",

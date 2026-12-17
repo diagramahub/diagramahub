@@ -100,7 +100,7 @@ export function PromptHistoryMenu({ onSelect, disabled = false }: PromptHistoryM
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors focus:outline-hidden focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+        className="flex items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 disabled:opacity-50"
       >
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
