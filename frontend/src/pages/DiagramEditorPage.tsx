@@ -80,6 +80,8 @@ import { useNonPassiveWheel } from "../hooks/useNonPassiveWheel";
 import { MarkdownPreview } from "../components/MarkdownPreview";
 import { SaveStatusIndicator, type SaveStatus } from "../components/SaveStatusIndicator";
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import NewDiagramModal from "../components/NewDiagramModal";
+import type { DiagramTypeId } from "../utils/diagramTypes";
 
 /** File explorer column width bounds (px). */
 const FILE_BROWSER_MIN_WIDTH = 200;
@@ -320,9 +322,7 @@ export default function DiagramEditorPage() {
   const [newDiagramFolderId, setNewDiagramFolderId] = useState<string | null>(
     null,
   );
-  const [newDiagramType, setNewDiagramType] = useState<
-    "mermaid" | "plantuml" | "d2" | "dbml" | "freehand"
-  >("mermaid");
+  const [newDiagramType, setNewDiagramType] = useState<DiagramTypeId>("mermaid");
   const [creatingDiagram, setCreatingDiagram] = useState(false);
   const [isFirstDiagram, setIsFirstDiagram] = useState(false);
   const [upgradePlan, setUpgradePlan] = useState<{
@@ -4885,298 +4885,25 @@ export default function DiagramEditorPage() {
 
       {/* New Diagram Modal */}
       {showNewDiagramModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div
-            className={`bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full mx-4 ${isFirstDiagram ? "max-w-2xl" : "max-w-lg"}`}
-          >
-            {isFirstDiagram && (
-              <div className="px-8 py-6 border-b border-gray-200 dark:border-gray-800 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full mb-4">
-                  <svg
-                    className="w-8 h-8 text-purple-600 dark:text-purple-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                  {t("editor.newDiagramModal.firstTitle")}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  {t("editor.startVisualizing")}
-                </p>
-              </div>
-            )}
-
-            {!isFirstDiagram && (
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                  {t("editor.newDiagram")}
-                </h3>
-              </div>
-            )}
-
-            <div
-              className={`space-y-5 ${isFirstDiagram ? "px-8 py-6" : "px-6 py-4"}`}
-            >
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  {t("editor.diagramName")}{" "}
-                  <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={newDiagramName}
-                  onChange={(e) => setNewDiagramName(e.target.value)}
-                  placeholder={t("editor.diagramNamePlaceholder")}
-                  className="input h-10"
-                  autoFocus
-                />
-                {isFirstDiagram && (
-                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    {t("editor.diagramNameHint")}
-                  </p>
-                )}
-              </div>
-
-              {/* Diagram Type Selector */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
-                  {t("editor.diagramType")}{" "}
-                  <span className="text-red-500">*</span>
-                </label>
-                <div className="flex flex-col gap-2">
-                  {[
-                    {
-                      type: "mermaid" as const,
-                      icon: "🧜‍♀️",
-                      name: "Mermaid",
-                      desc: t("editor.mermaidDesc"),
-                    },
-                    {
-                      type: "plantuml" as const,
-                      icon: "🌱",
-                      name: "PlantUML",
-                      desc: t("editor.plantumlDesc"),
-                    },
-                    {
-                      type: "d2" as const,
-                      icon: "📐",
-                      name: "D2",
-                      desc: t("diagram.type.d2Description"),
-                    },
-                    {
-                      type: "dbml" as const,
-                      icon: "🗄️",
-                      name: "DBML",
-                      desc: t("diagram.type.dbmlDescription"),
-                    },
-                    {
-                      type: "freehand" as const,
-                      icon: "✏️",
-                      name: t("diagram.type.freehand"),
-                      desc: t("diagram.type.freehandDescription"),
-                    },
-                  ].map(({ type, icon, name, desc }) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setNewDiagramType(type)}
-                      className={`flex items-center gap-3 px-4 py-3 border-2 rounded-lg transition-all text-left ${
-                        newDiagramType === type
-                          ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
-                          : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                      }`}
-                    >
-                      <span
-                        className={`text-xl shrink-0 ${newDiagramType === type ? "scale-110" : ""} transition-transform`}
-                      >
-                        {icon}
-                      </span>
-                      <div className="min-w-0">
-                        <div
-                          className={`text-sm font-semibold ${newDiagramType === type ? "text-purple-700 dark:text-purple-300" : "text-gray-700 dark:text-gray-300"}`}
-                        >
-                          {name}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                          {desc}
-                        </div>
-                      </div>
-                      {newDiagramType === type && (
-                        <svg
-                          className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0 ml-auto"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M5 13l4 4L19 7"
-                          />
-                        </svg>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {!isFirstDiagram &&
-                project?.folders &&
-                project.folders.length > 0 && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t("editor.newDiagramModal.folderOptional")}
-                    </label>
-                    <select
-                      value={newDiagramFolderId || ""}
-                      onChange={(e) =>
-                        setNewDiagramFolderId(e.target.value || null)
-                      }
-                      className="input"
-                    >
-                      <option value="">{t("editor.newDiagramModal.noFolder")}</option>
-                      {project.folders.map((folder) => (
-                        <option key={folder.id} value={folder.id}>
-                          {folder.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-              {isFirstDiagram && (
-                <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
-                  <div className="flex items-start">
-                    <svg
-                      className="w-5 h-5 text-purple-500 dark:text-purple-400 mt-0.5 mr-3 shrink-0"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-purple-800 dark:text-purple-300">
-                        <strong>{t("project.whatNext")}</strong>{" "}
-                        {t("editor.newDiagramModal.whatNextBody")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div
-              className={`border-t border-gray-200 dark:border-gray-800 ${isFirstDiagram ? "px-8 py-6" : "px-6 py-4 flex justify-end gap-3"}`}
-            >
-              {isFirstDiagram ? (
-                <div className="flex flex-col gap-3">
-                  <button
-                    onClick={handleCreateDiagram}
-                    disabled={creatingDiagram || !newDiagramName.trim()}
-                    className="btn btn-primary w-full"
-                  >
-                    {creatingDiagram ? (
-                      <span className="flex items-center justify-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        {t("editor.newDiagramModal.creating")}
-                      </span>
-                    ) : (
-                      t("editor.newDiagramModal.createAndStart")
-                    )}
-                  </button>
-                  <button
-                    onClick={() => navigate("/dashboard")}
-                    disabled={creatingDiagram}
-                    className="btn btn-ghost w-full"
-                  >
-                    {t("editor.newDiagramModal.backToDashboard")}
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <button
-                    onClick={() => {
-                      setShowNewDiagramModal(false);
-                      setNewDiagramName("");
-                      setNewDiagramFolderId(null);
-                      setIsFirstDiagram(false);
-                    }}
-                    disabled={creatingDiagram}
-                    className="btn btn-secondary"
-                  >
-                    {t("common.cancel")}
-                  </button>
-                  <button
-                    onClick={handleCreateDiagram}
-                    disabled={creatingDiagram || !newDiagramName.trim()}
-                    className="btn btn-primary"
-                  >
-                    {creatingDiagram ? (
-                      <span className="flex items-center justify-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        {t("editor.newDiagramModal.creating")}
-                      </span>
-                    ) : (
-                      t("editor.newDiagramModal.create")
-                    )}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+        <NewDiagramModal
+          isFirst={isFirstDiagram}
+          name={newDiagramName}
+          onNameChange={setNewDiagramName}
+          type={newDiagramType}
+          onTypeChange={setNewDiagramType}
+          folderId={newDiagramFolderId}
+          onFolderChange={setNewDiagramFolderId}
+          folders={project?.folders ?? []}
+          creating={creatingDiagram}
+          onCreate={handleCreateDiagram}
+          onCancel={() => {
+            setShowNewDiagramModal(false);
+            setNewDiagramName("");
+            setNewDiagramFolderId(null);
+            setIsFirstDiagram(false);
+          }}
+          onBackToDashboard={() => navigate("/dashboard")}
+        />
       )}
 
       {/* New Folder Modal */}

@@ -17,6 +17,8 @@ import { ActivityHeatmap } from '../components/dashboard/ActivityHeatmap';
 import { CommunityImpactCard } from '../components/dashboard/CommunityImpactCard';
 import { FavoriteDiagramsTable } from '../components/dashboard/FavoriteDiagramsTable';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import DiagramTypeBadge from '../components/DiagramTypeBadge';
+import { diagramTypeBadge } from '../utils/diagramTypes';
 
 const FAVORITES_SHOWN = 10;
 
@@ -430,22 +432,21 @@ const DashboardPage: React.FC = () => {
             </h2>
             <div className="space-y-2">
               {recentDiagrams.map((d) => {
-                const typeIcons: Record<string, string> = { mermaid: '🧜‍♀️', plantuml: '🌱', d2: '📐', dbml: '🗄️' };
-                const typeNames: Record<string, string> = { mermaid: 'Mermaid', plantuml: 'PlantUML', d2: 'D2', dbml: 'DBML' };
+                const typeName = d.diagram_type === 'freehand' ? t('diagram.type.freehand') : diagramTypeBadge(d.diagram_type).name || d.diagram_type;
                 return (
                   <button
                     key={d.id}
                     onClick={() => navigate(`/projects/${d.project_id}/diagrams/${d.id}`)}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors text-left"
                   >
-                    <span className="text-lg shrink-0">{typeIcons[d.diagram_type] || '📄'}</span>
+                    <DiagramTypeBadge type={d.diagram_type} />
                     <div className="flex-1 min-w-0">
                       <p className="flex items-center gap-2 min-w-0">
                         <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{d.title}</span>
                         {published.has(d.id) && <PublicBadge hidden={published.get(d.id)?.hidden} />}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                        {d.project_emoji} {d.project_name} · {typeNames[d.diagram_type] || d.diagram_type} · {new Date(d.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                        {d.project_emoji} {d.project_name} · {typeName} · {new Date(d.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                       </p>
                     </div>
                     <svg className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

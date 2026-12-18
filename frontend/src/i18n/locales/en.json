@@ -864,7 +864,7 @@
     "plantumlDesc": "UML, class, component, sequence, activity",
     "newFolder": "New Folder",
     "folderNamePlaceholder": "E.g: Flowcharts",
-    "startVisualizing": "Start visualizing your ideas with Mermaid diagrams",
+    "startVisualizing": "Start visualizing your ideas with plain text",
     "loading": "Loading...",
     "searchDiagrams": "Search diagram...",
     "noSearchResults": "No results found",
@@ -934,7 +934,7 @@
       "renderError": "Error rendering the diagram"
     },
     "newDiagramModal": {
-      "firstTitle": "Create your first diagram! 🎨",
+      "firstTitle": "Create your first diagram!",
       "folderOptional": "Folder (optional)",
       "noFolder": "No folder (root)",
       "whatNextBody": "After creating your diagram you can write its code in the editor and see it rendered in real time. Easy and powerful!",

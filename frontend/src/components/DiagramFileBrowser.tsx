@@ -5,6 +5,7 @@ import { PinIcon } from './PinIcon';
 import { ContentSearchResults } from './ContentSearchResults';
 import { PublicBadge } from './community/PublicBadge';
 import { STAR_PATH, StarIcon } from './FavoriteStarButton';
+import { DIAGRAM_TYPE_ORDER, diagramTypeBadge } from '../utils/diagramTypes';
 
 interface DiagramItem {
   id: string;
@@ -73,15 +74,6 @@ interface DiagramFileBrowserProps {
 }
 
 /** Compact type badge per diagram engine (format identifiers, not translatable copy). */
-const DIAGRAM_BADGES: Record<string, { label: string; name: string; className: string }> = {
-  mermaid: { label: 'MMD', name: 'Mermaid', className: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300' },
-  plantuml: { label: 'PUML', name: 'PlantUML', className: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' },
-  d2: { label: 'D2', name: 'D2', className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
-  dbml: { label: 'DBML', name: 'DBML', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
-  freehand: { label: 'DRAW', name: 'Freehand', className: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300' },
-};
-
-const FALLBACK_BADGE = { label: 'TXT', name: '', className: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300' };
 
 type MenuTarget =
   | { kind: 'diagram'; id: string; view: 'main' | 'folders' }
@@ -197,7 +189,7 @@ export default function DiagramFileBrowser({
     const types = new Set<string>();
     diagrams.forEach(d => types.add(d.diagram_type || 'mermaid'));
     folders.forEach(f => f.diagrams.forEach(d => types.add(d.diagram_type || 'mermaid')));
-    return Object.keys(DIAGRAM_BADGES).filter(type => types.has(type));
+    return DIAGRAM_TYPE_ORDER.filter(type => types.has(type));
   }, [diagrams, folders]);
 
   const filteredData = useMemo(() => {
@@ -400,7 +392,7 @@ export default function DiagramFileBrowser({
 
   const renderDiagramRow = (diagram: DiagramItem, level: 1 | 2) => {
     const isCurrent = diagram.id === currentDiagramId;
-    const badge = DIAGRAM_BADGES[diagram.diagram_type] || FALLBACK_BADGE;
+    const badge = diagramTypeBadge(diagram.diagram_type);
     const menuOpen = menu?.kind === 'diagram' && menu.id === diagram.id;
 
     if (renamingDiagramId === diagram.id) {
@@ -748,7 +740,7 @@ export default function DiagramFileBrowser({
               {t('fileBrowser.allTypes')}
             </button>
             {presentTypes.map(type => {
-              const badge = DIAGRAM_BADGES[type];
+              const badge = diagramTypeBadge(type);
               const selected = typeFilter === type;
               return (
                 <button
@@ -909,7 +901,7 @@ export default function DiagramFileBrowser({
           diagramType={typeFilter}
           excludeIds={titleMatchIds}
           onOpen={handleSelectDiagram}
-          badgeFor={(type) => DIAGRAM_BADGES[type] || FALLBACK_BADGE}
+          badgeFor={diagramTypeBadge}
         />
 
         {/* Empty state */}

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { retryAfterSeconds } from '../utils/download';
 import api, { type ProjectImportPreview, type ProjectImportResult } from '../services/api';
+import DiagramTypeBadge from './DiagramTypeBadge';
 
 interface ImportProjectModalProps {
   isOpen: boolean;
@@ -18,14 +19,6 @@ interface ImportProjectModalProps {
 
 const ACCEPT = '.mmd,.mermaid,.puml,.plantuml,.pu,.iuml,.d2,.dbml,.json,.excalidraw,.md,.markdown,.txt,.zip';
 
-const TYPE_BADGES: Record<string, string> = {
-  mermaid: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300',
-  plantuml: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
-  d2: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  dbml: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  freehand: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
-};
-const TYPE_LABELS: Record<string, string> = { mermaid: 'MMD', plantuml: 'PUML', d2: 'D2', dbml: 'DBML', freehand: 'DRAW' };
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -239,7 +232,7 @@ export default function ImportProjectModal({
                     <ul className="max-h-40 overflow-y-auto space-y-1" aria-label={t('projectImport.diagramsList')}>
                       {preview.diagrams.map((d) => (
                         <li key={d.source} className="flex items-center gap-2 text-xs">
-                          <span className={`w-9 text-center rounded-sm text-[9px] font-bold leading-4 shrink-0 ${TYPE_BADGES[d.diagram_type] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>{TYPE_LABELS[d.diagram_type] ?? d.diagram_type}</span>
+                          <DiagramTypeBadge type={d.diagram_type} withTitle />
                           <span className="truncate text-gray-800 dark:text-gray-200" title={d.source}>{d.folder ? `${d.folder}/` : ''}{d.title}</span>
                           {d.has_description && <span className="text-gray-400 shrink-0">{t('projectImport.withDescription')}</span>}
                           {d.warnings.length > 0 && (

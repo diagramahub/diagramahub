@@ -2,12 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { DiagramListEntry, FavoriteDiagrams } from '../../types/dashboard';
-import { TYPE_BADGES } from '../community/typeBadges';
+import DiagramTypeBadge from '../DiagramTypeBadge';
 import { FavoriteStarButton, StarIcon } from '../FavoriteStarButton';
 import { PublicBadge } from '../community/PublicBadge';
 import { dateLocale } from '../../utils/locale';
-
-const FREEHAND_BADGE = { label: '✎', className: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300' };
 
 interface FavoriteDiagramsTableProps {
   data: FavoriteDiagrams | null;
@@ -103,7 +101,6 @@ export function FavoriteDiagramsTable({ data, published, onUnstar, onRestar }: F
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {data.items.map((d) => {
-                const badge = TYPE_BADGES[d.diagram_type] ?? FREEHAND_BADGE;
                 const updated = new Date(d.updated_at);
                 return (
                   <tr key={d.id} className="group hover:bg-purple-50/40 dark:hover:bg-purple-500/5 transition-colors">
@@ -113,9 +110,7 @@ export function FavoriteDiagramsTable({ data, published, onUnstar, onRestar }: F
                         aria-label={t('dashboard.favorites.open', { title: d.title })}
                         className="flex items-center gap-2.5 min-w-0 rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
                       >
-                        <span className={`shrink-0 w-9 text-center rounded-sm text-[9px] font-bold leading-4 ${badge.className}`} aria-hidden="true">
-                          {badge.label}
-                        </span>
+                        <DiagramTypeBadge type={d.diagram_type} />
                         <span className="min-w-0">
                           <span className="flex items-center gap-2 min-w-0">
                             <span className="truncate font-medium text-gray-900 dark:text-gray-100 group-hover:text-purple-700 dark:group-hover:text-purple-300">

@@ -864,7 +864,7 @@
     "plantumlDesc": "UML, clases, componentes, secuencia, actividad",
     "newFolder": "Nueva Carpeta",
     "folderNamePlaceholder": "Ej: Diagramas de flujo",
-    "startVisualizing": "Comienza a visualizar tus ideas con diagramas de Mermaid",
+    "startVisualizing": "Comienza a visualizar tus ideas con texto plano",
     "loading": "Cargando...",
     "searchDiagrams": "Buscar diagrama...",
     "noSearchResults": "No se encontraron resultados",
@@ -934,7 +934,7 @@
       "renderError": "Error al renderizar el diagrama"
     },
     "newDiagramModal": {
-      "firstTitle": "¡Crea tu primer diagrama! 🎨",
+      "firstTitle": "¡Crea tu primer diagrama!",
       "folderOptional": "Carpeta (opcional)",
       "noFolder": "Sin carpeta (raíz)",
       "whatNextBody": "Después de crear tu diagrama podrás escribir su código en el editor y ver la visualización en tiempo real. ¡Es fácil y poderoso!",
