@@ -75,6 +75,21 @@ class ApiTokenCreateRequest(BaseModel):
         return complete
 
 
+class ApiTokenUpdateRequest(BaseModel):
+    """Rename a key. Only the name can change: a key's access and expiration
+    are fixed when it is created (rotate or create a new key instead)."""
+
+    name: str = Field(..., min_length=1, max_length=60)
+
+    @field_validator("name")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("The name can't be empty")
+        return value
+
+
 class ApiTokenResponse(BaseModel):
     """A token as listed (never the token itself)."""
 
@@ -90,6 +105,6 @@ class ApiTokenResponse(BaseModel):
 
 
 class ApiTokenCreatedResponse(ApiTokenResponse):
-    """A token right after creation: the only time the token is returned."""
+    """A token right after creation or rotation: the only time it is returned."""
 
     token: str

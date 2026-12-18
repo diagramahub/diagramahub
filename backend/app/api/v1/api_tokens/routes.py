@@ -12,7 +12,12 @@ from app.api.deps import get_current_user_id
 from app.api.v1.users import audit_log
 
 from .repository import ApiTokenRepository
-from .schemas import ApiTokenCreatedResponse, ApiTokenCreateRequest, ApiTokenResponse
+from .schemas import (
+    ApiTokenCreatedResponse,
+    ApiTokenCreateRequest,
+    ApiTokenResponse,
+    ApiTokenUpdateRequest,
+)
 from .services import ApiTokenService, describe_permissions
 
 router = APIRouter(tags=["API tokens"])
@@ -55,6 +60,43 @@ async def create_api_token(
         ),
     )
     return created
+
+
+@router.patch("/api-tokens/{token_id}", response_model=ApiTokenResponse)
+async def rename_api_token(
+    token_id: str,
+    request: ApiTokenUpdateRequest,
+    http_request: Request,
+    user_id: str = Depends(get_current_user_id),
+    service: ApiTokenService = Depends(get_api_token_service),
+) -> ApiTokenResponse:
+    """Rename one of the user's API tokens (the only field that can change)."""
+    renamed = await service.rename_token(token_id, user_id, request)
+    await audit_log.log_event_for_user_id(
+        audit_log.EVENT_API_TOKEN_RENAMED, user_id, http_request, details=f"id={token_id}"
+    )
+    return renamed
+
+
+@router.post("/api-tokens/{token_id}/rotate", response_model=ApiTokenCreatedResponse)
+async def rotate_api_token(
+    token_id: str,
+    http_request: Request,
+    user_id: str = Depends(get_current_user_id),
+    service: ApiTokenService = Depends(get_api_token_service),
+) -> ApiTokenCreatedResponse:
+    """Revoke a token and issue a new one with the same name, access and lifetime.
+
+    The old key stops working at once. The new key is in this response only.
+    """
+    rotated = await service.rotate_token(token_id, user_id)
+    await audit_log.log_event_for_user_id(
+        audit_log.EVENT_API_TOKEN_ROTATED,
+        user_id,
+        http_request,
+        details=f"id={token_id} expires={rotated.expires_at or 'never'}",
+    )
+    return rotated
 
 
 @router.delete("/api-tokens/{token_id}", response_model=ApiTokenResponse)

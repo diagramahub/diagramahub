@@ -390,3 +390,196 @@ async def test_last_used_is_recorded(authenticated_client: AsyncClient) -> None:
     [listed] = (await authenticated_client.get("/api/v1/api-tokens")).json()
 
     assert listed["last_used_at"] is not None
+
+
+# --------------------------------------------------------------------------- #
+#  Rename and rotate
+# --------------------------------------------------------------------------- #
+
+
+async def _someone_elses_token() -> ApiTokenInDB:
+    token = ApiTokenInDB(
+        user_id="0" * 24,
+        name="Theirs",
+        token_hash="f" * 64,
+        token_hint="dh_pat_abcdef…",
+        permissions={"projects": "read"},
+    )
+    await token.insert()
+    return token
+
+
+async def test_rename_changes_only_the_name(authenticated_client: AsyncClient) -> None:
+    created = await _create_token(authenticated_client, {"diagrams": "read"})
+    # Compare with the stored values (Mongo keeps milliseconds, not microseconds)
+    [before] = (await authenticated_client.get("/api/v1/api-tokens")).json()
+
+    response = await authenticated_client.patch(
+        f"/api/v1/api-tokens/{created['id']}", json={"name": "  Deploy bot  "}
+    )
+
+    assert response.status_code == 200, response.text
+    renamed = response.json()
+    assert renamed["name"] == "Deploy bot"
+    for field in ("id", "token_hint", "permissions", "created_at", "expires_at"):
+        assert renamed[field] == before[field]
+    assert "token" not in renamed
+    async with KeyClient(authenticated_client, created["token"]) as key:
+        assert (await key.request("GET", "/diagrams/recent")).status_code == 200
+
+
+@pytest.mark.parametrize("name", ["", "   ", "x" * 61])
+async def test_rename_rejects_invalid_names(authenticated_client: AsyncClient, name: str) -> None:
+    created = await _create_token(authenticated_client)
+
+    response = await authenticated_client.patch(
+        f"/api/v1/api-tokens/{created['id']}", json={"name": name}
+    )
+
+    assert response.status_code == 422
+
+
+async def test_rename_cannot_change_permissions(authenticated_client: AsyncClient) -> None:
+    created = await _create_token(authenticated_client, {"projects": "read"})
+    [before] = (await authenticated_client.get("/api/v1/api-tokens")).json()
+
+    await authenticated_client.patch(
+        f"/api/v1/api-tokens/{created['id']}",
+        json={"name": "Same", "permissions": WRITE_ALL, "expires_in_days": None},
+    )
+
+    [listed] = (await authenticated_client.get("/api/v1/api-tokens")).json()
+    assert listed["permissions"] == before["permissions"]
+    assert listed["expires_at"] == before["expires_at"]
+
+
+async def test_rotate_replaces_the_key_and_keeps_its_settings(
+    authenticated_client: AsyncClient,
+) -> None:
+    created = await _create_token(
+        authenticated_client, {"projects": "read", "diagrams": "write"}, expires_in_days=90
+    )
+    async with KeyClient(authenticated_client, created["token"]) as key:
+        await key.request("GET", "/projects")
+
+    response = await authenticated_client.post(f"/api/v1/api-tokens/{created['id']}/rotate")
+
+    assert response.status_code == 200, response.text
+    rotated = response.json()
+    assert rotated["id"] == created["id"]
+    assert rotated["name"] == created["name"]
+    assert rotated["permissions"] == created["permissions"]
+    assert rotated["token"].startswith("dh_pat_") and rotated["token"] != created["token"]
+    assert rotated["token_hint"] == rotated["token"][:13] + "…"
+    assert rotated["last_used_at"] is None
+    # Same 90-day lifetime, counted from the rotation
+    stored = await ApiTokenInDB.get(PydanticObjectId(created["id"]))
+    assert stored is not None and stored.expires_at is not None
+    assert abs((stored.expires_at - stored.created_at) - timedelta(days=90)) < timedelta(seconds=5)
+    assert created["token"] not in stored.model_dump_json()
+    assert rotated["token"] not in stored.model_dump_json()
+
+    async with KeyClient(authenticated_client, created["token"]) as old:
+        assert (await old.request("GET", "/projects")).status_code == 401
+    async with KeyClient(authenticated_client, rotated["token"]) as new:
+        assert (await new.request("GET", "/projects")).status_code == 200
+    listed = (await authenticated_client.get("/api/v1/api-tokens")).json()
+    assert [t["id"] for t in listed] == [created["id"]]
+
+
+async def test_rotate_keeps_a_key_that_never_expires(authenticated_client: AsyncClient) -> None:
+    created = await _create_token(authenticated_client, expires_in_days=None)
+
+    rotated = (await authenticated_client.post(f"/api/v1/api-tokens/{created['id']}/rotate")).json()
+
+    assert rotated["expires_at"] is None
+
+
+async def test_rotate_renews_an_expired_key(authenticated_client: AsyncClient) -> None:
+    created = await _create_token(authenticated_client, expires_in_days=30)
+    stored = await ApiTokenInDB.get(PydanticObjectId(created["id"]))
+    assert stored is not None
+    past = utcnow() - timedelta(days=40)
+    await stored.update({"$set": {"created_at": past, "expires_at": past + timedelta(days=30)}})
+
+    rotated = (await authenticated_client.post(f"/api/v1/api-tokens/{created['id']}/rotate")).json()
+
+    async with KeyClient(authenticated_client, rotated["token"]) as key:
+        assert (await key.request("GET", "/projects")).status_code == 200
+
+
+async def test_rotating_an_old_global_scope_key_keeps_its_access(
+    authenticated_client: AsyncClient, registered_user: dict
+) -> None:
+    created = await _create_token(authenticated_client)
+    stored = await ApiTokenInDB.get(PydanticObjectId(created["id"]))
+    assert stored is not None
+    await stored.update({"$set": {"permissions": {}, "scope": "write"}})
+
+    rotated = (await authenticated_client.post(f"/api/v1/api-tokens/{created['id']}/rotate")).json()
+
+    assert rotated["permissions"] == {
+        "projects": "write",
+        "diagrams": "write",
+        "sharing": "write",
+        "community": "write",
+        "ai": "none",
+    }
+    stored = await ApiTokenInDB.get(PydanticObjectId(created["id"]))
+    assert stored is not None and stored.scope is None and stored.permissions["projects"] == "write"
+
+
+async def test_another_users_token_cannot_be_renamed_or_rotated(
+    authenticated_client: AsyncClient,
+) -> None:
+    theirs = await _someone_elses_token()
+
+    rename = await authenticated_client.patch(f"/api/v1/api-tokens/{theirs.id}", json={"name": "x"})
+    rotate = await authenticated_client.post(f"/api/v1/api-tokens/{theirs.id}/rotate")
+    unknown = await authenticated_client.post("/api/v1/api-tokens/not-an-id/rotate")
+
+    assert (rename.status_code, rotate.status_code, unknown.status_code) == (404, 404, 404)
+    untouched = await ApiTokenInDB.get(theirs.id)
+    assert untouched is not None and untouched.name == "Theirs"
+    assert untouched.token_hash == "f" * 64
+
+
+async def test_a_key_cannot_rename_or_rotate_keys(authenticated_client: AsyncClient) -> None:
+    created = await _create_token(authenticated_client, WRITE_ALL)
+
+    async with KeyClient(authenticated_client, created["token"]) as key:
+        rename = await key.request("PATCH", f"/api-tokens/{created['id']}", json={"name": "x"})
+        rotate = await key.request("POST", f"/api-tokens/{created['id']}/rotate")
+
+    assert (rename.status_code, rotate.status_code) == (403, 403)
+
+
+async def test_rename_and_rotation_are_audited(authenticated_client: AsyncClient) -> None:
+    created = await _create_token(authenticated_client, expires_in_days=None)
+    await authenticated_client.patch(f"/api/v1/api-tokens/{created['id']}", json={"name": "New"})
+    await authenticated_client.post(f"/api/v1/api-tokens/{created['id']}/rotate")
+
+    events = {e.event: e for e in await AuditLogEntry.find().to_list()}
+
+    assert events["api_token_renamed"].details == f"id={created['id']}"
+    assert events["api_token_rotated"].details == f"id={created['id']} expires=never"
+
+
+@pytest.mark.parametrize(
+    "days, expected",
+    [(None, None), (30, 30), (90, 90), (365, 365), (89.6, 90), (31, 30)],
+)
+def test_lifetime_days(days, expected) -> None:
+    from app.api.v1.api_tokens.services import lifetime_days
+
+    now = utcnow()
+    token = ApiTokenInDB(
+        user_id="u",
+        name="n",
+        token_hash="h",
+        token_hint="dh_pat_x…",
+        created_at=now,
+        expires_at=now + timedelta(days=days) if days is not None else None,
+    )
+
+    assert lifetime_days(token) == expected

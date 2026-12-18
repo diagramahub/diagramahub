@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import apiService from '../services/api';
 import ConfirmModal from '../components/ConfirmModal';
 import { CreateApiKeyModal } from '../components/apiKeys/CreateApiKeyModal';
+import { RotateApiKeyModal } from '../components/apiKeys/RotateApiKeyModal';
 import { API_KEY_AREAS, API_REFERENCE, RECIPES, agentContext, grantedAreas, levelLabel, needsOf, snippet, type HttpMethod, type SnippetLanguage } from '../utils/apiKeys';
 import { API_URL } from '../utils/runtimeConfig';
 import { dateLocale } from '../utils/locale';
@@ -79,6 +80,11 @@ export default function ApiKeysPage() {
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [toRevoke, setToRevoke] = useState<ApiToken | null>(null);
+  const [toRotate, setToRotate] = useState<ApiToken | null>(null);
+  // Inline rename: the key being renamed and the name being typed
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const savingNameRef = useRef(false);
   const [language, setLanguage] = useState<SnippetLanguage>('curl');
   const [recipeKey, setRecipeKey] = useState(RECIPES[0].key);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -113,6 +119,31 @@ export default function ApiKeysPage() {
       setError(t('apiKeys.revokeError'));
     } finally {
       setToRevoke(null);
+    }
+  };
+
+  const startRename = (k: ApiToken) => {
+    setRenamingId(k.id);
+    setRenameValue(k.name);
+  };
+
+  // Enter or leaving the field saves; Escape cancels. An empty or unchanged name keeps the old one.
+  const commitRename = async (k: ApiToken) => {
+    if (savingNameRef.current) return;
+    const name = renameValue.trim();
+    setRenamingId(null);
+    if (!name || name === k.name) return;
+    savingNameRef.current = true;
+    setKeys((prev) => prev.map((key) => (key.id === k.id ? { ...key, name } : key)));
+    try {
+      const renamed = await apiService.renameApiToken(k.id, name);
+      setKeys((prev) => prev.map((key) => (key.id === k.id ? renamed : key)));
+      setError(null);
+    } catch {
+      setKeys((prev) => prev.map((key) => (key.id === k.id ? { ...key, name: k.name } : key)));
+      setError(t('apiKeys.renameError'));
+    } finally {
+      savingNameRef.current = false;
     }
   };
 
@@ -177,7 +208,47 @@ export default function ApiKeysPage() {
                           <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                           </svg>
-                          <span className="truncate">{k.name}</span>
+                          {renamingId === k.id ? (
+                            <input
+                              type="text"
+                              value={renameValue}
+                              maxLength={60}
+                              onChange={(e) => setRenameValue(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  void commitRename(k);
+                                } else if (e.key === 'Escape') {
+                                  e.preventDefault();
+                                  setRenamingId(null);
+                                }
+                              }}
+                              onBlur={() => void commitRename(k)}
+                              aria-label={t('apiKeys.renameLabel', { name: k.name })}
+                              className="input h-7 py-0 text-sm max-w-xs"
+                              ref={(el) => {
+                                if (el && document.activeElement !== el) {
+                                  el.focus();
+                                  el.select();
+                                }
+                              }}
+                            />
+                          ) : (
+                            <>
+                              <span className="truncate">{k.name}</span>
+                              <button
+                                type="button"
+                                onClick={() => startRename(k)}
+                                aria-label={t('apiKeys.renameLabel', { name: k.name })}
+                                title={t('apiKeys.rename')}
+                                className="shrink-0 p-1 -m-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                </svg>
+                              </button>
+                            </>
+                          )}
                           <span className="font-mono text-xs font-normal text-gray-500 dark:text-gray-400">{k.token_hint}</span>
                           {expired(k) && (
                             <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">{t('apiKeys.expired')}</span>
@@ -196,9 +267,17 @@ export default function ApiKeysPage() {
                           {k.last_used_at ? t('apiKeys.lastUsed', { date: formatDate(k.last_used_at) }) : t('apiKeys.neverUsed')}
                         </p>
                       </div>
-                      <button type="button" onClick={() => setToRevoke(k)} className="btn btn-danger btn-sm self-start sm:self-auto">
-                        {t('apiKeys.revoke')}
-                      </button>
+                      <div className="flex gap-2 self-start sm:self-auto shrink-0">
+                        <button type="button" onClick={() => setToRotate(k)} className="btn btn-secondary btn-sm" title={t('apiKeys.rotateHint')}>
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                          {t('apiKeys.rotate')}
+                        </button>
+                        <button type="button" onClick={() => setToRevoke(k)} className="btn btn-danger btn-sm">
+                          {t('apiKeys.revoke')}
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -341,6 +420,12 @@ export default function ApiKeysPage() {
       </div>
 
       <CreateApiKeyModal isOpen={showCreate} onClose={() => setShowCreate(false)} onCreated={() => void load()} baseUrl={BASE_URL} />
+      <RotateApiKeyModal
+        apiKey={toRotate}
+        onClose={() => setToRotate(null)}
+        onRotated={(rotated) => setKeys((prev) => prev.map((k) => (k.id === rotated.id ? rotated : k)))}
+        baseUrl={BASE_URL}
+      />
       <ConfirmModal
         isOpen={toRevoke !== null}
         onClose={() => setToRevoke(null)}

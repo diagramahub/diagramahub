@@ -52,6 +52,7 @@ If writing to the log fails, the error goes to the server logs and the user's op
 | `plan_created` / `plan_updated` / `plan_deleted` / `plan_price_added` | An administrator changed a plan or added a currency price |
 | `community_published` / `community_unpublished` / `community_moderated` | A diagram was published to or removed from the Community, or an administrator featured/hid/restored a publication or comment |
 | `api_token_created` / `api_token_revoked` | The user created (`details`: id, per-area permissions, expiration) or revoked an API key |
+| `api_token_renamed` / `api_token_rotated` | The user renamed an API key, or rotated it (`details`: id and new expiration) |
 
 ## Querying the log
 

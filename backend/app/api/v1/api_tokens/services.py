@@ -27,6 +27,7 @@ from .permissions import (
     required_access,
 )
 from .schemas import (
+    EXPIRATION_CHOICES,
     MAX_TOKENS_PER_USER,
     TOKEN_HINT_LENGTH,
     TOKEN_PREFIX,
@@ -34,6 +35,7 @@ from .schemas import (
     ApiTokenCreateRequest,
     ApiTokenInDB,
     ApiTokenResponse,
+    ApiTokenUpdateRequest,
 )
 
 # Don't write last_used_at on every request.
@@ -69,6 +71,24 @@ def describe_permissions(permissions: Permissions) -> str:
     )
 
 
+def _new_secret() -> tuple[str, str, str]:
+    """A fresh key: ``(token, hash, hint)``."""
+    token = TOKEN_PREFIX + secrets.token_urlsafe(32)
+    return token, hash_token(token), token[: len(TOKEN_PREFIX) + TOKEN_HINT_LENGTH] + "…"
+
+
+def lifetime_days(token: ApiTokenInDB) -> Optional[int]:
+    """The expiration a key was created with (30, 90 or 365 days), or None.
+
+    Stored as dates, so the closest choice is taken: a rotated key keeps the
+    lifetime it was given, counted again from the rotation.
+    """
+    if token.expires_at is None:
+        return None
+    days = (token.expires_at - token.created_at).total_seconds() / 86400
+    return min(EXPIRATION_CHOICES, key=lambda choice: abs(choice - days))
+
+
 def _to_response(token: ApiTokenInDB) -> ApiTokenResponse:
     return ApiTokenResponse(
         id=str(token.id),
@@ -91,7 +111,7 @@ class ApiTokenPrincipal:
 
 
 class ApiTokenService:
-    """Create, list, revoke and authenticate personal API tokens."""
+    """Create, list, rename, rotate, revoke and authenticate personal API tokens."""
 
     def __init__(self, repository: IApiTokenRepository):
         self.repository = repository
@@ -109,7 +129,7 @@ class ApiTokenService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"You can have at most {MAX_TOKENS_PER_USER} API tokens",
             )
-        token = TOKEN_PREFIX + secrets.token_urlsafe(32)
+        token, token_hash, token_hint = _new_secret()
         expires_at = (
             utcnow() + timedelta(days=request.expires_in_days)
             if request.expires_in_days is not None
@@ -118,8 +138,8 @@ class ApiTokenService:
         stored = await self.repository.create(
             user_id=user_id,
             name=request.name.strip(),
-            token_hash=hash_token(token),
-            token_hint=token[: len(TOKEN_PREFIX) + TOKEN_HINT_LENGTH] + "…",
+            token_hash=token_hash,
+            token_hint=token_hint,
             permissions=request.permissions,
             expires_at=expires_at,
         )
@@ -128,6 +148,53 @@ class ApiTokenService:
     async def list_tokens(self, user_id: str) -> list[ApiTokenResponse]:
         """The user's tokens (never the tokens themselves)."""
         return [_to_response(t) for t in await self.repository.list_by_user(user_id)]
+
+    async def _owned(self, token_id: str, user_id: str) -> ApiTokenInDB:
+        token = await self.repository.get_for_user(token_id, user_id)
+        if token is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Token not found")
+        return token
+
+    async def rename_token(
+        self, token_id: str, user_id: str, request: ApiTokenUpdateRequest
+    ) -> ApiTokenResponse:
+        """Rename one of the user's tokens; nothing else about it changes.
+
+        Raises:
+            HTTPException 404: If the token doesn't exist or isn't the user's
+        """
+        token = await self._owned(token_id, user_id)
+        return _to_response(await self.repository.rename(token, request.name))
+
+    async def rotate_token(self, token_id: str, user_id: str) -> ApiTokenCreatedResponse:
+        """Revoke a token and issue its replacement in one step.
+
+        The current key stops working at once. The new one keeps the name,
+        the permissions and the lifetime (30/90/365 days or never), counted
+        from now; like a new key, it is returned only in this response.
+
+        Raises:
+            HTTPException 404: If the token doesn't exist or isn't the user's
+            HTTPException 409: If it was rotated or revoked at the same time
+        """
+        current = await self._owned(token_id, user_id)
+        days = lifetime_days(current)
+        token, token_hash, token_hint = _new_secret()
+        now = utcnow()
+        rotated = await self.repository.replace_secret(
+            current,
+            token_hash=token_hash,
+            token_hint=token_hint,
+            permissions=permissions_of(current),
+            created_at=now,
+            expires_at=now + timedelta(days=days) if days is not None else None,
+        )
+        if rotated is None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The key changed while rotating it; reload and try again",
+            )
+        return ApiTokenCreatedResponse(**_to_response(rotated).model_dump(), token=token)
 
     async def revoke_token(self, token_id: str, user_id: str) -> ApiTokenResponse:
         """Delete one of the user's tokens; it stops working at once.

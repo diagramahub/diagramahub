@@ -790,6 +790,18 @@ class ApiService {
     await this.api.delete(`/api/v1/api-tokens/${tokenId}`);
   }
 
+  /** Rename a key; its access and expiration can't change. */
+  async renameApiToken(tokenId: string, name: string): Promise<ApiToken> {
+    const response = await this.api.patch<ApiToken>(`/api/v1/api-tokens/${tokenId}`, { name });
+    return response.data;
+  }
+
+  /** Revoke a key and issue its replacement (same name, access and lifetime); the new key is returned once. */
+  async rotateApiToken(tokenId: string): Promise<CreatedApiToken> {
+    const response = await this.api.post<CreatedApiToken>(`/api/v1/api-tokens/${tokenId}/rotate`);
+    return response.data;
+  }
+
   // ============================================================================
   // Prompt History API
   // ============================================================================

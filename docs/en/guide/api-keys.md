@@ -2,7 +2,7 @@
 
 **API keys** connect DiagramaHub with your scripts, CI or your own tools, without using your password. With a key you can read your projects and diagrams, change their code and description, publish them to the Community or remove them, and share them with a link or stop sharing. Each key can only do what you allow.
 
-Manage them from **API Keys** in the sidebar, which has two tabs: **Your keys**, to create and revoke them, and **Documentation**, with the base URL, copy-paste examples (cURL, JavaScript and Python) and the reference of what each key can call.
+Manage them from **API Keys** in the sidebar, which has two tabs: **Your keys**, to create, rename, rotate and revoke them, and **Documentation**, with the base URL, copy-paste examples (cURL, JavaScript and Python) and the reference of what each key can call.
 
 ## Context for AI agents
 
@@ -58,6 +58,16 @@ If a key lacks the permission a path needs, the answer is `403` and says what's 
 
 An expired, revoked or unknown key gets `401`. The list of keys shows when each was last used. More in the [REST API](../development/api.md#api-keys-api_tokens).
 
+## Rename
+
+Use the pencil next to a key's name to change it: **Enter** or leaving the field saves it and **Escape** cancels. The name is the only thing you can edit on a saved key: its permissions and lifetime are set when it is created. To change them, create a new key and revoke the old one.
+
+## Rotate
+
+**Rotate** revokes the key and issues another in its place in one step. The current key stops working right away and the new one keeps the **name**, the **permissions** and the **lifetime** (30, 90 or 365 days counted from the rotation, or never). As when creating it, the new key **is shown only once**: copy it and update the script or CI that used the old one.
+
+Rotate a key when it may have leaked but you still need it, when you lost it, or to renew an expired key without picking its permissions again.
+
 ## Revoke
 
-Use **Revoke** on a key you no longer use or that may have leaked: it stops working right away. Deleting your account deletes all your keys. Creating and revoking keys is recorded in the [audit log](../security/audit-log.md).
+Use **Revoke** on a key you no longer use or that may have leaked: it stops working right away. Deleting your account deletes all your keys. Creating, renaming, rotating and revoking keys is recorded in the [audit log](../security/audit-log.md).
