@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { dateLocale } from '../../utils/locale';
 
 interface CancelSubscriptionModalProps {
@@ -40,6 +41,9 @@ export default function CancelSubscriptionModal({
     }
   };
 
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, onClose, !cancelling);
+
   if (!isOpen) return null;
 
   return (
@@ -52,10 +56,16 @@ export default function CancelSubscriptionModal({
         />
 
         {/* Modal */}
-        <div className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-lg w-full p-6">
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-lg w-full p-6"
+        >
           {/* Header */}
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               {t('subscription.cancellation.confirmTitle')}
             </h3>
           </div>

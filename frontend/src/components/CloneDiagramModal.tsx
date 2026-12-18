@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogA11y } from "../hooks/useDialogA11y";
 
 interface CloneDiagramModalProps {
   isOpen: boolean;
@@ -18,6 +19,9 @@ export default function CloneDiagramModal({
   const [title, setTitle] = useState("");
   const [isCloning, setIsCloning] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const titleId = useId();
+  // Escape closes (unless a clone is running) and Tab stays inside the dialog
+  const panelRef = useDialogA11y(isOpen, onClose, !isCloning);
 
   useEffect(() => {
     if (!isOpen) {
@@ -29,13 +33,8 @@ export default function CloneDiagramModal({
     setTitle(`${diagramName}${t("editor.duplicateSuffix")}`);
     inputRef.current?.focus();
     inputRef.current?.select();
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isCloning) onClose();
-    };
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isOpen, diagramName, t, onClose, isCloning]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open: re-running it would overwrite what the user typed
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -59,10 +58,16 @@ export default function CloneDiagramModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             {t("editor.duplicateDiagramTitle")}
           </h3>
           <button

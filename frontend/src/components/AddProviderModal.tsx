@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useId, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   AIProviderType,
   CreateProviderRequest,
@@ -135,17 +136,26 @@ export default function AddProviderModal({ isOpen, onClose, onSuccess }: AddProv
     }
   };
 
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, onClose, !loading);
+
   if (!isOpen) return null;
 
   const isProviderAvailable = AI_PROVIDER_STATUS[formData.provider] === 'available';
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('ai.addProvider')}</h2>
+            <h2 id={titleId} className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('ai.addProvider')}</h2>
             <button
               onClick={onClose}
               className="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-300"

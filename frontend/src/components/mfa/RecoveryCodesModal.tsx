@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface RecoveryCodesModalProps {
   codes: string[];
@@ -11,6 +12,13 @@ export default function RecoveryCodesModal({ codes, isOpen, onClose }: RecoveryC
   const { t } = useTranslation();
   const [confirmed, setConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, () => {
+    setConfirmed(false);
+    setCopied(false);
+    onClose();
+  }, confirmed);
 
   if (!isOpen) return null;
 
@@ -40,8 +48,14 @@ export default function RecoveryCodesModal({ codes, isOpen, onClose }: RecoveryC
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full mx-4 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full mx-4 p-6"
+      >
+        <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
           {t('mfa.recoveryCodes.title')}
         </h3>
         <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">

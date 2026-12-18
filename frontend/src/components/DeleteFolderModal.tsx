@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface DeleteFolderModalProps {
   isOpen: boolean;
@@ -28,6 +29,9 @@ const DeleteFolderModal: React.FC<DeleteFolderModalProps> = ({
     }
   }, [isOpen]);
 
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, onClose, !isConfirming);
+
   if (!isOpen) return null;
 
   const handleConfirm = async () => {
@@ -44,7 +48,13 @@ const DeleteFolderModal: React.FC<DeleteFolderModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full">
+      <div
+        ref={panelRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center gap-3">
@@ -53,7 +63,7 @@ const DeleteFolderModal: React.FC<DeleteFolderModalProps> = ({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex-1">{t('folder.deleteTitle')}</h3>
+            <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex-1">{t('folder.deleteTitle')}</h3>
           </div>
         </div>
 
