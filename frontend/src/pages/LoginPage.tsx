@@ -9,9 +9,11 @@ import { INACTIVE_USER_DETAIL } from '../services/api';
 import ThemeToggleButton from '../components/ThemeToggleButton';
 import { BrandLogo } from '../components/BrandLogo';
 import { rememberReturnTo, takeReturnTo } from '../utils/returnTo';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const LoginPage: React.FC = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('auth.login'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

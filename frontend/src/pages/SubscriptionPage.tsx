@@ -8,9 +8,11 @@ import PlanSelector from '../components/subscription/PlanSelector';
 import BillingHistory from '../components/subscription/BillingHistory';
 import SuccessCelebrationModal from '../components/subscription/SuccessCelebrationModal';
 import { Plan, Subscription } from '../types/subscription';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function SubscriptionPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('subscription.title'));
   const { user } = useAuth();
 
   const [subscription, setSubscription] = useState<Subscription | null>(null);

@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { Navigate } from 'react-router-dom';
 import UserMfaManagement from '../components/admin/UserMfaManagement';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function UserManagementPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('sidebar.userManagement'));
   const { user } = useAuth();
 
   if (user?.role !== 'admin') {

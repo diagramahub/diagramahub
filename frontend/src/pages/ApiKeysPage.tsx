@@ -9,6 +9,7 @@ import { API_URL } from '../utils/runtimeConfig';
 import { dateLocale } from '../utils/locale';
 import { downloadBlob } from '../utils/download';
 import type { AccessLevel, ApiKeyArea, ApiToken } from '../types/apiTokens';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const BASE_URL = `${API_URL.replace(/\/$/, '')}/api/v1`;
 const LANGUAGES: { id: SnippetLanguage; label: string }[] = [
@@ -72,6 +73,7 @@ function CopyButton({ text, label, children, className = 'btn btn-ghost btn-sm' 
 /** API keys: create and revoke them, and learn how to use them. */
 export default function ApiKeysPage() {
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t('apiKeys.title'));
   const [keys, setKeys] = useState<ApiToken[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

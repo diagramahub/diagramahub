@@ -16,6 +16,7 @@ import type { ActivityHeatmap as Heatmap, CommunityImpact, DiagramListEntry, Fav
 import { ActivityHeatmap } from '../components/dashboard/ActivityHeatmap';
 import { CommunityImpactCard } from '../components/dashboard/CommunityImpactCard';
 import { FavoriteDiagramsTable } from '../components/dashboard/FavoriteDiagramsTable';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const FAVORITES_SHOWN = 10;
 
@@ -163,6 +164,7 @@ function StatCard({ value, label, iconPath, tone, to, linkLabel }: StatCardProps
 const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t('nav.dashboard'));
   const { user } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);

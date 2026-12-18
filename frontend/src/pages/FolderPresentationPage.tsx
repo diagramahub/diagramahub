@@ -21,6 +21,7 @@ import { prefetchSlideRender } from '../components/presentation/slideRenderCache
 import InkLayer from '../components/presentation/InkLayer';
 import PresenterToolbar from '../components/presentation/PresenterToolbar';
 import DescriptionPanel from '../components/presentation/DescriptionPanel';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
   PEN_SIZES,
   commitInk,
@@ -92,6 +93,7 @@ export default function FolderPresentationPage() {
   const startId = searchParams.get('start');
 
   const [project, setProject] = useState<ProjectWithDiagrams | null>(null);
+  useDocumentTitle(project?.name, '▶ ');
   const [loadError, setLoadError] = useState(false);
   const [prefs, setPrefs] = useState<PresentationPrefs>(loadPresentationPrefs);
   const [tool, setTool] = useState<InkTool>('cursor');

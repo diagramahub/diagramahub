@@ -79,6 +79,7 @@ import { usePublishedDiagrams } from "../hooks/usePublishedDiagrams";
 import { useNonPassiveWheel } from "../hooks/useNonPassiveWheel";
 import { MarkdownPreview } from "../components/MarkdownPreview";
 import { SaveStatusIndicator, type SaveStatus } from "../components/SaveStatusIndicator";
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 /** File explorer column width bounds (px). */
 const FILE_BROWSER_MIN_WIDTH = 200;
@@ -333,6 +334,7 @@ export default function DiagramEditorPage() {
 
   // Autosave state
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  useDocumentTitle(currentDiagram?.title ?? project?.name, saveStatus === "pending" || saveStatus === "saving" ? "• " : "");
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
 
   // Collapsible panels state

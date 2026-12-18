@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const BROKEN_DIAGRAM = `graph TD
     A[You] -->|typed a URL| B{Router}
@@ -14,6 +15,7 @@ const BROKEN_DIAGRAM = `graph TD
 export default function NotFoundPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  useDocumentTitle(t('errors.pageNotFound'));
   const [countdown, setCountdown] = useState(15);
   const [glitchText, setGlitchText] = useState('404');
 

@@ -7,9 +7,11 @@ import AIIntegrationsSection from '../components/AIIntegrationsSection';
 import DeleteAccountModal from '../components/DeleteAccountModal';
 import AccountDeletedModal from '../components/AccountDeletedModal';
 import { Subscription } from '../types/subscription';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('common.settings'));
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 

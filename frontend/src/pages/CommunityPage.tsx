@@ -18,6 +18,7 @@ import { dateLocale } from '../utils/locale';
 import { PublicationCardView } from '../components/community/PublicationCardView';
 import { TYPE_BADGES } from '../components/community/typeBadges';
 import EmptyState from '../components/EmptyState';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const PAGE_SIZE = 24;
 const TYPES: PublishableType[] = ['mermaid', 'plantuml', 'd2', 'dbml'];
@@ -26,6 +27,7 @@ type Tab = CommunityTab | 'reports';
 /** Community portal: browse, filter and star published diagrams. */
 export default function CommunityPage() {
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t('community.title'));
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const { isAuthenticated, requireAccount, accountPrompt } = useAccountGate();

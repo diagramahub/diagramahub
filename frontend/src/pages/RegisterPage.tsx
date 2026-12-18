@@ -10,9 +10,11 @@ import ThemeToggleButton from '../components/ThemeToggleButton';
 import { exceedsPasswordMaxBytes } from '../utils/passwordPolicy';
 import { rememberReturnTo } from '../utils/returnTo';
 import { BrandLogo } from '../components/BrandLogo';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const RegisterPage: React.FC = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('auth.register'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');

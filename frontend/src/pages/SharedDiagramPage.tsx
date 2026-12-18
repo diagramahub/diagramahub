@@ -12,6 +12,7 @@ import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { useNonPassiveWheel } from "../hooks/useNonPassiveWheel";
 import { BrandLogo } from '../components/BrandLogo';
 import { MarkdownPreview } from "../components/MarkdownPreview";
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 10;
@@ -24,6 +25,7 @@ export default function SharedDiagramPage() {
   // State
   const [linkInfo, setLinkInfo] = useState<SharedLinkInfo | null>(null);
   const [diagram, setDiagram] = useState<SharedDiagram | null>(null);
+  useDocumentTitle(diagram?.title || linkInfo?.diagram_title);
   const [pageState, setPageState] = useState<
     'loading' | 'not_found' | 'expired' | 'gone' | 'access_code' | 'diagram' | 'error'
   >('loading');

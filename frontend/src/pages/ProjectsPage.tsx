@@ -8,11 +8,13 @@ import ConfirmModal from '../components/ConfirmModal';
 import Skeleton from '../components/Skeleton';
 import EmptyState from '../components/EmptyState';
 import ExportProjectModal from '../components/ExportProjectModal';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
+  useDocumentTitle(t('nav.projects'));
   const [projects, setProjects] = useState<Project[]>([]);
   const [exportModal, setExportModal] = useState<{
     isOpen: boolean;

@@ -21,6 +21,7 @@ import { CommunityDiagramViewer } from '../components/community/CommunityDiagram
 import { CommunityAvatar } from '../components/community/CommunityAvatar';
 import { TYPE_BADGES } from '../components/community/typeBadges';
 import { MarkdownPreview } from '../components/MarkdownPreview';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const primary = 'btn btn-primary';
 const secondary = 'btn btn-secondary';
@@ -35,6 +36,7 @@ export default function CommunityDiagramPage() {
   const isAdmin = user?.role === 'admin';
   const { isAuthenticated, requireAccount, accountPrompt } = useAccountGate();
   const [pub, setPub] = useState<PublicationDetail | null>(null);
+  useDocumentTitle(pub?.title);
   const [state, setState] = useState<'loading' | 'ready' | 'not_found' | 'error'>('loading');
   const [comments, setComments] = useState<CommunityComment[]>([]);
   const [text, setText] = useState('');

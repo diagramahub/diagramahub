@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import apiService, { type RepositoryStats } from '../services/api';
 import { dateLocale } from '../utils/locale';
 import { formatStars, starsSpotlight } from '../utils/repositoryStars';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const REPOSITORY_URL = 'https://github.com/diagramahub/diagramahub';
 const RELEASES_URL = 'https://github.com/diagramahub/diagramahub/releases';
@@ -88,6 +89,7 @@ function StarCard({ stats, loading }: { stats: RepositoryStats | null; loading: 
 
 export default function AboutPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('about.title'));
   const [stats, setStats] = useState<RepositoryStats | null>(null);
   const [loading, setLoading] = useState(true);
 

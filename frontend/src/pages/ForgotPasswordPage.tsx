@@ -7,9 +7,11 @@ import LanguageSelector from '../components/LanguageSelector';
 import ThemeToggleButton from '../components/ThemeToggleButton';
 import { apiErrorStatus } from '../utils/apiError';
 import { BrandLogo } from '../components/BrandLogo';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const ForgotPasswordPage: React.FC = () => {
   const { t } = useTranslation();
+  useDocumentTitle(t('auth.forgotPasswordTitle'));
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);

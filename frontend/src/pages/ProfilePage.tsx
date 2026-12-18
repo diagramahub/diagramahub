@@ -10,6 +10,7 @@ import MfaSetupSection from '../components/mfa/MfaSetupSection';
 import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
 import { apiErrorMessage } from '../utils/apiError';
 import { exceedsPasswordMaxBytes } from '../utils/passwordPolicy';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 // Lista de zonas horarias comunes
 const TIMEZONES = [
@@ -39,6 +40,7 @@ const TIMEZONES = [
 export default function ProfilePage() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t('profile.title'));
   const { user, logout } = useAuth();
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
