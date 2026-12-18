@@ -422,26 +422,18 @@
     "presets": {
       "explain": {
         "label": "Explain",
-
-        "short": "Explain",
         "description": "Understand what the diagram shows"
       },
       "improveUi": {
         "label": "Improve design",
-
-        "short": "Design",
         "description": "Clearer, tidier and easier to read"
       },
       "improveProcess": {
         "label": "Improve process",
-
-        "short": "Process",
         "description": "Make the flow more efficient"
       },
       "fix": {
         "label": "Fix",
-
-        "short": "Fix",
         "description": "Correct syntax or rendering errors"
       }
     },

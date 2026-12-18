@@ -422,26 +422,18 @@
     "presets": {
       "explain": {
         "label": "Explicar",
-
-        "short": "Explicar",
         "description": "Entiende qué representa el diagrama"
       },
       "improveUi": {
         "label": "Mejorar diseño",
-
-        "short": "Diseño",
         "description": "Más claro, ordenado y legible"
       },
       "improveProcess": {
         "label": "Mejorar proceso",
-
-        "short": "Proceso",
         "description": "Haz el flujo más eficiente"
       },
       "fix": {
         "label": "Reparar",
-
-        "short": "Reparar",
         "description": "Corrige errores de sintaxis o renderizado"
       }
     },
