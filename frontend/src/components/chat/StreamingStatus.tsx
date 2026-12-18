@@ -26,7 +26,7 @@ function useElapsedSeconds(startedAt: number | null): number {
 
 /**
  * Live status of a reply in progress: current step + elapsed time + Stop, and
- * for diagram replies a step progression (Thinking → Generating → Validating → Done).
+ * for diagram replies a step progression (Thinking → Generating → Done).
  */
 export function StreamingStatus({ progress, startedAt, onStop }: StreamingStatusProps) {
   const { t } = useTranslation();
@@ -64,7 +64,7 @@ export function StreamingStatus({ progress, startedAt, onStop }: StreamingStatus
         <ol className="mt-3 flex items-start" aria-hidden="true">
           {stepperSteps(progress).map((step, index) => {
             const label =
-              step.id === 'validating' && progress.step === 'fixing'
+              step.fixing
                 ? t('chat.stepper.fixing', fixParams)
                 : t(`chat.stepper.${step.id}`);
             return (
@@ -81,7 +81,7 @@ export function StreamingStatus({ progress, startedAt, onStop }: StreamingStatus
                     step.status === 'complete'
                       ? 'bg-purple-600 text-white'
                       : step.status === 'active'
-                        ? step.id === 'validating' && progress.step === 'fixing'
+                        ? step.fixing
                           ? 'bg-amber-50 text-amber-600 ring-2 ring-amber-500 dark:bg-amber-500/10 dark:text-amber-400'
                           : 'bg-white text-purple-700 ring-2 ring-purple-600 dark:bg-gray-900 dark:text-purple-300 dark:ring-purple-500'
                         : 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500'

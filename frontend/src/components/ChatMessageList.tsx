@@ -66,6 +66,15 @@ function formatRelativeDate(date: Date, t: TFunction): string {
   return date.toLocaleDateString();
 }
 
+/** Re-renders every minute so relative times ("5 min") stay current. */
+function useMinuteTick(): void {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((n) => n + 1), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+}
+
 /** Per-message actions: visible on hover and keyboard focus, always on touch screens. */
 const ACTIONS_VISIBILITY =
   'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity';
@@ -110,6 +119,7 @@ export default function ChatMessageList({
   onStreamRetry,
 }: ChatMessageListProps) {
   const { t, i18n } = useTranslation();
+  useMinuteTick();
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);

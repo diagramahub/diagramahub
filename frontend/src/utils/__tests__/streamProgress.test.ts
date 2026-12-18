@@ -42,7 +42,8 @@ describe("progressReducer", () => {
       { type: "phase", phase: "Validando…", step: "validating" },
     );
     expect(state.step).toBe("validating");
-    expect(statusKey(state)).toBe("validating");
+    // The render check is quick: the status line keeps saying "generating"
+    expect(statusKey(state)).toBe("generating");
     expect(isCodeReply(state)).toBe(true);
   });
 
@@ -91,25 +92,30 @@ describe("progressReducer", () => {
 });
 
 describe("stepperSteps", () => {
-  it("marks thinking active at start (analyzing included)", () => {
-    expect(statuses([])).toEqual(["thinking:active", "generating:pending", "validating:pending", "done:pending"]);
+  it("has three steps and marks thinking active at start (analyzing included)", () => {
+    expect(statuses([])).toEqual(["thinking:active", "generating:pending", "done:pending"]);
     expect(statuses([{ type: "phase", step: "analyzing" }])[0]).toBe("thinking:active");
   });
 
-  it("keeps validating active while fixing", () => {
-    expect(statuses([{ type: "phase", step: "fixing", attempt: 1 }])).toEqual([
+  it("keeps generating active while validating, without a step of its own", () => {
+    expect(statuses([{ type: "phase", step: "generating" }, { type: "phase", step: "validating" }])).toEqual([
       "thinking:complete",
-      "generating:complete",
-      "validating:active",
+      "generating:active",
       "done:pending",
     ]);
   });
 
-  it("completes everything when done (even if validation was skipped)", () => {
+  it("flags generating while the server fixes an error", () => {
+    const steps = stepperSteps(run({ type: "phase", step: "fixing", attempt: 1 }));
+    expect(steps.map((s) => `${s.id}:${s.status}`)).toEqual(["thinking:complete", "generating:active", "done:pending"]);
+    expect(steps.find((s) => s.id === "generating")?.fixing).toBe(true);
+    expect(stepperSteps(run({ type: "phase", step: "generating" })).some((s) => s.fixing)).toBe(false);
+  });
+
+  it("completes everything when done", () => {
     expect(statuses([{ type: "phase", step: "generating" }, { type: "done" }])).toEqual([
       "thinking:complete",
       "generating:complete",
-      "validating:complete",
       "done:complete",
     ]);
   });

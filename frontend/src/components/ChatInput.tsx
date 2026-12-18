@@ -111,7 +111,8 @@ export default function ChatInput({
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={disabled}
+          // Stays editable while a reply is generated so the next message can
+          // be written meanwhile (and focus is not lost); sending waits.
           rows={1}
           placeholder={t('chat.inputPlaceholder')}
           aria-label={t('chat.inputLabel')}
@@ -146,7 +147,7 @@ export default function ChatInput({
         id="chat-input-hint"
         className={`px-3 text-[10px] text-gray-400 dark:text-gray-500 ${text ? '' : 'sr-only'}`}
       >
-        {t('chat.inputHint')}
+        {disabled ? t('chat.inputHintBusy') : t('chat.inputHint')}
       </p>
 
       {/* Footer: prompt history + provider selector */}

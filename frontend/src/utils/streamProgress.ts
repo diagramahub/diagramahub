@@ -1,6 +1,11 @@
 /**
  * Pure reducer that turns the SSE events of a chat reply into a step
- * progression (Thinking -> Generating -> Validating -> Done) for the UI.
+ * progression (Thinking -> Generating -> Done) for the UI.
+ *
+ * The server's "validating" phase is not a step of its own: for Mermaid it is
+ * a structural check of a few milliseconds, so it only flashed by. It counts
+ * as part of Generating; only a corrective retry ("fixing"), which does take
+ * time, shows on that step.
  *
  * Newer servers send a stable `step` id with each phase; older ones only send
  * a localized label, which is mapped with `stepFromLabel` as a fallback.
@@ -17,15 +22,17 @@ export type ProgressEvent =
   | { type: 'done' };
 
 /** A visible step of the stepper (code replies). */
-export type StepperStepId = 'thinking' | 'generating' | 'validating' | 'done';
+export type StepperStepId = 'thinking' | 'generating' | 'done';
 
 export interface StepperStep {
   id: StepperStepId;
   status: 'complete' | 'active' | 'pending';
+  /** Generating while the server corrects a syntax error. */
+  fixing?: boolean;
 }
 
 /** What the one-line status says right now (i18n key suffix under `chat.steps`). */
-export type StatusKey = 'thinking' | 'analyzing' | 'writing' | 'generating' | 'validating' | 'fixing' | 'done';
+export type StatusKey = 'thinking' | 'analyzing' | 'writing' | 'generating' | 'fixing' | 'done';
 
 const KNOWN_STEPS: readonly StreamStep[] = ['thinking', 'analyzing', 'generating', 'validating', 'fixing'];
 
@@ -94,17 +101,20 @@ export function isCodeReply(state: StreamProgress): boolean {
   return state.mode === 'code' || state.diagramDetected;
 }
 
-/** The stepper for code replies; validating is "active" while fixing too. */
+/**
+ * The stepper for code replies: Thinking (analyzing included) -> Generating
+ * (validating and fixing included) -> Done.
+ */
 export function stepperSteps(state: StreamProgress): StepperStep[] {
-  const ids: StepperStepId[] = ['thinking', 'generating', 'validating', 'done'];
+  const ids: StepperStepId[] = ['thinking', 'generating', 'done'];
   const current = RANK[state.step];
-  const position: Record<StepperStepId, number> = { thinking: 1, generating: 2, validating: 3, done: 4 };
-  // thinking + analyzing both belong to the first visible step
-  const active = current <= 1 ? 1 : current === 2 ? 2 : current === 3 ? 3 : 4;
+  const position: Record<StepperStepId, number> = { thinking: 1, generating: 2, done: 3 };
+  const active = current <= 1 ? 1 : current < RANK.done ? 2 : 3;
   return ids.map((id) => ({
     id,
     // "done" is never shown as in progress: once reached, it is complete
-    status: position[id] < active || active === 4 ? 'complete' : position[id] === active ? 'active' : 'pending',
+    status: position[id] < active || active === 3 ? 'complete' : position[id] === active ? 'active' : 'pending',
+    ...(id === 'generating' && state.step === 'fixing' ? { fixing: true } : {}),
   }));
 }
 
@@ -112,8 +122,8 @@ export function stepperSteps(state: StreamProgress): StepperStep[] {
 export function statusKey(state: StreamProgress): StatusKey {
   if (state.step === 'done') return 'done';
   if (state.step === 'fixing') return 'fixing';
-  if (state.step === 'validating') return 'validating';
-  if (state.step === 'generating') return 'generating';
+  // The quick render check reads as part of generating the diagram
+  if (state.step === 'validating' || state.step === 'generating') return 'generating';
   if (state.hasText && !isCodeReply(state)) return 'writing';
   if (state.step === 'analyzing') return 'analyzing';
   return 'thinking';

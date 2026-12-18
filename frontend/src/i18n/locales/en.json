@@ -409,6 +409,7 @@
     "inputPlaceholder": "Ask for a change or a question…",
     "inputLabel": "Message to the AI",
     "inputHint": "Enter to send · Shift+Enter for a new line",
+    "inputHintBusy": "You can send it once the current reply finishes",
     "stop": "Stop",
     "scrollToBottom": "Jump to latest",
     "elapsed": "{{seconds}} s",
@@ -421,18 +422,26 @@
     "presets": {
       "explain": {
         "label": "Explain",
+
+        "short": "Explain",
         "description": "Understand what the diagram shows"
       },
       "improveUi": {
         "label": "Improve design",
+
+        "short": "Design",
         "description": "Clearer, tidier and easier to read"
       },
       "improveProcess": {
         "label": "Improve process",
+
+        "short": "Process",
         "description": "Make the flow more efficient"
       },
       "fix": {
         "label": "Fix",
+
+        "short": "Fix",
         "description": "Correct syntax or rendering errors"
       }
     },
@@ -441,14 +450,12 @@
       "analyzing": "Analyzing your diagram…",
       "writing": "Writing the answer…",
       "generating": "Generating the diagram…",
-      "validating": "Checking that it renders…",
-      "fixing": "Fixing a syntax error ({{attempt}}/{{max}})…",
+      "fixing": "Fixing a syntax error…",
       "done": "Done"
     },
     "stepper": {
       "thinking": "Thinking",
       "generating": "Generating",
-      "validating": "Validating",
       "fixing": "Fixing ({{attempt}}/{{max}})",
       "done": "Done"
     },

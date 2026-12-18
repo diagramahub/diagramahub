@@ -409,6 +409,7 @@
     "inputPlaceholder": "Pide un cambio o haz una pregunta…",
     "inputLabel": "Mensaje para la IA",
     "inputHint": "Enter para enviar · Shift+Enter para nueva línea",
+    "inputHintBusy": "Podrás enviarlo cuando termine la respuesta actual",
     "stop": "Detener",
     "scrollToBottom": "Ir al final",
     "elapsed": "{{seconds}} s",
@@ -421,18 +422,26 @@
     "presets": {
       "explain": {
         "label": "Explicar",
+
+        "short": "Explicar",
         "description": "Entiende qué representa el diagrama"
       },
       "improveUi": {
         "label": "Mejorar diseño",
+
+        "short": "Diseño",
         "description": "Más claro, ordenado y legible"
       },
       "improveProcess": {
         "label": "Mejorar proceso",
+
+        "short": "Proceso",
         "description": "Haz el flujo más eficiente"
       },
       "fix": {
         "label": "Reparar",
+
+        "short": "Reparar",
         "description": "Corrige errores de sintaxis o renderizado"
       }
     },
@@ -441,14 +450,12 @@
       "analyzing": "Analizando tu diagrama…",
       "writing": "Escribiendo respuesta…",
       "generating": "Generando el diagrama…",
-      "validating": "Validando que se renderice…",
-      "fixing": "Corrigiendo un error de sintaxis ({{attempt}}/{{max}})…",
+      "fixing": "Corrigiendo un error de sintaxis…",
       "done": "Listo"
     },
     "stepper": {
       "thinking": "Pensando",
       "generating": "Generando",
-      "validating": "Validando",
       "fixing": "Corrigiendo ({{attempt}}/{{max}})",
       "done": "Listo"
     },
