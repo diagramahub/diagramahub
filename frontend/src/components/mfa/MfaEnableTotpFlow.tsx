@@ -136,12 +136,12 @@ export default function MfaEnableTotpFlow({ password, onComplete, onCancel }: Mf
                 {t('mfa.totp.cantScanQr')}
               </p>
               <div className="flex items-center gap-2">
-                <div className="flex-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded px-3 py-2 font-mono text-xs text-gray-800 dark:text-gray-200 break-all select-all">
+                <div className="flex-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-sm px-3 py-2 font-mono text-xs text-gray-800 dark:text-gray-200 break-all select-all">
                   {setupData.secret_key}
                 </div>
                 <button
                   onClick={handleCopySecret}
-                  className="px-3 py-2 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors whitespace-nowrap"
+                  className="px-3 py-2 text-xs font-medium text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-sm hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors whitespace-nowrap"
                 >
                   {secretCopied ? `✓ ${t('mfa.totp.secretCopied')}` : t('mfa.totp.copySecret')}
                 </button>

@@ -65,7 +65,7 @@ export default function PlanSelector({ currentSubscription, onPlanSelected }: Pl
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 p-6">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800 p-6">
         <div className="flex justify-center items-center py-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
         </div>
@@ -75,7 +75,7 @@ export default function PlanSelector({ currentSubscription, onPlanSelected }: Pl
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 p-6">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800 p-6">
         <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-lg">
           <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         </div>
@@ -125,7 +125,7 @@ export default function PlanSelector({ currentSubscription, onPlanSelected }: Pl
                   <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
                     {lines.map((line) => (
                       <li key={line} className="flex items-center">
-                        <svg className="w-4 h-4 text-green-500 dark:text-green-400 mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg className="w-4 h-4 text-green-500 dark:text-green-400 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
                         <span className="text-gray-700 dark:text-gray-300">{line}</span>

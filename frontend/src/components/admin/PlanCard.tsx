@@ -19,7 +19,7 @@ interface PlanCardProps {
 function LimitRow({ unlimited, label, icon }: { unlimited: boolean; label: string; icon: string }) {
   return (
     <li className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-      <svg className="w-4 h-4 flex-shrink-0 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="w-4 h-4 shrink-0 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
       </svg>
       <span className={unlimited ? 'font-medium text-purple-700 dark:text-purple-300' : ''}>{label}</span>
@@ -166,11 +166,11 @@ export function PlanCard({ plan, busy, onEdit, onToggleOffered, onDelete, onPric
               aria-label={t('admin.plans.toggleLabel', { name: plan.name })}
               disabled={busy}
               onClick={onToggleOffered}
-              className={`relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-wait ${
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-wait ${
                 plan.is_active ? 'bg-purple-600' : 'bg-gray-300 dark:bg-gray-700'
               }`}
             >
-              <span className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${plan.is_active ? 'translate-x-[18px]' : 'translate-x-[3px]'}`} />
+              <span className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform ${plan.is_active ? 'translate-x-[18px]' : 'translate-x-[3px]'}`} />
             </button>
             <span className="text-xs text-gray-600 dark:text-gray-400">
               {plan.is_active ? t('admin.plans.available') : t('admin.plans.unavailable')}
@@ -181,7 +181,7 @@ export function PlanCard({ plan, busy, onEdit, onToggleOffered, onDelete, onPric
         )}
 
         {paid && (
-          <button type="button" onClick={() => setShowCurrencies((v) => !v)} aria-expanded={showCurrencies} className="btn btn-ghost btn-sm !px-2">
+          <button type="button" onClick={() => setShowCurrencies((v) => !v)} aria-expanded={showCurrencies} className="btn btn-ghost btn-sm px-2!">
             {showCurrencies ? t('admin.plans.hideCurrencies') : t('admin.plans.currencies')}
           </button>
         )}
@@ -190,14 +190,14 @@ export function PlanCard({ plan, busy, onEdit, onToggleOffered, onDelete, onPric
         </button>
         {!plan.is_free &&
           (canDelete ? (
-            <button type="button" onClick={onDelete} className="btn btn-danger btn-sm !px-2" aria-label={t('admin.plans.delete')} title={t('admin.plans.delete')}>
+            <button type="button" onClick={onDelete} className="btn btn-danger btn-sm px-2!" aria-label={t('admin.plans.delete')} title={t('admin.plans.delete')}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </button>
           ) : (
             <Tooltip content={t('admin.plans.deleteDisabled')}>
-              <button type="button" disabled className="btn btn-danger btn-sm !px-2" aria-label={t('admin.plans.deleteDisabled')}>
+              <button type="button" disabled className="btn btn-danger btn-sm px-2!" aria-label={t('admin.plans.deleteDisabled')}>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>

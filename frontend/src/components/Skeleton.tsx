@@ -18,7 +18,7 @@ function PulseBlock({ className = '' }: { className?: string }) {
   const { t } = useTranslation();
   return (
     <div
-      className={`bg-gray-200 dark:bg-gray-800 rounded animate-pulse ${className}`}
+      className={`bg-gray-200 dark:bg-gray-800 rounded-sm animate-pulse ${className}`}
       role="status"
       aria-label={t('common.loading')}
     />

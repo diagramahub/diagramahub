@@ -20,7 +20,7 @@ export function CommunityImpactCard({ data }: CommunityImpactCardProps) {
       </h2>
 
       {!data ? (
-        <div className="mt-4 flex-1 min-h-[10rem] rounded-lg bg-gray-100 dark:bg-gray-800 animate-pulse" aria-hidden="true" />
+        <div className="mt-4 flex-1 min-h-40 rounded-lg bg-gray-100 dark:bg-gray-800 animate-pulse" aria-hidden="true" />
       ) : data.publications === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
           <span className="w-11 h-11 rounded-full bg-amber-100 dark:bg-amber-500/10 text-amber-500 dark:text-amber-400 flex items-center justify-center mb-3" aria-hidden="true">
@@ -36,7 +36,7 @@ export function CommunityImpactCard({ data }: CommunityImpactCardProps) {
         <>
           {/* Stars: the headline */}
           <div className="mt-4 flex items-end gap-3">
-            <span className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-500/10 text-amber-500 dark:text-amber-400 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+            <span className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-500/10 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0" aria-hidden="true">
               <StarIcon filled className="w-6 h-6" />
             </span>
             <div className="min-w-0">
@@ -71,15 +71,15 @@ export function CommunityImpactCard({ data }: CommunityImpactCardProps) {
               <Link
                 to={`/community/${data.top.id}`}
                 aria-label={t('dashboard.impact.openTop', { title: data.top.title })}
-                className="flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-purple-300 dark:hover:border-purple-700 hover:bg-purple-50/40 dark:hover:bg-purple-500/5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className="flex items-center gap-2 rounded-lg border border-gray-200 dark:border-gray-800 px-3 py-2 hover:border-purple-300 dark:hover:border-purple-700 hover:bg-purple-50/40 dark:hover:bg-purple-500/5 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
               >
                 {TYPE_BADGES[data.top.diagram_type] && (
-                  <span className={`flex-shrink-0 rounded px-1.5 text-[9px] font-bold leading-4 ${TYPE_BADGES[data.top.diagram_type].className}`}>
+                  <span className={`shrink-0 rounded-sm px-1.5 text-[9px] font-bold leading-4 ${TYPE_BADGES[data.top.diagram_type].className}`}>
                     {TYPE_BADGES[data.top.diagram_type].label}
                   </span>
                 )}
                 <span className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{data.top.title}</span>
-                <span className="ml-auto flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 tabular-nums flex-shrink-0">
+                <span className="ml-auto flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 tabular-nums shrink-0">
                   <StarIcon filled className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                   {format(data.top.stars_count)}
                 </span>

@@ -12,6 +12,7 @@ import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { useNonPassiveWheel } from "../hooks/useNonPassiveWheel";
 import { BrandLogo } from '../components/BrandLogo';
 import { MarkdownPreview } from "../components/MarkdownPreview";
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 10;
@@ -24,6 +25,7 @@ export default function SharedDiagramPage() {
   // State
   const [linkInfo, setLinkInfo] = useState<SharedLinkInfo | null>(null);
   const [diagram, setDiagram] = useState<SharedDiagram | null>(null);
+  useDocumentTitle(diagram?.title || linkInfo?.diagram_title);
   const [pageState, setPageState] = useState<
     'loading' | 'not_found' | 'expired' | 'gone' | 'access_code' | 'diagram' | 'error'
   >('loading');
@@ -420,16 +422,16 @@ export default function SharedDiagramPage() {
   return (
     <div className="h-screen bg-gray-50 dark:bg-gray-950 flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-3 sm:px-4 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-2 flex-shrink-0">
+      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-3 sm:px-4 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <BrandLogo size="md" className="flex-shrink-0" />
-          <span className="text-gray-300 dark:text-gray-600 flex-shrink-0 hidden sm:inline">/</span>
+          <BrandLogo size="md" className="shrink-0" />
+          <span className="text-gray-300 dark:text-gray-600 shrink-0 hidden sm:inline">/</span>
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate hidden sm:inline">
             {diagram?.title || linkInfo?.diagram_title || t('sharedView.defaultTitle')}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           {/* Grupo de paneles — estilo editor */}
           <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             {/* Código button — only if allow_copy_code */}
@@ -438,7 +440,7 @@ export default function SharedDiagramPage() {
                 onClick={() => { setShowCodeView(!showCodeView); if (!showCodeView) setShowDescription(false); }}
                 className={`px-2 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
                   showCodeView
-                    ? 'bg-white dark:bg-gray-900 text-purple-700 dark:text-purple-300 shadow-sm'
+                    ? 'bg-white dark:bg-gray-900 text-purple-700 dark:text-purple-300 shadow-xs'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                 }`}
               >
@@ -456,7 +458,7 @@ export default function SharedDiagramPage() {
                 onClick={() => { setShowDescription(!showDescription); if (!showDescription) setShowCodeView(false); }}
                 className={`px-2 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
                   showDescription
-                    ? 'bg-white dark:bg-gray-900 text-purple-700 dark:text-purple-300 shadow-sm'
+                    ? 'bg-white dark:bg-gray-900 text-purple-700 dark:text-purple-300 shadow-xs'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
                 }`}
               >
@@ -478,7 +480,7 @@ export default function SharedDiagramPage() {
             <button
               onClick={handleZoomOut}
               disabled={zoom <= MIN_ZOOM}
-              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
               title={t('editor.zoomOut')}
               aria-label={t('editor.zoomOut')}
             >
@@ -488,7 +490,7 @@ export default function SharedDiagramPage() {
             </button>
             <button
               onClick={handleResetZoom}
-              className="px-2 text-xs font-mono text-gray-700 dark:text-gray-300 min-w-[45px] text-center hover:bg-white dark:hover:bg-gray-800 rounded transition-colors"
+              className="px-2 text-xs font-mono text-gray-700 dark:text-gray-300 min-w-[45px] text-center hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors"
               title={t('diagramPreview.zoomReset')}
               aria-label={t('diagramPreview.zoomReset')}
             >
@@ -497,7 +499,7 @@ export default function SharedDiagramPage() {
             <button
               onClick={handleZoomIn}
               disabled={zoom >= MAX_ZOOM}
-              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
               title={t('editor.zoomIn')}
               aria-label={t('editor.zoomIn')}
             >
@@ -508,7 +510,7 @@ export default function SharedDiagramPage() {
             <div className="w-px h-4 bg-gray-300 dark:bg-gray-700 mx-1"></div>
             <button
               onClick={handleFitToScreen}
-              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded transition-colors"
+              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors"
               title={t('editor.fitToScreen')}
               aria-label={t('editor.fitToScreen')}
             >
@@ -570,7 +572,7 @@ export default function SharedDiagramPage() {
               className="absolute left-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-purple-300 dark:hover:bg-purple-700 active:bg-purple-400 dark:active:bg-purple-600 rounded-l-lg transition-colors z-20 hidden sm:block"
             />
             {/* Panel header */}
-            <div className="bg-gray-100 dark:bg-gray-800 px-4 py-2.5 border-b border-gray-300 dark:border-gray-700 flex items-center justify-between flex-shrink-0 rounded-t-lg">
+            <div className="bg-gray-100 dark:bg-gray-800 px-4 py-2.5 border-b border-gray-300 dark:border-gray-700 flex items-center justify-between shrink-0 rounded-t-lg">
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -599,7 +601,7 @@ export default function SharedDiagramPage() {
                 </button>
                 <button
                   onClick={() => setShowDescription(false)}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-1.5 rounded transition-colors"
+                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-1.5 rounded-sm transition-colors"
                   title={t('common.close')}
                   aria-label={t('common.close')}
                 >
@@ -618,7 +620,7 @@ export default function SharedDiagramPage() {
 
         {/* Floating left side panel - Code (read-only) */}
         {showCodeView && diagram?.allow_copy_code && diagram?.content && (
-          <div className="absolute inset-0 sm:inset-auto sm:top-4 sm:left-4 z-30 w-full sm:w-[32rem] h-full sm:h-auto bg-white dark:bg-gray-900 sm:rounded-lg shadow-xl sm:border border-gray-300 dark:border-gray-700 sm:max-h-[calc(100%-5rem)] overflow-hidden flex flex-col">
+          <div className="absolute inset-0 sm:inset-auto sm:top-4 sm:left-4 z-30 w-full sm:w-lg h-full sm:h-auto bg-white dark:bg-gray-900 sm:rounded-lg shadow-xl sm:border border-gray-300 dark:border-gray-700 sm:max-h-[calc(100%-5rem)] overflow-hidden flex flex-col">
             {/* Header — same style as editor */}
             <div className="bg-gray-100 dark:bg-gray-800 px-4 py-2.5 border-b border-gray-300 dark:border-gray-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -628,7 +630,7 @@ export default function SharedDiagramPage() {
                 <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
                   {diagram.diagram_type === 'plantuml' ? 'diagram.puml' : diagram.diagram_type === 'd2' ? 'diagram.d2' : 'diagram.mmd'}
                 </span>
-                <span className="text-xs text-gray-400 dark:text-gray-400 bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded">{t('sharedView.readOnly')}</span>
+                <span className="text-xs text-gray-400 dark:text-gray-400 bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded-sm">{t('sharedView.readOnly')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -652,7 +654,7 @@ export default function SharedDiagramPage() {
                 </button>
                 <button
                   onClick={() => setShowCodeView(false)}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-1.5 rounded transition-colors"
+                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-1.5 rounded-sm transition-colors"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -675,7 +677,7 @@ export default function SharedDiagramPage() {
       </div>
 
       {/* Footer - Status bar similar to editor */}
-      <div className="sticky bottom-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 px-3 sm:px-4 py-1.5 sm:py-2 flex-shrink-0">
+      <div className="sticky bottom-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 px-3 sm:px-4 py-1.5 sm:py-2 shrink-0">
         <div className="flex items-center justify-between text-xs">
           {/* Left side info */}
           <div className="flex items-center gap-2 sm:gap-4">

@@ -47,6 +47,32 @@ class IApiTokenRepository(ABC):
         pass
 
     @abstractmethod
+    async def get_for_user(self, token_id: str, user_id: str) -> Optional[ApiTokenInDB]:
+        """One of the user's tokens, or None if it doesn't exist or isn't theirs."""
+        pass
+
+    @abstractmethod
+    async def rename(self, token: ApiTokenInDB, name: str) -> ApiTokenInDB:
+        """Change a token's name."""
+        pass
+
+    @abstractmethod
+    async def replace_secret(
+        self,
+        token: ApiTokenInDB,
+        token_hash: str,
+        token_hint: str,
+        permissions: Permissions,
+        created_at: datetime,
+        expires_at: Optional[datetime],
+    ) -> Optional[ApiTokenInDB]:
+        """Give a token a new secret in one write (the old one stops matching).
+
+        Returns None if the token was deleted or rotated meanwhile.
+        """
+        pass
+
+    @abstractmethod
     async def delete_by_user(self, user_id: str) -> int:
         """Delete every token of a user (account deletion)."""
         pass

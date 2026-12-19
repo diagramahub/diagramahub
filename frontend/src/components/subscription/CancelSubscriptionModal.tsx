@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { dateLocale } from '../../utils/locale';
 
 interface CancelSubscriptionModalProps {
@@ -40,6 +41,9 @@ export default function CancelSubscriptionModal({
     }
   };
 
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, onClose, !cancelling);
+
   if (!isOpen) return null;
 
   return (
@@ -47,15 +51,21 @@ export default function CancelSubscriptionModal({
       <div className="flex min-h-screen items-center justify-center p-4">
         {/* Backdrop */}
         <div 
-          className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+          className="fixed inset-0 bg-black/50 transition-opacity"
           onClick={onClose}
         />
 
         {/* Modal */}
-        <div className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-lg w-full p-6">
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-lg w-full p-6"
+        >
           {/* Header */}
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               {t('subscription.cancellation.confirmTitle')}
             </h3>
           </div>
@@ -84,7 +94,7 @@ export default function CancelSubscriptionModal({
                     <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                       {t('subscription.cancellation.endOfPeriod', { date: formatDate(periodEndDate) })}
                     </span>
-                    <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded">
+                    <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-sm">
                       {t('subscription.plans.recommended')}
                     </span>
                   </div>
@@ -120,7 +130,7 @@ export default function CancelSubscriptionModal({
             {cancellationType === 'immediate' && (
               <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
                 <div className="flex">
-                  <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                   <p className="text-sm text-yellow-700 dark:text-yellow-300">

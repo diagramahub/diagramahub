@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useId, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { apiErrorMessage } from '../utils/apiError';
 
 interface DeleteAccountModalProps {
@@ -30,6 +31,9 @@ export default function DeleteAccountModal({
     }
   }, [isOpen]);
 
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, onClose, !isDeleting);
+
   if (!isOpen) return null;
 
   const handleConfirm = async () => {
@@ -59,21 +63,27 @@ export default function DeleteAccountModal({
       <div className="flex min-h-screen items-center justify-center p-4">
         {/* Backdrop */}
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+          className="fixed inset-0 bg-black/50 transition-opacity"
           onClick={handleCancel}
         />
 
         {/* Modal */}
-        <div className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full">
+        <div
+          ref={panelRef}
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full"
+        >
           {/* Header */}
           <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
             <div className="flex items-center gap-3">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+              <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
                 <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex-1">
+              <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex-1">
                 {t('dangerZone.modalTitle')}
               </h3>
             </div>
@@ -96,7 +106,7 @@ export default function DeleteAccountModal({
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={t('dangerZone.modalInputPlaceholder')}
                 disabled={isDeleting}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-gray-100"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-red-500 focus:border-red-500 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:text-gray-100"
                 autoComplete="off"
               />
             </div>

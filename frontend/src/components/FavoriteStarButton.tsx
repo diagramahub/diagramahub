@@ -36,7 +36,7 @@ export function FavoriteStarButton({ favorite, onToggle, busy, title, size = 'sm
       aria-pressed={favorite}
       aria-label={label}
       title={label}
-      className={`flex-shrink-0 rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:opacity-50 disabled:cursor-wait ${
+      className={`shrink-0 rounded-md transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 disabled:opacity-50 disabled:cursor-wait ${
         size === 'md' ? 'p-1.5' : 'p-1'
       } ${
         favorite

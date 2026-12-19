@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const BROKEN_DIAGRAM = `graph TD
     A[You] -->|typed a URL| B{Router}
@@ -14,6 +15,7 @@ const BROKEN_DIAGRAM = `graph TD
 export default function NotFoundPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  useDocumentTitle(t('errors.pageNotFound'));
   const [countdown, setCountdown] = useState(15);
   const [glitchText, setGlitchText] = useState('404');
 
@@ -50,7 +52,7 @@ export default function NotFoundPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 flex items-center justify-center p-4 overflow-hidden relative">
+    <div className="min-h-screen bg-linear-to-br from-gray-900 via-purple-900 to-gray-900 flex items-center justify-center p-4 overflow-hidden relative">
       {/* Animated background nodes */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {[...Array(6)].map((_, i) => (
@@ -84,7 +86,7 @@ export default function NotFoundPage() {
       <div className="relative z-10 text-center max-w-2xl mx-auto">
         {/* Glitchy 404 */}
         <h1
-          className="text-[10rem] font-black leading-none bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent select-none"
+          className="text-[10rem] font-black leading-none bg-linear-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent select-none"
           style={{ fontFamily: 'monospace' }}
           aria-label={t('errors.pageNotFound')}
         >
@@ -92,7 +94,7 @@ export default function NotFoundPage() {
         </h1>
 
         {/* Broken diagram box */}
-        <div className="mt-2 mb-8 mx-auto max-w-md bg-gray-800/60 backdrop-blur-sm rounded-xl border border-purple-500/30 p-4 shadow-2xl shadow-purple-500/10">
+        <div className="mt-2 mb-8 mx-auto max-w-md bg-gray-800/60 backdrop-blur-xs rounded-xl border border-purple-500/30 p-4 shadow-2xl shadow-purple-500/10">
           <div className="flex items-center gap-2 mb-3 pb-2 border-b border-gray-700">
             <div className="w-3 h-3 rounded-full bg-red-500" />
             <div className="w-3 h-3 rounded-full bg-yellow-500" />

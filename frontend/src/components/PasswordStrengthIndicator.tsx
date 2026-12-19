@@ -85,7 +85,7 @@ const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps> = ({ p
             style={{ width: `${strengthPercent}%` }}
           />
         </div>
-        <span className="text-xs text-gray-500 flex-shrink-0">
+        <span className="text-xs text-gray-500 shrink-0">
           {metCount}/{totalCount}
         </span>
       </div>
@@ -96,7 +96,7 @@ const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps> = ({ p
           <li key={criterion.key} className="flex items-center gap-2 text-xs">
             {criterion.met ? (
               <svg
-                className="w-3.5 h-3.5 text-green-500 flex-shrink-0"
+                className="w-3.5 h-3.5 text-green-500 shrink-0"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -111,7 +111,7 @@ const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps> = ({ p
               </svg>
             ) : (
               <svg
-                className="w-3.5 h-3.5 text-red-400 flex-shrink-0"
+                className="w-3.5 h-3.5 text-red-400 shrink-0"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

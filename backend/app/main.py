@@ -123,6 +123,53 @@ def sanitize_sentry_event(event: dict, hint: dict) -> dict | None:
         return None
 
 
+# What the Sentry SDK may collect. SDK 3 collects user identity, request
+# bodies, more headers, cookies and unscrubbed stack-frame variables by default;
+# this keeps the stricter behaviour of SDK 2 with send_default_pii=False.
+_SENTRY_PRIVATE_TERMS = ["forwarded", "-ip", "remote-", "via", "-user"]
+SENTRY_DATA_COLLECTION: dict = {
+    "user_info": False,
+    "http_bodies": [],
+    "graphql": {"document": False, "variables": False},
+    "gen_ai": {"inputs": False, "outputs": False},
+    "mcp": {"inputs": False, "outputs": False},
+    "database_query_data": False,
+    "queues": False,
+    "http_headers": {"request": {"mode": "denylist", "terms": _SENTRY_PRIVATE_TERMS}},
+    "cookies": {"mode": "denylist", "terms": _SENTRY_PRIVATE_TERMS},
+    "url_query_params": {"mode": "denylist", "terms": _SENTRY_PRIVATE_TERMS},
+    # Values of variables named like password, token, key, secret... are masked.
+    "stack_frame_variables": {"mode": "denylist"},
+}
+
+
+def sentry_init_options() -> dict:
+    """Build the keyword arguments for ``sentry_sdk.init``.
+
+    SDK 3 no longer enables the logging integration on its own, so it is added
+    explicitly: ERROR logs become events and, with ``SENTRY_ENABLE_LOGS``,
+    INFO and above are sent as Sentry logs, as SDK 2 did with ``enable_logs``.
+    """
+    from sentry_sdk.integrations.fastapi import FastApiIntegration
+    from sentry_sdk.integrations.logging import LoggingIntegration
+
+    return {
+        "dsn": settings.SENTRY_DSN,
+        "environment": settings.APP_ENV,
+        "release": settings.VERSION,
+        "traces_sample_rate": settings.SENTRY_TRACES_SAMPLE_RATE,
+        "integrations": [
+            FastApiIntegration(),
+            LoggingIntegration(
+                level=logging.INFO if settings.SENTRY_ENABLE_LOGS else None,
+                event_level=logging.ERROR,
+            ),
+        ],
+        "before_send": sanitize_sentry_event,
+        "data_collection": SENTRY_DATA_COLLECTION,
+    }
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
@@ -133,17 +180,8 @@ async def lifespan(app: FastAPI):
     # Startup: Initialize Sentry (conditional — only when DSN is configured)
     if settings.SENTRY_DSN:
         import sentry_sdk
-        from sentry_sdk.integrations.fastapi import FastApiIntegration
 
-        sentry_sdk.init(
-            dsn=settings.SENTRY_DSN,
-            environment=settings.APP_ENV,
-            release=settings.VERSION,
-            traces_sample_rate=settings.SENTRY_TRACES_SAMPLE_RATE,
-            enable_logs=settings.SENTRY_ENABLE_LOGS,
-            integrations=[FastApiIntegration()],
-            before_send=sanitize_sentry_event,
-        )
+        sentry_sdk.init(**sentry_init_options())
         logger.info("Sentry initialized (environment=%s)", settings.APP_ENV)
 
     # Startup: Initialize MongoDB connection

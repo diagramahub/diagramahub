@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useId, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import api from '../services/api';
 import { Project } from '../types/project';
 import UpgradePlanModal from './UpgradePlanModal';
@@ -101,11 +102,20 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     }
   };
 
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen && !upgradePlan, onClose, !isFirstProject && !loading);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      >
         <div className="p-8">
           {/* Header */}
           <div className="text-center mb-8">
@@ -116,17 +126,17 @@ const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
-                <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">{t('project.welcome')}</h2>
+                <h2 id={titleId} className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">{t('project.welcome')}</h2>
                 <p className="text-gray-600 dark:text-gray-400">{t('project.firstProjectSubtitle')}</p>
               </>
             ) : editMode ? (
               <>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{t('project.editTitle')}</h2>
+                <h2 id={titleId} className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{t('project.editTitle')}</h2>
                 <p className="text-gray-600 dark:text-gray-400">{t('project.editSubtitle')}</p>
               </>
             ) : (
               <>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{t('project.createTitle')}</h2>
+                <h2 id={titleId} className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">{t('project.createTitle')}</h2>
                 <p className="text-gray-600 dark:text-gray-400">{t('project.createSubtitle')}</p>
               </>
             )}

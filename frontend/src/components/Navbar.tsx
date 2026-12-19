@@ -15,7 +15,7 @@ export default function Navbar() {
           <div className="flex items-center">
             <button
               onClick={() => navigate('/dashboard')}
-              className="rounded-md transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+              className="rounded-md transition-opacity hover:opacity-80 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
               aria-label="DiagramaHub"
             >
               <BrandLogo />

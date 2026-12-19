@@ -116,7 +116,7 @@ export function UserDetailDrawer({ user, isSelf, onClose, onStatusChanged, onDel
               {user.is_paying && <StatusPill tone="green">{t('admin.users.paying')}</StatusPill>}
             </div>
           </div>
-          <button type="button" onClick={onClose} className="btn btn-ghost btn-sm !px-2" aria-label={t('admin.users.close')}>
+          <button type="button" onClick={onClose} className="btn btn-ghost btn-sm px-2!" aria-label={t('admin.users.close')}>
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -134,7 +134,7 @@ export function UserDetailDrawer({ user, isSelf, onClose, onStatusChanged, onDel
               aria-selected={tab === id}
               aria-controls={`user-tabpanel-${id}`}
               onClick={() => setTab(id)}
-              className={`relative -mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
+              className={`relative -mb-px border-b-2 px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
                 tab === id
                   ? 'border-purple-600 text-gray-900 dark:border-purple-400 dark:text-gray-100'
                   : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'

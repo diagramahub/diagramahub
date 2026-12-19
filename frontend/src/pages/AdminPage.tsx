@@ -3,9 +3,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { Navigate } from 'react-router-dom';
 import UserMfaManagement from '../components/admin/UserMfaManagement';
 import PlanList from '../components/admin/PlanList';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function AdminPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('sidebar.administration'));
   const { user } = useAuth();
 
   // Only admins can access this page

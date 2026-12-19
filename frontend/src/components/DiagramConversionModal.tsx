@@ -3,8 +3,9 @@
  * Shows the original code vs converted code side-by-side,
  * with warnings about potential incompatibilities.
  */
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogA11y } from "../hooks/useDialogA11y";
 import { ConvertDiagramResponse } from "../types/ai";
 import DiagramPreview from "./DiagramPreview";
 
@@ -21,6 +22,8 @@ export const DiagramConversionModal: React.FC<DiagramConversionModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [activeView, setActiveView] = useState<"preview" | "code">("preview");
+  const titleId = useId();
+  const panelRef = useDialogA11y(true, onCancel);
 
   const originalLines = conversionResult.original_code.split("\n");
   const convertedLines = conversionResult.converted_code.split("\n");
@@ -48,8 +51,14 @@ export const DiagramConversionModal: React.FC<DiagramConversionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-6xl w-full max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-6xl w-full max-h-[90vh] flex flex-col"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center justify-between">
@@ -71,7 +80,7 @@ export const DiagramConversionModal: React.FC<DiagramConversionModalProps> = ({
                 </svg>
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+                <h2 id={titleId} className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                   {t("conversion.modal.title")}
                 </h2>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
@@ -111,7 +120,7 @@ export const DiagramConversionModal: React.FC<DiagramConversionModalProps> = ({
           <div className="mx-6 mt-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
             <div className="flex items-start gap-2">
               <svg
-                className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"
+                className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -139,7 +148,7 @@ export const DiagramConversionModal: React.FC<DiagramConversionModalProps> = ({
         <div className="mx-6 mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
           <div className="flex items-start gap-2">
             <svg
-              className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5"
+              className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -196,7 +205,7 @@ export const DiagramConversionModal: React.FC<DiagramConversionModalProps> = ({
                   />
                 </div>
               ) : (
-                <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm h-[40vh] min-h-[280px]">
+                <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-xs h-[40vh] min-h-[280px]">
                   <div className="bg-gray-100 dark:bg-gray-900 px-3 py-1.5 border-b border-gray-300 dark:border-gray-700">
                     <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">
                       diagram.{sourceExt}
@@ -228,7 +237,7 @@ export const DiagramConversionModal: React.FC<DiagramConversionModalProps> = ({
                   />
                 </div>
               ) : (
-                <div className="bg-white dark:bg-gray-950 border border-green-300 dark:border-green-700 rounded-lg overflow-hidden shadow-sm h-[40vh] min-h-[280px]">
+                <div className="bg-white dark:bg-gray-950 border border-green-300 dark:border-green-700 rounded-lg overflow-hidden shadow-xs h-[40vh] min-h-[280px]">
                   <div className="bg-green-50 dark:bg-green-900/30 px-3 py-1.5 border-b border-green-300 dark:border-green-700">
                     <span className="text-xs text-green-700 dark:text-green-400 font-mono">
                       diagram.{targetExt}

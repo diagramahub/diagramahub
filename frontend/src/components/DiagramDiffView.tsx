@@ -1,8 +1,11 @@
 /**
- * Componente para mostrar la comparación entre código original y corregido
+ * Review an AI fix before applying it: explanation plus a unified line diff of
+ * the changed hunks (Myers diff, so one inserted line no longer marks every line
+ * after it as "modified", as the old index-by-index comparison did).
  */
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { diffHunks, lineDiff, type DiffOpType } from '../utils/lineDiff';
 
 interface DiagramDiffViewProps {
   originalCode: string;
@@ -14,206 +17,139 @@ interface DiagramDiffViewProps {
   onCancel: () => void;
 }
 
+const ROW: Record<DiffOpType, string> = {
+  equal: 'text-gray-700 dark:text-gray-300',
+  add: 'bg-green-50 text-green-900 dark:bg-green-500/10 dark:text-green-200',
+  remove: 'bg-red-50 text-red-900 dark:bg-red-500/10 dark:text-red-200',
+};
+const SIGN: Record<DiffOpType, string> = { equal: ' ', add: '+', remove: '−' };
+
 export const DiagramDiffView: React.FC<DiagramDiffViewProps> = ({
   originalCode,
   correctedCode,
   explanation,
   changesSummary,
-  diagramType = 'mermaid',
   onApply,
-  onCancel
+  onCancel,
 }) => {
   const { t } = useTranslation();
-  // Simple diff highlighting (line-by-line comparison)
-  const originalLines = originalCode.split('\n');
-  const correctedLines = correctedCode.split('\n');
-  
-  const maxLines = Math.max(originalLines.length, correctedLines.length);
-  
-  // Determine file extension based on diagram type
-  const getFileExtension = () => {
-    const t = diagramType?.toLowerCase() || '';
-    if (t.includes('plantuml') || t === 'uml') return 'puml';
-    if (t === 'd2') return 'd2';
-    if (t === 'dbml') return 'dbml';
-    return 'mmd';
-  };
-  const fileExtension = getFileExtension();
-  
-  const getDiffLines = () => {
-    const diffLines: Array<{
-      original: string;
-      corrected: string;
-      type: 'unchanged' | 'modified' | 'added' | 'removed';
-    }> = [];
-    
-    for (let i = 0; i < maxLines; i++) {
-      const originalLine = originalLines[i] || '';
-      const correctedLine = correctedLines[i] || '';
-      
-      if (originalLine === correctedLine) {
-        diffLines.push({ original: originalLine, corrected: correctedLine, type: 'unchanged' });
-      } else if (!originalLine) {
-        diffLines.push({ original: '', corrected: correctedLine, type: 'added' });
-      } else if (!correctedLine) {
-        diffLines.push({ original: originalLine, corrected: '', type: 'removed' });
-      } else {
-        diffLines.push({ original: originalLine, corrected: correctedLine, type: 'modified' });
-      }
-    }
-    
-    return diffLines;
-  };
-  
-  const diffLines = getDiffLines();
+  const [showAll, setShowAll] = useState(false);
+  const applyRef = useRef<HTMLButtonElement>(null);
+  const diff = useMemo(() => lineDiff(originalCode, correctedCode), [originalCode, correctedCode]);
+  const hunks = useMemo(
+    () => diffHunks(diff.ops, showAll ? Number.MAX_SAFE_INTEGER : 3),
+    [diff.ops, showAll],
+  );
+
+  useEffect(() => {
+    applyRef.current?.focus();
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCancel();
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [onCancel]);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-6xl w-full max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
+      <button
+        type="button"
+        aria-label={t('common.close')}
+        onClick={onCancel}
+        className="absolute inset-0 bg-black/50 cursor-default"
+        tabIndex={-1}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="diff-view-title"
+        className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-4xl w-full max-h-[92vh] flex flex-col"
+      >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-            {t('editor.diffView.title')}
-          </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-            {changesSummary}
-          </p>
+        <div className="px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-800">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 id="diff-view-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              {t('editor.diffView.title')}
+            </h2>
+            {!diff.identical && (
+              <span className="inline-flex items-center gap-2 text-xs font-mono">
+                <span className="text-green-700 dark:text-green-400">+{diff.added}</span>
+                <span className="text-red-700 dark:text-red-400">−{diff.removed}</span>
+              </span>
+            )}
+          </div>
+          {changesSummary && (
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{changesSummary}</p>
+          )}
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6 space-y-6">
-          {/* Explanation */}
-          <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
-            <h3 className="text-sm font-semibold text-purple-900 dark:text-purple-200 mb-2">
-              {t('editor.diffView.explanation')}
-            </h3>
-            <p className="text-sm text-purple-800 dark:text-purple-300 whitespace-pre-wrap">
-              {explanation}
-            </p>
-          </div>
+        <div className="flex-1 overflow-auto p-4 sm:p-6 space-y-4">
+          {explanation && (
+            <div className="rounded-xl bg-purple-50 dark:bg-purple-500/10 p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-purple-700 dark:text-purple-300 mb-1">
+                {t('editor.diffView.explanation')}
+              </h3>
+              <p className="text-sm text-purple-900 dark:text-purple-200 whitespace-pre-wrap">{explanation}</p>
+            </div>
+          )}
 
-          {/* Side-by-side diff */}
-          <div className="grid grid-cols-2 gap-4">
-            {/* Original */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                  {t('editor.diffView.original')}
-                </h3>
-                <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-                  {t('editor.lineCount', { count: originalLines.length })}
-                </span>
+          {diff.identical ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('editor.diffView.identical')}</p>
+          ) : (
+            <div className="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+              <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-gray-50 dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400">
+                <span>{t('editor.diffView.changes')}</span>
+                <button
+                  type="button"
+                  onClick={() => setShowAll((all) => !all)}
+                  className="font-medium text-purple-600 dark:text-purple-400 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50"
+                >
+                  {showAll ? t('editor.diffView.onlyChanges') : t('editor.diffView.showAll')}
+                </button>
               </div>
-              <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm">
-                <div className="bg-gray-100 dark:bg-gray-900 px-3 py-1.5 border-b border-gray-300 dark:border-gray-700">
-                  <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">original.{fileExtension}</span>
+              <div className="overflow-x-auto bg-white dark:bg-gray-950">
+                <div className="min-w-max font-mono text-xs leading-6">
+                  {hunks.map((hunk) => (
+                    <div key={`${hunk.oldStart}-${hunk.newStart}`}>
+                      {!showAll && (
+                        <div className="px-3 bg-gray-50 dark:bg-gray-900 text-gray-400 dark:text-gray-500 select-none border-y border-gray-100 dark:border-gray-800">
+                          @@ −{hunk.oldStart},{hunk.oldLines} +{hunk.newStart},{hunk.newLines} @@
+                        </div>
+                      )}
+                      {hunk.ops.map((op, i) => (
+                        <div key={i} className={`flex ${ROW[op.type]}`}>
+                          <span className="w-10 shrink-0 text-right pr-2 text-gray-400 dark:text-gray-600 select-none tabular-nums">
+                            {op.oldNumber ?? ''}
+                          </span>
+                          <span className="w-10 shrink-0 text-right pr-2 text-gray-400 dark:text-gray-600 select-none tabular-nums border-r border-gray-100 dark:border-gray-800">
+                            {op.newNumber ?? ''}
+                          </span>
+                          <span className="w-6 shrink-0 text-center select-none" aria-hidden="true">
+                            {SIGN[op.type]}
+                          </span>
+                          {op.type !== 'equal' && (
+                            <span className="sr-only">
+                              {op.type === 'add' ? t('editor.diffView.added') : t('editor.diffView.removed')}
+                            </span>
+                          )}
+                          <span className="pr-4 whitespace-pre">{op.line || ' '}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
-                <pre className="overflow-x-auto">
-                  <code className="block text-xs font-mono leading-relaxed">
-                    {diffLines.map((line, idx) => (
-                      <div
-                        key={`original-${idx}`}
-                        className={`flex ${
-                          line.type === 'removed' || line.type === 'modified'
-                            ? 'bg-red-50 dark:bg-red-900/20'
-                            : line.type === 'unchanged'
-                            ? ''
-                            : 'bg-gray-50 dark:bg-gray-900/50'
-                        }`}
-                      >
-                        <span className="inline-block w-12 flex-shrink-0 text-right pr-3 py-1 text-gray-400 dark:text-gray-500 select-none border-r border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
-                          {line.original ? idx + 1 : ''}
-                        </span>
-                        <span className={`inline-block w-6 flex-shrink-0 text-center py-1 select-none ${
-                          line.type === 'removed' ? 'text-red-600 dark:text-red-400 font-bold' : 
-                          line.type === 'modified' ? 'text-orange-600 dark:text-orange-400 font-bold' : 
-                          'text-gray-300 dark:text-gray-600'
-                        }`}>
-                          {line.type === 'removed' ? '−' : line.type === 'modified' ? '~' : ''}
-                        </span>
-                        <span className={`flex-1 px-3 py-1 ${
-                          line.type === 'removed' || line.type === 'modified'
-                            ? 'text-red-800 dark:text-red-300'
-                            : line.type === 'unchanged'
-                            ? 'text-gray-800 dark:text-gray-200'
-                            : 'text-gray-400 dark:text-gray-500'
-                        }`}>
-                          {line.original || '\u00A0'}
-                        </span>
-                      </div>
-                    ))}
-                  </code>
-                </pre>
               </div>
             </div>
-
-            {/* Corrected */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                  {t('editor.diffView.corrected')}
-                </h3>
-                <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-                  {t('editor.lineCount', { count: correctedLines.length })}
-                </span>
-              </div>
-              <div className="bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm">
-                <div className="bg-gray-100 dark:bg-gray-900 px-3 py-1.5 border-b border-gray-300 dark:border-gray-700">
-                  <span className="text-xs text-gray-600 dark:text-gray-400 font-mono">corrected.{fileExtension}</span>
-                </div>
-                <pre className="overflow-x-auto">
-                  <code className="block text-xs font-mono leading-relaxed">
-                    {diffLines.map((line, idx) => (
-                      <div
-                        key={`corrected-${idx}`}
-                        className={`flex ${
-                          line.type === 'added' || line.type === 'modified'
-                            ? 'bg-green-50 dark:bg-green-900/20'
-                            : line.type === 'unchanged'
-                            ? ''
-                            : 'bg-gray-50 dark:bg-gray-900/50'
-                        }`}
-                      >
-                        <span className="inline-block w-12 flex-shrink-0 text-right pr-3 py-1 text-gray-400 dark:text-gray-500 select-none border-r border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
-                          {line.corrected ? idx + 1 : ''}
-                        </span>
-                        <span className={`inline-block w-6 flex-shrink-0 text-center py-1 select-none ${
-                          line.type === 'added' ? 'text-green-600 dark:text-green-400 font-bold' : 
-                          line.type === 'modified' ? 'text-orange-600 dark:text-orange-400 font-bold' : 
-                          'text-gray-300 dark:text-gray-600'
-                        }`}>
-                          {line.type === 'added' ? '+' : line.type === 'modified' ? '~' : ''}
-                        </span>
-                        <span className={`flex-1 px-3 py-1 ${
-                          line.type === 'added' || line.type === 'modified'
-                            ? 'text-green-800 dark:text-green-300'
-                            : line.type === 'unchanged'
-                            ? 'text-gray-800 dark:text-gray-200'
-                            : 'text-gray-400 dark:text-gray-500'
-                        }`}>
-                          {line.corrected || '\u00A0'}
-                        </span>
-                      </div>
-                    ))}
-                  </code>
-                </pre>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-800 flex justify-end gap-3">
-          <button
-            onClick={onCancel}
-            className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200 font-medium text-sm"
-          >
+        <div className="px-4 sm:px-6 py-3 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/50 rounded-b-xl flex justify-end gap-2">
+          <button type="button" onClick={onCancel} className="btn btn-secondary">
             {t('common.cancel')}
           </button>
-          <button
-            onClick={onApply}
-            className="btn btn-primary"
-          >
+          <button ref={applyRef} type="button" onClick={onApply} className="btn btn-primary">
             {t('editor.diffView.apply')}
           </button>
         </div>

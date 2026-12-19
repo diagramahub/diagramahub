@@ -15,10 +15,21 @@ export interface SSEModeEvent {
   mode: 'text' | 'code';
 }
 
-/** SSE event: generation phase indicator label. */
+/**
+ * Stable id of a server generation phase. "validating" checks that the diagram
+ * renders; "fixing" is a server-side corrective retry.
+ */
+export type StreamStep = 'thinking' | 'analyzing' | 'generating' | 'validating' | 'fixing';
+
+/** SSE event: generation phase indicator. */
 export interface SSEPhaseEvent {
   type: 'phase';
+  /** Localized label from the server (fallback for servers without `step`). */
   phase: string;
+  /** Stable id of the phase (newer servers). */
+  step?: StreamStep;
+  /** For `fixing`: which corrective attempt is running (1-based). */
+  attempt?: number;
 }
 
 /** SSE event: stream completed successfully with message metadata. */
@@ -46,21 +57,35 @@ export type SSEEvent = SSETokenEvent | SSEModeEvent | SSEPhaseEvent | SSEDoneEve
 export interface StreamCallbacks {
   onToken: (content: string) => void;
   onMode: (mode: 'text' | 'code') => void;
-  onPhase: (phase: string) => void;
+  onPhase: (event: SSEPhaseEvent) => void;
   onDone: (event: SSEDoneEvent) => void;
   onError: (message: string) => void;
+}
+
+/** Progress of a streamed reply, derived from SSE events (see utils/streamProgress). */
+export interface StreamProgress {
+  /** Response mode announced by the server; null until known. */
+  mode: 'text' | 'code' | null;
+  /** Furthest phase reached. */
+  step: StreamStep | 'done';
+  /** Server corrective attempt (0 = none yet). */
+  attempt: number;
+  /** Diagram markers were seen in the streamed text. */
+  diagramDetected: boolean;
+  /** Some text has been streamed. */
+  hasText: boolean;
 }
 
 /** State managed by the AIChatPanel during streaming. */
 export interface StreamingState {
   isStreaming: boolean;
   accumulatedText: string;
-  currentPhase: string | null;
-  diagramCode: string | null;
   error: string | null;
+  /** Consecutive retries of the same failed request (reset on success). */
   retryCount: number;
-  /** True when diagram markers are detected (code is being generated). */
-  isDiagramGenerating: boolean;
+  progress: StreamProgress;
+  /** Epoch ms when the request started (for the elapsed counter). */
+  startedAt: number | null;
 }
 
 /** Request body for the streaming endpoint (mirrors SendMessageRequest). */

@@ -2,7 +2,7 @@
 
 Ideas de funcionalidades potentes para llevar Diagrama Hub al siguiente nivel.
 
-**Estado** (revisado contra el código de la versión 0.9.3):
+**Estado** (revisado contra el código de la versión 0.10.0):
 
 - ✅ Implementado
 - 🟡 Parcial: existe algo relacionado, pero no lo que describe la idea
@@ -12,14 +12,25 @@ Ideas de funcionalidades potentes para llevar Diagrama Hub al siguiente nivel.
 
 ## 🗺️ Mapa de versiones
 
-### 0.10.0 (planeado)
+### Siguiente versión (planeado)
+
+- ⬜ Python 3.15 en la imagen del backend (hoy `pyproject.toml` acepta `<3.14`)
+
+### 0.10.0 (completado)
+
+**Funciones**
+- ✅ Chat de IA rediseñado: tarjetas de propuesta con diff, progreso en tres pasos, escribir mientras responde, corrección automática también para PlantUML y DBML
+- ✅ Presentación: elegir la carpeta, portada y diapositivas de sección, vista general, herramientas de dibujo y una sola barra
+- ✅ Editor: estado de guardado honesto, errores marcados en su línea, tamaño del texto y ajuste de líneas
+- ✅ API keys: renombrar y rotar
+- ✅ Ventanas accesibles (Escape y foco) y título de la pestaña por página
 
 **Actualizaciones mayores** (aplazadas desde 0.9.1)
-- ⬜ Stripe SDK 17: migrar la lectura de `current_period_end`, que desde la v12 está en los *items* de la suscripción (`subscriptions/webhook_handler.py`)
-- ⬜ Tailwind CSS 4: migración de la configuración y los estilos
-- ⬜ Node 26 en la imagen del frontend (ya no trae `corepack`: instalar pnpm de otra forma), junto con `@types/node` 26
-- ⬜ Python 3.15 en la imagen del backend (hoy `pyproject.toml` acepta `<3.14`)
-- ⬜ Evaluar MongoDB 8.2 (por ahora se mantiene 8.0, la versión mayor con soporte largo)
+- ✅ Stripe SDK 17: período de facturación leído de los *items* de la suscripción, con respaldo a la forma anterior
+- ✅ Tailwind CSS 4: configuración en CSS
+- ✅ Node 26 en la imagen del frontend y en la CI (pnpm instalado con npm), junto con `@types/node` 26
+- ✅ MongoDB 9.0 (8.2 terminó su soporte el 2026-07-31)
+- ✅ Sentry SDK 3, cryptography 51, Uvicorn 0.56 y HTTPX 0.29
 
 ### 0.9.3 (completado)
 

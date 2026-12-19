@@ -2,7 +2,7 @@
 
 Las **API keys** conectan DiagramaHub con tus scripts, tu CI o tus propias herramientas, sin usar tu contraseña. Con una llave puedes consultar tus proyectos y diagramas, cambiar su código y su descripción, publicarlos en la Comunidad o retirarlos, y compartirlos con un enlace o dejar de compartirlos. Cada llave solo puede hacer lo que le permitas.
 
-Se administran desde **API Keys** en el menú lateral, que tiene dos pestañas: **Tus llaves**, para crearlas y revocarlas, y **Documentación**, con la URL base, ejemplos listos para copiar (cURL, JavaScript y Python) y la referencia de lo que cada llave puede llamar.
+Se administran desde **API Keys** en el menú lateral, que tiene dos pestañas: **Tus llaves**, para crearlas, renombrarlas, rotarlas y revocarlas, y **Documentación**, con la URL base, ejemplos listos para copiar (cURL, JavaScript y Python) y la referencia de lo que cada llave puede llamar.
 
 ## Contexto para agentes de IA
 
@@ -58,6 +58,16 @@ Si una llave no tiene el permiso que la ruta necesita, la respuesta es `403` y d
 
 Una llave vencida, revocada o desconocida recibe `401`. La lista de llaves muestra cuándo se usó cada una por última vez. Más detalles en la [API REST](../desarrollo/api.md#api-keys-api_tokens).
 
+## Cambiar el nombre
+
+Usa el lápiz junto al nombre de una llave para cambiarlo: **Enter** o salir del campo lo guarda y **Escape** lo cancela. Es lo único que se puede editar de una llave guardada: sus permisos y su vigencia se fijan al crearla. Para cambiarlos, crea una llave nueva y revoca la anterior.
+
+## Rotar
+
+**Rotar** revoca la llave y genera otra en su lugar en un solo paso. La llave actual deja de funcionar de inmediato y la nueva conserva el **nombre**, los **permisos** y la **vigencia** (30, 90 o 365 días contados desde la rotación, o sin vencimiento). Como al crearla, la nueva llave **se muestra una sola vez**: cópiala y actualiza el script o el CI que usaba la anterior.
+
+Rota una llave cuando pudo filtrarse pero la sigues necesitando, cuando la perdiste, o para renovar una llave vencida sin volver a elegir sus permisos.
+
 ## Revocar
 
-Usa **Revocar** en una llave que ya no uses o que pudo filtrarse: deja de funcionar de inmediato. Al eliminar tu cuenta se borran todas tus llaves. Crear y revocar llaves queda en el [registro de auditoría](../seguridad/auditoria.md).
+Usa **Revocar** en una llave que ya no uses o que pudo filtrarse: deja de funcionar de inmediato. Al eliminar tu cuenta se borran todas tus llaves. Crear, renombrar, rotar y revocar llaves queda en el [registro de auditoría](../seguridad/auditoria.md).

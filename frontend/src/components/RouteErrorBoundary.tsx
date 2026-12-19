@@ -53,7 +53,7 @@ class RouteErrorBoundaryBase extends Component<RouteErrorBoundaryProps, RouteErr
     const chunk = isChunkLoadError(error);
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4" role="alert">
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-6 max-w-md w-full text-center">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs p-6 max-w-md w-full text-center">
           <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             {chunk ? t('errorBoundary.chunkTitle') : t('errorBoundary.title')}
           </h1>

@@ -3,34 +3,58 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ChatMessage } from '../types/chat';
-import DiagramPreviewInline from './DiagramPreviewInline';
+import { ChatMessage, ChatPresetAction } from '../types/chat';
+import type { StreamProgress } from '../types/streaming';
+import { isAutoFixRequest } from '../utils/mermaidCheck';
+import { isCodeReply, statusKey } from '../utils/streamProgress';
+import { dateLocale } from '../utils/locale';
+import { ProposalCard, ProposalSkeleton } from './chat/ProposalCard';
+import { StreamingStatus } from './chat/StreamingStatus';
+import { ChatEmptyState } from './chat/ChatEmptyState';
+import { AutoFixNotice } from './chat/AutoFixNotice';
+import { ArrowDownIcon, ArrowPathIcon, CheckIcon, CopyIcon, TrashIcon } from './chat/ChatIcons';
+
+/** A reply being streamed right now. */
+export interface ChatStreamView {
+  text: string;
+  progress: StreamProgress;
+  startedAt: number | null;
+}
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
   isLoading?: boolean;
   diagramType: string;
+  /** Diagram code in the editor now; proposals summarize their changes against it. */
+  currentCode: string;
   onAccept?: (messageId: string, code: string) => void;
   onReject?: (messageId: string) => void;
   onRetry?: (messageId: string) => void;
   onDeleteMessage?: (messageId: string) => void;
   onRestore?: (code: string) => void;
   onExpandPreview?: (code: string, diagramType: string) => void;
-  /** Progressive streaming content (shown as a temporary assistant message). */
-  streamingContent?: string;
-  /** Current generation phase label (e.g., "Thinking…"). */
-  streamingPhase?: string | null;
+  /** Sends a preset from the empty state; omit for read-only sessions. */
+  onPreset?: (action: ChatPresetAction) => void;
+  /** The reply in progress, if any. */
+  stream?: ChatStreamView | null;
+  /** Stops the reply in progress. */
+  onStop?: () => void;
   /** Streaming error message. */
   streamingError?: string | null;
   /** Callback to retry after a streaming error. */
   onStreamRetry?: (() => void) | undefined;
-  /** When true, hide streamed text (diagram code is being generated). */
-  streamingHideContent?: boolean;
 }
 
-function formatRelativeDate(dateStr: string, t: TFunction): string {
+/** Distance from the bottom (px) under which the list keeps following new content. */
+const STICK_THRESHOLD = 80;
+
+function parseServerDate(dateStr: string): Date {
+  // The API returns naive UTC timestamps
   const normalized = dateStr.endsWith('Z') || dateStr.includes('+') ? dateStr : dateStr + 'Z';
-  const date = new Date(normalized);
+  return new Date(normalized);
+}
+
+function formatRelativeDate(date: Date, t: TFunction): string {
   const diffMs = Date.now() - date.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMs / 3600000);
@@ -42,7 +66,20 @@ function formatRelativeDate(dateStr: string, t: TFunction): string {
   return date.toLocaleDateString();
 }
 
-function CopyButton({ text }: { text: string }) {
+/** Re-renders every minute so relative times ("5 min") stay current. */
+function useMinuteTick(): void {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((n) => n + 1), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+}
+
+/** Per-message actions: visible on hover and keyboard focus, always on touch screens. */
+const ACTIONS_VISIBILITY =
+  'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity';
+
+function CopyMessageButton({ text }: { text: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
@@ -51,31 +88,15 @@ function CopyButton({ text }: { text: string }) {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch { /* ignore */ }
+    } catch {
+      /* clipboard not available */
+    }
   };
 
+  const label = copied ? t('chat.copied') : t('chat.copyContent');
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="mt-1 flex items-center gap-1 text-[10px] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors opacity-0 group-hover:opacity-100"
-      title={t('chat.copyContent')}
-    >
-      {copied ? (
-        <>
-          <svg className="w-3 h-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-          <span className="text-green-500">{t('chat.copied')}</span>
-        </>
-      ) : (
-        <>
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span>{t('common.copy')}</span>
-        </>
-      )}
+    <button type="button" onClick={handleCopy} aria-label={label} title={label} className="btn btn-ghost btn-sm h-6! px-1!">
+      {copied ? <CheckIcon className="w-3.5 h-3.5 text-green-600 dark:text-green-400" /> : <CopyIcon className="w-3.5 h-3.5" />}
     </button>
   );
 }
@@ -84,216 +105,247 @@ export default function ChatMessageList({
   messages,
   isLoading,
   diagramType,
+  currentCode,
   onAccept,
   onReject,
   onRetry,
   onDeleteMessage,
   onRestore,
   onExpandPreview,
-  streamingContent,
-  streamingPhase,
+  onPreset,
+  stream,
+  onStop,
   streamingError,
   onStreamRetry,
-  streamingHideContent,
 }: ChatMessageListProps) {
-  const { t } = useTranslation();
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { t, i18n } = useTranslation();
+  useMinuteTick();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef(true);
+  const lastMessageIdRef = useRef<string | undefined>(undefined);
+  const [showJump, setShowJump] = useState(false);
+  const showEmptyState = messages.length === 0 && !isLoading && !stream && !streamingError;
 
-  const scrollToBottom = useCallback(() => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      container.scrollTop = container.scrollHeight;
-    }
+  const scrollToBottom = useCallback((smooth = false) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
   }, []);
 
-  // Auto-scroll al último mensaje
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages, isLoading, scrollToBottom]);
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_THRESHOLD;
+    stickRef.current = near;
+    setShowJump(!near);
+  };
 
-  // Auto-scroll during streaming
+  // A new own message (or another session's messages) jumps to the bottom
   useEffect(() => {
-    if (streamingContent) {
-      scrollToBottom();
+    const last = messages[messages.length - 1];
+    if (last?.id !== lastMessageIdRef.current) {
+      const wasEmpty = lastMessageIdRef.current === undefined;
+      lastMessageIdRef.current = last?.id;
+      if (wasEmpty || last?.role === 'user') {
+        stickRef.current = true;
+        setShowJump(false);
+      }
     }
-  }, [streamingContent, scrollToBottom]);
+    if (stickRef.current) scrollToBottom();
+  }, [messages, scrollToBottom]);
 
-  if (messages.length === 0 && !isLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center p-6 overflow-hidden">
-        <div className="text-center">
-          <svg className="w-10 h-10 text-gray-200 dark:text-gray-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-          </svg>
-          <p className="text-xs text-gray-400 dark:text-gray-500">
-            {t('chat.empty')}
-          </p>
-        </div>
-      </div>
-    );
+  // Follow growing content (tokens, rendered previews) only while near the bottom
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (stickRef.current) scrollToBottom();
+      else setShowJump(true);
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [scrollToBottom, showEmptyState]);
+
+  if (showEmptyState) {
+    return <ChatEmptyState onPreset={onPreset} />;
   }
 
+  const codeReply = stream ? isCodeReply(stream.progress) : false;
+
   return (
-    <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
-      {messages.map((msg) => (
-        <div
-          key={msg.id}
-          className={`group flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
-        >
-          {/* Nombre del modelo para mensajes de assistant */}
-          {msg.role === 'assistant' && msg.model_used && (
-            <span className="text-[10px] text-gray-400 dark:text-gray-500 mb-0.5 px-1 flex items-center gap-1">
-              {msg.provider_used && (
-                <img
-                  src={`/images/ai-providers/${msg.provider_used}.svg`}
-                  alt={msg.provider_used}
-                  className="w-3 h-3 object-contain opacity-50"
-                />
-              )}
-              {msg.model_used}
-              {msg.generation_time != null && (
-                <span className="text-gray-300 dark:text-gray-600">• {msg.generation_time.toFixed(1)}s</span>
-              )}
-            </span>
-          )}
+    <div className="relative flex-1 min-h-0">
+      <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto">
+        <div ref={contentRef} className="p-3 space-y-4">
+          {messages.map((msg) => {
+            if (msg.role === 'user' && isAutoFixRequest(msg.content)) {
+              return <AutoFixNotice key={msg.id} content={msg.content} />;
+            }
 
-          <div
-            className={`relative max-w-[85%] rounded-lg px-3 py-2 text-sm ${
-              msg.role === 'user'
-                ? 'bg-purple-600 text-white'
-                : msg.role === 'error'
-                ? 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 text-red-800 dark:text-red-400'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
-            }`}
-          >
-            {/* Botón eliminar */}
-            {onDeleteMessage && (
-              <button
-                type="button"
-                onClick={() => onDeleteMessage(msg.id)}
-                className={`absolute -top-2 ${msg.role === 'user' ? '-left-2' : '-right-2'} p-0.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm`}
-                title={t('chat.deleteMessage')}
-              >
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            )}
+            const date = parseServerDate(msg.created_at);
+            const isUser = msg.role === 'user';
+            const canDelete = onDeleteMessage && !msg.id.startsWith('temp-');
+            const hasText = msg.content.trim().length > 0;
 
-            {msg.role === 'assistant' && !msg.improved_code ? (
-              <div className="chat-markdown break-words">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
-              </div>
-            ) : msg.role === 'assistant' && msg.improved_code ? (
-              <div className="chat-markdown break-words mb-2">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
-              </div>
-            ) : msg.role !== 'assistant' ? (
-              <p className="whitespace-pre-wrap break-words">
-                {msg.content}
-              </p>
-            ) : null}
+            return (
+              <div key={msg.id} className={`group flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
+                {/* Model that answered */}
+                {msg.role === 'assistant' && msg.model_used && (
+                  <span className="text-[10px] text-gray-400 dark:text-gray-500 mb-1 px-1 flex items-center gap-1">
+                    {msg.provider_used && (
+                      <img
+                        src={`/images/ai-providers/${msg.provider_used}.svg`}
+                        alt=""
+                        className="w-3 h-3 object-contain opacity-60"
+                      />
+                    )}
+                    {msg.model_used}
+                    {msg.generation_time != null && <span>· {msg.generation_time.toFixed(1)}s</span>}
+                  </span>
+                )}
 
-            {/* Botón copiar para mensajes de assistant sin código de diagrama */}
-            {msg.role === 'assistant' && !msg.improved_code && <CopyButton text={msg.content} />}
+                {(hasText || msg.role !== 'assistant') && (
+                  <div
+                    className={`max-w-[88%] rounded-xl px-3 py-2 text-sm ${
+                      isUser
+                        ? 'bg-purple-600 text-white rounded-br-md'
+                        : msg.role === 'error'
+                          ? 'bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-800 dark:text-red-300'
+                          : 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-bl-md'
+                    }`}
+                  >
+                    {msg.role === 'assistant' ? (
+                      <div className="chat-markdown wrap-break-word">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
+                      </div>
+                    ) : (
+                      <p className="whitespace-pre-wrap wrap-break-word">{msg.content}</p>
+                    )}
 
-            {/* Preview de diagrama para mensajes de mejora */}
-            {msg.role === 'assistant' && msg.improved_code && (
-              <DiagramPreviewInline
-                code={msg.improved_code}
-                diagramType={diagramType}
-                status={msg.improvement_status}
-                onAccept={() => onAccept?.(msg.id, msg.improved_code!)}
-                onReject={() => onReject?.(msg.id)}
-                onRestore={() => onRestore?.(msg.improved_code!)}
-                onExpand={() => onExpandPreview?.(msg.improved_code!, diagramType)}
-              />
-            )}
-
-            {/* Botón reintentar para errores */}
-            {msg.role === 'error' && onRetry && (
-              <button
-                type="button"
-                onClick={() => onRetry(msg.id)}
-                className="btn btn-danger btn-sm mt-2"
-              >
-                ↻ {t('chat.retry')}
-              </button>
-            )}
-          </div>
-
-          {/* Timestamp */}
-          <span className={`text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 px-1 ${msg.role === 'user' ? 'text-right' : 'text-left'}`}>
-            {formatRelativeDate(msg.created_at, t)}
-          </span>
-        </div>
-      ))}
-
-      {/* Indicador de carga */}
-      {isLoading && (
-        <div className="flex items-start">
-          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg px-4 py-3">
-            <div className="flex items-center gap-1.5">
-              <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-              <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-              <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Streaming response */}
-      {streamingContent !== undefined && (
-        <div className="flex items-start">
-          <div className="bg-gray-100 dark:bg-gray-800 rounded-lg px-4 py-3 max-w-[90%]">
-            {/* Phase indicator — shown when no content yet or diagram is generating */}
-            {streamingPhase && (!streamingContent || streamingHideContent) && (
-              <div className="flex items-center gap-2 text-xs text-purple-600 dark:text-purple-400">
-                <div className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse" />
-                <span>{streamingPhase}</span>
-              </div>
-            )}
-            {/* Progressive content — only shown for text responses (not diagram generation) */}
-            {streamingContent && !streamingHideContent && (
-              <>
-                {streamingPhase && (
-                  <div className="flex items-center gap-2 mb-2 text-xs text-purple-600 dark:text-purple-400">
-                    <div className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse" />
-                    <span>{streamingPhase}</span>
+                    {msg.role === 'error' && onRetry && (
+                      <button type="button" onClick={() => onRetry(msg.id)} className="btn btn-secondary btn-sm mt-2">
+                        <ArrowPathIcon className="w-3.5 h-3.5" />
+                        {t('chat.retry')}
+                      </button>
+                    )}
                   </div>
                 )}
-                <div className="chat-markdown text-sm text-gray-800 dark:text-gray-200 prose prose-sm max-w-none dark:prose-invert">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {streamingContent}
-                  </ReactMarkdown>
-                  {/* Streaming cursor */}
-                  <span className="inline-block w-2 h-4 bg-purple-500 animate-pulse ml-0.5 align-text-bottom" />
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
 
-      {/* Streaming error */}
-      {streamingError && (
-        <div className="flex items-start">
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3 max-w-[90%]">
-            <p className="text-sm text-red-600 dark:text-red-400">{streamingError}</p>
-            {onStreamRetry && (
-              <button
-                type="button"
-                onClick={onStreamRetry}
-                className="mt-2 text-xs text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 font-medium flex items-center gap-1"
+                {/* Proposed diagram */}
+                {msg.role === 'assistant' && msg.improved_code && (
+                  <div className={`w-full ${hasText ? 'mt-2' : ''}`}>
+                    <ProposalCard
+                      code={msg.improved_code}
+                      currentCode={currentCode}
+                      diagramType={diagramType}
+                      status={msg.improvement_status}
+                      onApply={() => onAccept?.(msg.id, msg.improved_code!)}
+                      onDiscard={() => onReject?.(msg.id)}
+                      onReapply={onRestore ? () => onRestore(msg.improved_code!) : undefined}
+                      onExpand={onExpandPreview ? () => onExpandPreview(msg.improved_code!, diagramType) : undefined}
+                    />
+                  </div>
+                )}
+
+                {/* Time + actions */}
+                <div className={`mt-0.5 flex items-center gap-0.5 px-1 ${isUser ? 'flex-row-reverse' : ''}`}>
+                  <time
+                    dateTime={date.toISOString()}
+                    title={date.toLocaleString(dateLocale(i18n.language))}
+                    className="text-[10px] text-gray-400 dark:text-gray-500 px-0.5"
+                  >
+                    {formatRelativeDate(date, t)}
+                  </time>
+                  <div className={`flex items-center ${ACTIONS_VISIBILITY}`}>
+                    {hasText && msg.role !== 'error' && <CopyMessageButton text={msg.content} />}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteMessage(msg.id)}
+                        aria-label={t('chat.deleteMessage')}
+                        title={t('chat.deleteMessage')}
+                        className="btn btn-ghost btn-sm h-6! px-1! hover:text-red-600! dark:hover:text-red-400!"
+                      >
+                        <TrashIcon className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Loading (no stream yet) */}
+          {isLoading && !stream && (
+            <div className="flex items-start" role="status" aria-label={t('common.loading')}>
+              <div className="bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-3 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce [animation-delay:0ms]" />
+                <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce [animation-delay:300ms]" />
+              </div>
+            </div>
+          )}
+
+          {/* Reply in progress */}
+          {stream && (
+            <div className="flex flex-col items-start gap-2">
+              <div
+                className={`w-full ${
+                  codeReply ? 'rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/50 p-3' : 'px-1'
+                }`}
               >
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                {t('chat.retry')}
-              </button>
-            )}
-          </div>
+                <StreamingStatus progress={stream.progress} startedAt={stream.startedAt} onStop={onStop} />
+              </div>
+              {codeReply ? (
+                <ProposalSkeleton label={t('chat.proposal.generating')} />
+              ) : (
+                stream.text && (
+                  <div className="max-w-[88%] rounded-xl rounded-bl-md bg-gray-100 dark:bg-gray-800 px-3 py-2 text-sm text-gray-800 dark:text-gray-200">
+                    <div className="chat-markdown wrap-break-word">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{stream.text}</ReactMarkdown>
+                    </div>
+                    {statusKey(stream.progress) !== 'done' && (
+                      <span
+                        aria-hidden="true"
+                        className="inline-block w-1.5 h-4 bg-purple-500 animate-pulse align-text-bottom"
+                      />
+                    )}
+                  </div>
+                )
+              )}
+            </div>
+          )}
+
+          {/* Streaming error */}
+          {streamingError && (
+            <div className="flex items-start" role="alert">
+              <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl px-3 py-2 max-w-[88%]">
+                <p className="text-sm text-red-700 dark:text-red-300">{streamingError}</p>
+                {onStreamRetry && (
+                  <button type="button" onClick={onStreamRetry} className="btn btn-secondary btn-sm mt-2">
+                    <ArrowPathIcon className="w-3.5 h-3.5" />
+                    {t('chat.retry')}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
+      </div>
+
+      {showJump && (
+        <button
+          type="button"
+          onClick={() => {
+            stickRef.current = true;
+            setShowJump(false);
+            scrollToBottom(true);
+          }}
+          className="btn btn-secondary btn-sm h-7! rounded-full! shadow-lg absolute bottom-3 left-1/2 -translate-x-1/2"
+        >
+          <ArrowDownIcon className="w-3.5 h-3.5" />
+          {t('chat.scrollToBottom')}
+        </button>
       )}
     </div>
   );

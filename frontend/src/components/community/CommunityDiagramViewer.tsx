@@ -187,16 +187,16 @@ export function CommunityDiagramViewer({ cacheKey, content, diagramType, title }
   };
 
   const iconButton =
-    'inline-flex h-7 w-7 items-center justify-center rounded text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white';
+    'inline-flex h-7 w-7 items-center justify-center rounded-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white';
 
   return (
     <div
       ref={frameRef}
       className={`flex flex-col overflow-hidden border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 ${
-        fullscreen ? 'h-screen w-screen' : 'h-[55vh] sm:h-[min(70vh,720px)] min-h-[18rem] rounded-lg'
+        fullscreen ? 'h-screen w-screen' : 'h-[55vh] sm:h-[min(70vh,720px)] min-h-72 rounded-lg'
       }`}
     >
-      <div className="flex items-center gap-1 border-b border-gray-200 dark:border-gray-800 px-2 h-10 flex-shrink-0">
+      <div className="flex items-center gap-1 border-b border-gray-200 dark:border-gray-800 px-2 h-10 shrink-0">
         <p className="hidden sm:block flex-1 truncate px-1 text-xs text-gray-500 dark:text-gray-400">
           {fullscreen ? t('community.viewer.hintFullscreen') : t('community.viewer.hint')}
         </p>
@@ -204,7 +204,7 @@ export function CommunityDiagramViewer({ cacheKey, content, diagramType, title }
           <button type="button" onClick={() => zoomAt(1 / 1.2)} disabled={status !== 'ready'} className={iconButton} aria-label={t('community.viewer.zoomOut')} title={t('community.viewer.zoomOut')}>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeWidth={2} d="M5 12h14" /></svg>
           </button>
-          <button type="button" onClick={fit} disabled={status !== 'ready'} className="h-7 min-w-[3.25rem] rounded px-1.5 text-xs font-medium tabular-nums text-gray-600 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 dark:text-gray-300 dark:hover:bg-gray-800" title={t('community.viewer.fit')}>
+          <button type="button" onClick={fit} disabled={status !== 'ready'} className="h-7 min-w-13 rounded-sm px-1.5 text-xs font-medium tabular-nums text-gray-600 hover:bg-gray-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 dark:text-gray-300 dark:hover:bg-gray-800" title={t('community.viewer.fit')}>
             {Math.round(view.scale * 100)}%
           </button>
           <button type="button" onClick={() => zoomAt(1.2)} disabled={status !== 'ready'} className={iconButton} aria-label={t('community.viewer.zoomIn')} title={t('community.viewer.zoomIn')}>
@@ -236,7 +236,7 @@ export function CommunityDiagramViewer({ cacheKey, content, diagramType, title }
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onDoubleClick={fit}
-        className={`relative flex-1 min-h-0 overflow-hidden bg-white touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
+        className={`relative flex-1 min-h-0 overflow-hidden bg-white touch-none select-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
           status === 'ready' ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''
         }`}
       >

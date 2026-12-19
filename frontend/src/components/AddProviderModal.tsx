@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useId, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   AIProviderType,
   CreateProviderRequest,
@@ -135,17 +136,26 @@ export default function AddProviderModal({ isOpen, onClose, onSuccess }: AddProv
     }
   };
 
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, onClose, !loading);
+
   if (!isOpen) return null;
 
   const isProviderAvailable = AI_PROVIDER_STATUS[formData.provider] === 'available';
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('ai.addProvider')}</h2>
+            <h2 id={titleId} className="text-xl font-semibold text-gray-900 dark:text-gray-100">{t('ai.addProvider')}</h2>
             <button
               onClick={onClose}
               className="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-300"
@@ -195,7 +205,7 @@ export default function AddProviderModal({ isOpen, onClose, onSuccess }: AddProv
                     )}
 
                     {/* Provider Icon */}
-                    <div className="flex-shrink-0">
+                    <div className="shrink-0">
                       <img 
                         src={`/images/ai-providers/${provider}.svg`} 
                         alt={AI_PROVIDER_NAMES[provider]}
@@ -309,7 +319,7 @@ export default function AddProviderModal({ isOpen, onClose, onSuccess }: AddProv
               id="is_default"
               checked={formData.is_default}
               onChange={(e) => setFormData({ ...formData, is_default: e.target.checked })}
-              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 dark:border-gray-700 rounded"
+              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 dark:border-gray-700 rounded-sm"
               disabled={!isProviderAvailable}
             />
             <label htmlFor="is_default" className="ml-2 text-sm text-gray-700 dark:text-gray-300">

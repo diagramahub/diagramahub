@@ -1,5 +1,5 @@
 /** API keys: areas, presets and the endpoint reference shown on the API Keys page. */
-import type { AccessLevel, ApiKeyArea, ApiKeyPermissions } from '../types/apiTokens';
+import type { AccessLevel, ApiKeyArea, ApiKeyPermissions, ApiToken } from '../types/apiTokens';
 
 export const API_KEY_AREAS: ApiKeyArea[] = ['projects', 'diagrams', 'sharing', 'community', 'ai'];
 
@@ -34,6 +34,25 @@ export function matchingPreset(permissions: ApiKeyPermissions): ApiKeyPreset | n
 }
 
 /** Areas with some access, in display order. */
+/** A key as the list keeps it: everything but the secret, which is shown once and never stored. */
+export function withoutSecret(key: ApiToken): ApiToken {
+  const { id, name, token_hint, permissions, created_at, expires_at, last_used_at } = key;
+  return { id, name, token_hint, permissions, created_at, expires_at, last_used_at };
+}
+
+/** Expiration choices a key can be created with, in days. */
+export const KEY_LIFETIMES = [30, 90, 365] as const;
+
+/**
+ * The lifetime a key was created with (30, 90 or 365 days), from its dates;
+ * null when it never expires. A rotated key keeps it, counted from the rotation.
+ */
+export function keyLifetimeDays(key: { created_at: string; expires_at: string | null }): number | null {
+  if (!key.expires_at) return null;
+  const days = (new Date(key.expires_at).getTime() - new Date(key.created_at).getTime()) / 86_400_000;
+  return KEY_LIFETIMES.reduce<number>((best, choice) => (Math.abs(choice - days) < Math.abs(best - days) ? choice : best), KEY_LIFETIMES[0]);
+}
+
 export function grantedAreas(permissions: ApiKeyPermissions): [ApiKeyArea, AccessLevel][] {
   return API_KEY_AREAS.filter((area) => permissions[area] !== 'none').map((area) => [area, permissions[area]]);
 }

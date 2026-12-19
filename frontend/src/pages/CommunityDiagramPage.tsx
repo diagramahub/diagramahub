@@ -21,6 +21,7 @@ import { CommunityDiagramViewer } from '../components/community/CommunityDiagram
 import { CommunityAvatar } from '../components/community/CommunityAvatar';
 import { TYPE_BADGES } from '../components/community/typeBadges';
 import { MarkdownPreview } from '../components/MarkdownPreview';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const primary = 'btn btn-primary';
 const secondary = 'btn btn-secondary';
@@ -35,6 +36,7 @@ export default function CommunityDiagramPage() {
   const isAdmin = user?.role === 'admin';
   const { isAuthenticated, requireAccount, accountPrompt } = useAccountGate();
   const [pub, setPub] = useState<PublicationDetail | null>(null);
+  useDocumentTitle(pub?.title);
   const [state, setState] = useState<'loading' | 'ready' | 'not_found' | 'error'>('loading');
   const [comments, setComments] = useState<CommunityComment[]>([]);
   const [text, setText] = useState('');
@@ -172,7 +174,7 @@ export default function CommunityDiagramPage() {
 
   return (
     <div className={`px-4 pb-8 sm:px-6 max-w-7xl mx-auto ${isAuthenticated ? 'pt-16 md:pt-6' : 'pt-6'}`}>
-      <Link to="/community" className="text-sm text-purple-600 dark:text-purple-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded">
+      <Link to="/community" className="text-sm text-purple-600 dark:text-purple-400 hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 rounded-sm">
         ← {t('community.backToCommunity')}
       </Link>
 
@@ -186,15 +188,15 @@ export default function CommunityDiagramPage() {
       <header className="mt-3 flex flex-col lg:flex-row lg:items-end gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${badge.className}`}>{badge.label}</span>
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-sm ${badge.className}`}>{badge.label}</span>
             <span className="badge">{t(`community.categories.${pub.category}`)}</span>
             {pub.featured && (
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-sm bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                 {t('community.featured')}
               </span>
             )}
           </div>
-          <h1 className="page-title mt-1.5 break-words">{pub.title}</h1>
+          <h1 className="page-title mt-1.5 wrap-break-word">{pub.title}</h1>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5 flex items-center gap-1.5 flex-wrap">
             <CommunityAvatar name={pub.owner_name} />
             <span className="font-medium text-gray-700 dark:text-gray-300">{pub.owner_name}</span>
@@ -220,7 +222,7 @@ export default function CommunityDiagramPage() {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2 lg:flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
           <button type="button" onClick={toggleStar} aria-pressed={pub.starred_by_me} className={`${secondary} ${pub.starred_by_me ? 'text-amber-600 dark:text-amber-400' : ''}`}>
             <span aria-hidden="true">{pub.starred_by_me ? '★' : '☆'}</span>
             {pub.starred_by_me ? t('community.starred') : t('community.star')}
@@ -231,7 +233,7 @@ export default function CommunityDiagramPage() {
             {t('community.fork')}
             <span className="text-purple-200 tabular-nums">{compactCount(pub.forks_count)}</span>
           </button>
-          <button type="button" onClick={copyLink} className={`${secondary} !px-2.5`} aria-label={t('community.copyLink')} title={t('community.copyLink')}>
+          <button type="button" onClick={copyLink} className={`${secondary} px-2.5!`} aria-label={t('community.copyLink')} title={t('community.copyLink')}>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             </svg>
@@ -275,7 +277,7 @@ export default function CommunityDiagramPage() {
                   </p>
                 )}
                 <label htmlFor="comment-text" className="sr-only">{t('community.commentPlaceholder')}</label>
-                <textarea id="comment-text" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('community.commentPlaceholder')} className={`${field} h-auto py-2 resize-y min-h-[4.5rem]`} />
+                <textarea id="comment-text" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('community.commentPlaceholder')} className={`${field} h-auto py-2 resize-y min-h-18`} />
                 <div className="flex justify-between items-center mt-2 gap-2">
                   <span className="text-xs text-gray-400 dark:text-gray-500">{t('community.commentHint')}</span>
                   <button type="submit" disabled={posting || !text.trim()} className="btn btn-primary">
@@ -375,7 +377,7 @@ export default function CommunityDiagramPage() {
           )}
 
           {!pub.is_owner && (
-            <button type="button" onClick={() => requireAccount('report') && setReport({ type: 'diagram', id: pub.id })} className="w-full text-xs text-gray-400 dark:text-gray-500 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 rounded">
+            <button type="button" onClick={() => requireAccount('report') && setReport({ type: 'diagram', id: pub.id })} className="w-full text-xs text-gray-400 dark:text-gray-500 hover:text-red-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 rounded-sm">
               ⚑ {t('community.reportDiagram')}
             </button>
           )}
@@ -443,9 +445,9 @@ function DetailTabs({ publication: pub, onCopied }: { publication: PublicationDe
   };
 
   const tabClass = (on: boolean) =>
-    `h-10 px-3 text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
+    `h-10 px-3 text-sm whitespace-nowrap transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
       on
-        ? 'text-gray-900 dark:text-white font-medium shadow-[inset_0_-2px_0_theme(colors.purple.600)] dark:shadow-[inset_0_-2px_0_theme(colors.purple.400)]'
+        ? 'text-gray-900 dark:text-white font-medium shadow-[inset_0_-2px_0_var(--color-purple-600)] dark:shadow-[inset_0_-2px_0_var(--color-purple-400)]'
         : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
     }`;
 
@@ -484,7 +486,7 @@ function DetailTabs({ publication: pub, onCopied }: { publication: PublicationDe
                   <MarkdownPreview>{pub.description}</MarkdownPreview>
                 </div>
                 {overflows && !expanded && (
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white dark:from-gray-900" aria-hidden="true" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white dark:from-gray-900" aria-hidden="true" />
                 )}
               </div>
               {overflows && (
@@ -499,7 +501,7 @@ function DetailTabs({ publication: pub, onCopied }: { publication: PublicationDe
           {pub.tags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {pub.tags.map((tag) => (
-                <span key={tag} className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+                <span key={tag} className="text-xs px-1.5 py-0.5 rounded-sm bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
                   #{tag}
                 </span>
               ))}
@@ -507,11 +509,11 @@ function DetailTabs({ publication: pub, onCopied }: { publication: PublicationDe
           )}
         </div>
       ) : (
-        <div className="max-h-[32rem] overflow-auto bg-gray-50 dark:bg-gray-950 rounded-b-lg">
+        <div className="max-h-128 overflow-auto bg-gray-50 dark:bg-gray-950 rounded-b-lg">
           <pre className="text-xs leading-5 font-mono text-gray-800 dark:text-gray-200 py-3">
             {lines.map((line, index) => (
               <div key={index} className="flex">
-                <span className="sticky left-0 w-12 flex-shrink-0 select-none pr-3 text-right text-gray-400 dark:text-gray-600 bg-gray-50 dark:bg-gray-950" aria-hidden="true">
+                <span className="sticky left-0 w-12 shrink-0 select-none pr-3 text-right text-gray-400 dark:text-gray-600 bg-gray-50 dark:bg-gray-950" aria-hidden="true">
                   {index + 1}
                 </span>
                 {coloredLines ? (
@@ -544,7 +546,7 @@ function CommentItem({ comment, language, onReply, onDelete, onReport, reply = f
         <p className="text-xs text-gray-700 dark:text-gray-300">
           <strong>{comment.author_name}</strong>
           {comment.is_publication_owner && (
-            <span className="ml-1 text-[10px] px-1 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">{t('community.authorBadge')}</span>
+            <span className="ml-1 text-[10px] px-1 rounded-sm bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300">{t('community.authorBadge')}</span>
           )}
           <span className="text-gray-400 dark:text-gray-500"> · {new Date(comment.created_at).toLocaleDateString(dateLocale(language))}</span>
         </p>
@@ -590,7 +592,7 @@ function ForkDialog({ publication, onClose, onForked }: { publication: Publicati
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="fork-title" className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <h3 id="fork-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t('community.fork')}</h3>
@@ -641,7 +643,7 @@ function ReportDialog({ target, onClose, onSent }: { target: { type: 'diagram' |
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="report-title" className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full">
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <h3 id="report-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t('community.reportTitle')}</h3>

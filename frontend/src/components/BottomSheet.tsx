@@ -78,19 +78,19 @@ export default function BottomSheet({
         onTouchEnd={handleTouchEnd}
       >
         {/* Drag handle */}
-        <div className="flex-shrink-0 flex justify-center pt-3 pb-1">
+        <div className="shrink-0 flex justify-center pt-3 pb-1">
           <div className="w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-700" />
         </div>
 
         {/* Header */}
         {title && (
-          <div className="flex-shrink-0 px-4 pb-2 flex items-center justify-between">
+          <div className="shrink-0 px-4 pb-2 flex items-center justify-between">
             <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
               {title}
             </span>
             <button
               onClick={onClose}
-              className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded"
+              className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-sm"
               aria-label={t('common.close')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

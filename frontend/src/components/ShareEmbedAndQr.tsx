@@ -77,7 +77,7 @@ export function ShareEmbedAndQr({
             aria-checked={allowEmbed}
             disabled={togglingEmbed}
             onClick={onToggleEmbed}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 disabled:opacity-50 ${
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-hidden focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 disabled:opacity-50 ${
               allowEmbed ? 'bg-purple-600' : 'bg-gray-300 dark:bg-gray-700'
             }`}
           >
@@ -99,7 +99,7 @@ export function ShareEmbedAndQr({
               rows={3}
               value={snippet}
               onFocus={(e) => e.currentTarget.select()}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-xs font-mono resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 text-xs font-mono resize-none focus:outline-hidden focus:ring-2 focus:ring-purple-500"
             />
             <button
               type="button"
@@ -123,7 +123,7 @@ export function ShareEmbedAndQr({
             type="button"
             onClick={() => setShowQr(!showQr)}
             aria-expanded={showQr}
-            className="flex-shrink-0 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors"
+            className="shrink-0 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-hidden focus:ring-2 focus:ring-purple-500 transition-colors"
           >
             {showQr ? t('sharing.qrHide') : t('sharing.qrShow')}
           </button>
@@ -141,7 +141,7 @@ export function ShareEmbedAndQr({
                 <a
                   href={qrDataUrl}
                   download={`${fileName || 'diagram'}-qr.png`}
-                  className="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-none focus:ring-2 focus:ring-purple-500 rounded"
+                  className="text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-hidden focus:ring-2 focus:ring-purple-500 rounded-sm"
                 >
                   {t('sharing.qrDownload')}
                 </a>

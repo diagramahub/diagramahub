@@ -78,3 +78,32 @@ Results for 0.9.0 (DeepSeek `deepseek-flash` · Gemini `gemini-3.8-flash`; range
 Without the reference the models drew almost everything as a flowchart (it rendered, but it
 wasn't what was asked) and never used animation or BPMN shapes; with it, classic requests still
 come back without unrequested animation (0/40). The one miss left in generate is "block diagram", answered with a flowchart.
+
+## Chat benchmark v2 (conversations)
+
+`chat_v2.py` + `chat_v2_cases.py` run the real chat on 60 realistic cases: edits on
+medium and large diagrams (up to 123 lines), several changes in one message,
+questions, creation, 3-turn conversations, 14 broken Mermaid diagrams to fix (with the
+parser's real error) and the newer Mermaid types. Each turn is graded on: renders
+(Kroki; Mermaid through the mermaid 12 parser served by `MERMAID_VALIDATOR_URL`),
+the requested change is there, the rest of the diagram survives, and diagram vs text
+answer. It also reports seconds, AI requests and estimated tokens per turn.
+
+```bash
+# Backend container on the Mongo + Kroki networks, this folder mounted at /bench
+docker exec -e SET=all -e MERMAID_VALIDATOR_URL=http://host.docker.internal:8790/parse \
+  <container> sh -c 'cd /app && PYTHONPATH=/app:/bench \
+  python /bench/chat_v2.py you@example.com "label" deepseek:deepseek-flash' > results.json
+```
+
+`SET=base|hard|all` picks the cases (34, 26 or 60), `CASES=a,b` filters by name and
+`CONCURRENCY` sets parallel cases (default 3).
+
+Results for 0.10.0 (DeepSeek Flash, 60 cases):
+
+| | 0.9.x | 0.10.0 |
+|---|---|---|
+| Cases correct | 59/60 | 59/60 |
+| Broken diagrams fixed | 14/14 | 14/14 |
+| Created DBML renders | 7/8 creates | 8/8 creates |
+| Estimated tokens per turn | ~4,600 | ~2,700 |

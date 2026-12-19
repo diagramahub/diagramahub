@@ -10,6 +10,7 @@ import MfaSetupSection from '../components/mfa/MfaSetupSection';
 import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
 import { apiErrorMessage } from '../utils/apiError';
 import { exceedsPasswordMaxBytes } from '../utils/passwordPolicy';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 // Lista de zonas horarias comunes
 const TIMEZONES = [
@@ -39,6 +40,7 @@ const TIMEZONES = [
 export default function ProfilePage() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t('profile.title'));
   const { user, logout } = useAuth();
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -246,7 +248,7 @@ export default function ProfilePage() {
         )}
 
         {/* Profile Information */}
-        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 mb-6">
+        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800 mb-6">
           <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">{t('profile.profileInformation')}</h2>
             {!isEditingProfile && (
@@ -354,7 +356,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Security — Change Password */}
-        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800">
+        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800">
           <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">{t('profile.accountSecurity')}</h2>
             {!isChangingPassword && user?.can_change_password !== false && (
@@ -406,7 +408,7 @@ export default function ProfilePage() {
         <MfaSetupSection />
 
         {/* Linked Accounts Section */}
-        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 mt-6">
+        <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800 mt-6">
           <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800">
             <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">{t('profile.linkedAccounts')}</h2>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t('profile.linkedAccountsDescription')}</p>

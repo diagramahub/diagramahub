@@ -1,6 +1,6 @@
 # Backend
 
-API REST en **FastAPI** sobre **MongoDB 8** con el ODM **Beanie** (driver async Motor). Dependencias con **Poetry** (`backend/pyproject.toml`, Python `>=3.12,<3.14`; la imagen Docker usa Python 3.13).
+API REST en **FastAPI** sobre **MongoDB 9** con el ODM **Beanie** (API async de PyMongo). Dependencias con **Poetry** (`backend/pyproject.toml`, Python `>=3.12,<3.14`; la imagen Docker usa Python 3.13).
 
 ## Estructura
 
@@ -12,7 +12,7 @@ backend/app/
 │   ├── security.py       # JWT + BCrypt
 │   ├── rate_limit.py     # limitador sliding-window en memoria compartido
 │   ├── request_limits.py # middleware ASGI de tamaño máximo del cuerpo (413)
-│   └── clock.py          # utcnow() sin zona horaria (como lo devuelve Motor)
+│   └── clock.py          # utcnow() sin zona horaria (como lo devuelve PyMongo)
 └── api/
     ├── deps.py      # get_current_user_email / get_current_user / get_current_user_id
     └── v1/<módulo>/ # un módulo por entidad

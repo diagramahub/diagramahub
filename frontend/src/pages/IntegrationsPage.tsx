@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { Navigate } from 'react-router-dom';
 import IntegrationsSection from '../components/admin/IntegrationsSection';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function IntegrationsPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('integrations.title'));
   const { user } = useAuth();
 
   // Only admins can access this page

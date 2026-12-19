@@ -55,29 +55,38 @@ sequenceDiagram
     Y->>D: "Add a validation step before payment"
     D->>P: Instructions + current diagram + history
     P-->>D: Reply with the diagram
-    D->>D: Validates the syntax (and asks for a fix if it fails)
-    D-->>Y: Diagram preview
-    Y->>D: ✓ Accept or ✗ Reject
+    D->>D: Checks it renders (and asks for a fix if it fails)
+    D-->>Y: Proposed diagram, with its changes
+    Y->>D: Apply or Discard
 ```
 
 ### Quick actions
 
-Below the message box there are four shortcuts:
+An empty chat shows four suggestions, and they are always available as buttons below the message box:
 
 | Action | What it asks the model |
 |---|---|
-| 🧠 **Explain** | To explain the diagram clearly and briefly. It does not change the diagram. |
-| 🎨 **Improve UI** | To make it clearer, cleaner and easier to read. |
-| ⚙️ **Improve Process** | To improve the process it represents so it is more efficient. |
-| 🛠️ **Fix** | To fix syntax, structure or rendering errors and return the complete diagram. |
+| **Explain** | To explain the diagram clearly and briefly. It does not change the diagram. |
+| **Improve design** | To make it clearer, tidier and easier to read. |
+| **Improve process** | To improve the process it represents so it is more efficient. |
+| **Fix** | To fix syntax, structure or rendering errors and return the complete diagram. |
+
+### While it replies
+
+The chat shows its progress in three steps: **Thinking**, **Generating** and **Done**, with the elapsed seconds. If the diagram doesn't render and the assistant is fixing it, the step changes to **Fixing (1/2)**. **Stop** ends the reply.
+
+You can type your next message meanwhile and send it when the current reply finishes. If you scroll up, the chat stops jumping to the end and shows **Jump to latest**.
 
 ### Review the changes
 
-When the assistant proposes a diagram, the chat shows a **Diagram preview** (with **View larger**):
+When the assistant proposes a diagram, the chat shows it as a **Proposed diagram**:
 
-- **✓ Accept** applies the change to the editor.
-- **✗ Reject** discards it.
-- On earlier proposals you can use **↩ Restore** or **↩ Use** to go back to that version.
+- A summary of how many lines it adds and removes compared to the current diagram, with **View changes** to review only the lines that change.
+- The diagram preview, with **View larger**.
+- **Apply** puts it in the editor and saves it like any other change. **Undo** shows for a few seconds in case you change your mind.
+- **Discard** sets it aside.
+
+Applied and discarded proposals stay as a compact row with their status, and from there you can **Apply again** that version. The assistant knows which ones you applied or discarded, so you can ask it to "undo that" or "try another way".
 
 ### Chat sessions
 
@@ -107,18 +116,17 @@ It uses the model selected in the chat, which must read images: the **Gemini, Op
 
 ## Automatic fixing
 
-With **Fix generated diagrams automatically** (in **Settings → AI Integrations**, on by default), if the Mermaid or D2 code the AI generates cannot be rendered, DiagramaHub asks the model for **one fix** before showing it to you:
+With **Fix generated diagrams automatically** (in **Settings → AI Integrations**, on by default), if the code the AI generates cannot be rendered, DiagramaHub asks the model for a fix before showing it to you. It sends the renderer's error with the lines around it and asks to change only what breaks.
 
-- **Mermaid** is validated in your browser with the same engine that draws the diagram.
-- **D2** is validated on the server.
-- **PlantUML and DBML** are not fixed automatically: their validation produced false positives.
+- **PlantUML, D2 and DBML** are checked on the server with the same engine that draws them, with up to **2** fix attempts.
+- **Mermaid** is checked in your browser with the same engine that draws the diagram. If it fails, the chat asks for a fix and shows it as a compact notice, **Automatic fix: a syntax error was detected**, with **Details**.
 
 !!! tip "Each automatic fix uses one extra call on your key"
     If you prefer to control usage, turn this option off and use **Fix** only when you need it.
 
 ## Fix with AI from the editor
 
-If the diagram has an error, the code panel shows a **Fix with AI** button. The proposal is shown next to the original code so you can review the changes before applying them.
+If the diagram has an error, the code panel shows a **Fix with AI** button. The proposal is shown as a line-by-line comparison with the original code, with line numbers and **Show all the code**, so you can review the changes before applying them.
 
 ## Replies that are too long
 

@@ -18,6 +18,7 @@ import { dateLocale } from '../utils/locale';
 import { PublicationCardView } from '../components/community/PublicationCardView';
 import { TYPE_BADGES } from '../components/community/typeBadges';
 import EmptyState from '../components/EmptyState';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const PAGE_SIZE = 24;
 const TYPES: PublishableType[] = ['mermaid', 'plantuml', 'd2', 'dbml'];
@@ -26,6 +27,7 @@ type Tab = CommunityTab | 'reports';
 /** Community portal: browse, filter and star published diagrams. */
 export default function CommunityPage() {
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t('community.title'));
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const { isAuthenticated, requireAccount, accountPrompt } = useAccountGate();
@@ -124,14 +126,14 @@ export default function CommunityPage() {
   ];
 
   const chipClass = (on: boolean) =>
-    `inline-flex items-center h-7 px-2.5 text-xs font-medium rounded-md whitespace-nowrap border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
+    `inline-flex items-center h-7 px-2.5 text-xs font-medium rounded-md whitespace-nowrap border transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
       on
         ? 'bg-purple-50 text-purple-700 border-purple-300 dark:bg-purple-500/15 dark:text-purple-200 dark:border-purple-500/40'
         : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:bg-gray-900 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-100'
     }`;
   // Diagram type: one segmented control instead of separate chips.
   const segmentClass = (on: boolean) =>
-    `inline-flex items-center h-7 px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
+    `inline-flex items-center h-7 px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
       on
         ? 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white'
         : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
@@ -167,9 +169,9 @@ export default function CommunityPage() {
               if ((item.id === 'starred' || item.id === 'mine') && !requireAccount('tabs')) return;
               setTab(item.id);
             }}
-            className={`h-10 px-3 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 rounded-t-md ${
+            className={`h-10 px-3 whitespace-nowrap transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 rounded-t-md ${
               tab === item.id
-                ? 'text-gray-900 dark:text-white font-medium shadow-[inset_0_-2px_0_theme(colors.purple.600)] dark:shadow-[inset_0_-2px_0_theme(colors.purple.400)]'
+                ? 'text-gray-900 dark:text-white font-medium shadow-[inset_0_-2px_0_var(--color-purple-600)] dark:shadow-[inset_0_-2px_0_var(--color-purple-400)]'
                 : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
             }`}
           >
@@ -191,12 +193,12 @@ export default function CommunityPage() {
               aria-label={t('community.searchPlaceholder')}
               className="input min-w-0 sm:flex-1"
             />
-            <div className="inline-flex self-start sm:self-auto h-9 items-center rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-sm overflow-hidden" role="group" aria-label={t('community.filterByType')}>
-              <button type="button" onClick={() => setType(null)} aria-pressed={type === null} className={`${segmentClass(type === null)} rounded`}>
+            <div className="inline-flex self-start sm:self-auto h-9 items-center rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-0.5 shadow-xs overflow-hidden" role="group" aria-label={t('community.filterByType')}>
+              <button type="button" onClick={() => setType(null)} aria-pressed={type === null} className={`${segmentClass(type === null)} rounded-sm`}>
                 {t('community.allTypes')}
               </button>
               {TYPES.map((value) => (
-                <button key={value} type="button" onClick={() => setType(type === value ? null : value)} aria-pressed={type === value} className={`${segmentClass(type === value)} rounded`}>
+                <button key={value} type="button" onClick={() => setType(type === value ? null : value)} aria-pressed={type === value} className={`${segmentClass(type === value)} rounded-sm`}>
                   {TYPE_BADGES[value].label}
                 </button>
               ))}
@@ -274,7 +276,7 @@ function ReportsPanel({ reports, loading, error, language }: { reports: Communit
         <li key={r.id} className="p-4 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
           <div className="min-w-0">
             <p className="text-sm text-gray-900 dark:text-gray-100">
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 mr-2">
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-sm bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 mr-2">
                 {t(`community.reports.target.${r.target_type}`)}
               </span>
               {r.publication_title}
@@ -285,7 +287,7 @@ function ReportsPanel({ reports, loading, error, language }: { reports: Communit
           </div>
           <Link
             to={`/community/${r.publication_id}`}
-            className="self-start sm:self-auto text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-none focus:ring-2 focus:ring-purple-500 rounded"
+            className="self-start sm:self-auto text-sm font-medium text-purple-600 dark:text-purple-400 hover:underline focus:outline-hidden focus:ring-2 focus:ring-purple-500 rounded-sm"
           >
             {t('community.reports.review')}
           </Link>

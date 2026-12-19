@@ -52,6 +52,7 @@ Si una escritura del registro falla, el error se anota en los logs del servidor 
 | `plan_created` / `plan_updated` / `plan_deleted` / `plan_price_added` | Un administrador cambió un plan o agregó un precio en otra moneda |
 | `community_published` / `community_unpublished` / `community_moderated` | Se publicó o retiró un diagrama de la Comunidad, o un administrador destacó/ocultó/restauró una publicación o comentario |
 | `api_token_created` / `api_token_revoked` | El usuario creó (`details`: id, permisos por área, vigencia) o revocó una API key |
+| `api_token_renamed` / `api_token_rotated` | El usuario cambió el nombre de una API key, o la rotó (`details`: id y nuevo vencimiento) |
 
 ## Consultar el registro
 

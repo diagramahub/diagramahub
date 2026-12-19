@@ -12,23 +12,32 @@ flowchart LR
 
 ## Código y vista previa
 
-Pulsa **Código** para abrir el panel de código, basado en el editor Monaco (el mismo motor de VS Code): números de línea, resaltado de sintaxis (D2 tiene un resaltado propio), deshacer/rehacer y colores que siguen el tema claro u oscuro de la aplicación.
+Pulsa **Código** para abrir el panel de código, basado en el editor Monaco (el mismo motor de VS Code): números de línea, resaltado de sintaxis (Mermaid, D2 y DBML tienen un resaltado propio), deshacer/rehacer y colores que siguen el tema claro u oscuro de la aplicación.
 
-- La **vista previa** se actualiza mientras escribes (con una breve pausa para no renderizar en cada tecla).
+- La **vista previa** se actualiza cuando haces una pausa al escribir, no en cada tecla.
 - El pie del panel muestra el número de líneas y el estado de la sintaxis: **Sin errores** o **Error de sintaxis**.
+- Si hay un error, queda marcado en su línea (subrayado, en el margen y en la barra de desplazamiento). El pie muestra el mensaje y **Error en la línea N** te lleva a ella.
+- **Tamaño del texto** y **Ajustar líneas largas** cambian cómo se ve el código; se recuerdan para la próxima vez.
 - **Copiar código** copia el código al portapapeles.
 - Puedes redimensionar el panel arrastrando su borde.
 
 !!! tip "Errores de sintaxis"
-    Si el diagrama tiene un error, la vista previa te muestra el mensaje y una lista de comprobaciones habituales (tipo de diagrama válido, flechas, caracteres sin escapar, comillas balanceadas). En el panel de código aparece el botón **Corregir con IA** (requiere un proveedor de IA configurado): propone una corrección con una explicación de los cambios y te muestra el **Código original** junto al **Código corregido** antes de que pulses **Aplicar corrección**. Consulta [Asistente de IA](ia.md).
+    Si el diagrama tiene un error, la vista previa te muestra el mensaje y una lista de comprobaciones habituales (tipo de diagrama válido, flechas, caracteres sin escapar, comillas balanceadas). En el panel de código aparece el botón **Corregir con IA** (requiere un proveedor de IA configurado): propone una corrección con una explicación de los cambios y te muestra una comparación línea por línea entre el **Código original** y el **Código corregido** antes de que pulses **Aplicar corrección**. Consulta [Asistente de IA](ia.md).
 
 ## Autoguardado
 
-No hay botón de guardar: **los cambios se guardan solos**.
+**Los cambios se guardan solos**: el código, el título, la descripción y la apariencia se guardan unos 1,5 segundos después de que dejas de escribir. Para guardar en el momento, pulsa ++ctrl+s++ (++cmd+s++ en macOS).
 
-- El código, el título, la descripción y la apariencia se guardan unos 1,5 segundos después de que dejas de escribir.
-- La barra muestra el estado (**Guardando...**, **Guardado** y hace cuánto: «Guardado hace 2m»).
-- Los guardados nunca se pisan entre sí: si uno tarda, el siguiente espera a que termine.
+La barra de estado y el panel de descripción muestran en qué punto está:
+
+| Estado | Qué significa |
+|---|---|
+| **Cambios sin guardar** | Hay cambios esperando la pausa para guardarse |
+| **Guardando…** | Se están enviando al servidor |
+| **Guardado** | Todo está guardado, con hace cuánto («Guardado hace 2m») |
+| **No se pudo guardar** | El guardado falló; **Reintentar** lo vuelve a intentar |
+
+Los guardados nunca se pisan entre sí: si uno tarda, el siguiente espera a que termine. Aplicar una propuesta del chat o una descripción generada con IA también pasa por esta cola, y durante unos segundos aparece **Deshacer**.
 
 ## Zoom y posición de la vista
 
@@ -60,6 +69,7 @@ Más sobre organización en [Proyectos y carpetas](organizacion.md).
 
 - **Fijar panel** lo mantiene abierto junto a la vista previa.
 - Puedes cambiar el tamaño del texto y el ancho del panel; esas preferencias se recuerdan por diagrama.
+- Muestra el número de palabras y avisa al acercarse al límite de 50 000 caracteres. ++esc++ termina la edición.
 - La descripción puede incluirse al exportar a PDF o Markdown (ver [Exportar e importar](exportar-importar.md)).
 
 ## Apariencia
@@ -99,6 +109,7 @@ Para los pizarrones a mano alzada, el menú ofrece **Convertir boceto…**, que 
 
 | Atajo | Acción |
 |---|---|
+| ++ctrl+s++ / ++cmd+s++ | Guardar ahora |
 | ++ctrl+b++ / ++cmd+b++ | Mostrar u ocultar el explorador |
 | ++esc++ | Salir del modo presentación |
 | ++enter++ / ++esc++ | Guardar / cancelar la edición del título |

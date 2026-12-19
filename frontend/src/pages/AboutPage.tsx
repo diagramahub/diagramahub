@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import apiService, { type RepositoryStats } from '../services/api';
 import { dateLocale } from '../utils/locale';
 import { formatStars, starsSpotlight } from '../utils/repositoryStars';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const REPOSITORY_URL = 'https://github.com/diagramahub/diagramahub';
 const RELEASES_URL = 'https://github.com/diagramahub/diagramahub/releases';
@@ -46,7 +47,7 @@ function StarCard({ stats, loading }: { stats: RepositoryStats | null; loading: 
   const spotlight = starsSpotlight(stars);
 
   return (
-    <div className="w-full rounded-xl bg-white p-5 text-gray-900 shadow-sm ring-1 ring-black/5 dark:bg-gray-900 dark:text-gray-100 dark:ring-white/10 sm:p-6">
+    <div className="w-full rounded-xl bg-white p-5 text-gray-900 shadow-xs ring-1 ring-black/5 dark:bg-gray-900 dark:text-gray-100 dark:ring-white/10 sm:p-6">
       <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
         <GitHubIcon className="h-4 w-4" />
         <span className="font-mono">diagramahub/diagramahub</span>
@@ -88,6 +89,7 @@ function StarCard({ stats, loading }: { stats: RepositoryStats | null; loading: 
 
 export default function AboutPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('about.title'));
   const [stats, setStats] = useState<RepositoryStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -143,7 +145,7 @@ export default function AboutPage() {
     <main className="min-h-full bg-gray-50 px-4 pb-10 pt-16 dark:bg-gray-950 sm:px-6 md:pt-6 lg:px-8">
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Hero (the page's illustration: the one place with a gradient) */}
-        <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-violet-800 via-purple-700 to-fuchsia-700 px-6 py-8 text-white sm:px-10 sm:py-12">
+        <section className="relative isolate overflow-hidden rounded-2xl bg-linear-to-br from-violet-800 via-purple-700 to-fuchsia-700 px-6 py-8 text-white sm:px-10 sm:py-12">
           <div className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-fuchsia-400/30 blur-3xl" aria-hidden="true" />
           <div className="grid items-center gap-8 lg:grid-cols-[1fr_20rem]">
             <div>

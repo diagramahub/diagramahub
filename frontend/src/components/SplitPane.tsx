@@ -85,7 +85,7 @@ export default function SplitPane({
     <div ref={containerRef} className="flex h-full w-full overflow-hidden">
       {/* Left panel */}
       <div
-        className="h-full overflow-hidden flex-shrink-0"
+        className="h-full overflow-hidden shrink-0"
         style={{ width: `${splitPercent}%` }}
       >
         {left}
@@ -94,7 +94,7 @@ export default function SplitPane({
       {/* Draggable divider */}
       <div
         onMouseDown={handleMouseDown}
-        className="relative flex-shrink-0 w-1.5 cursor-col-resize group"
+        className="relative shrink-0 w-1.5 cursor-col-resize group"
         role="separator"
         aria-label={t('editor.resizePanels')}
         aria-valuenow={Math.round(splitPercent)}

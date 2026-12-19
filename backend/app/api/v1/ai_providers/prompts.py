@@ -8,7 +8,11 @@ import re
 from typing import Optional
 
 from ..diagrams.mermaid_types import MERMAID_DIAGRAM_KEYWORDS
-from .mermaid_reference import other_mermaid_types_reference, type_reference_for_code
+from .mermaid_reference import (
+    chat_mermaid_types_reference,
+    other_mermaid_types_reference,
+    type_reference_for_code,
+)
 
 # ------------------------------------------------------------------ #
 #  Contexto de tipos de diagrama
@@ -1137,14 +1141,23 @@ def build_unified_chat_prompt(
     diagram_type: str,
     language: str = "es",
     preset_action: str | None = None,
+    user_message: str | None = None,
 ) -> str:
-    """System prompt unificado que detecta intencion automaticamente."""
+    """System prompt unificado que detecta intencion automaticamente.
+
+    With ``user_message``, the newer Mermaid types go as a one-line index plus the
+    full syntax of those the request needs, instead of every syntax on every turn.
+    """
     context = get_diagram_context(diagram_type, language)
     common_errors = get_common_errors_section(diagram_type, language)
+    if diagram_type == "mermaid" and user_message is not None:
+        other_types = f"{chat_mermaid_types_reference(user_message, diagram_code)}\n\n"
+    else:
+        other_types = _other_types_section(diagram_type)
     # Rules checked against the real renderers (also used by generate/improve)
     verified_rules = (
         f"{_VERIFIED_RULES[diagram_type]}\n\n" if diagram_type in _VERIFIED_RULES else ""
-    ) + _other_types_section(diagram_type)
+    ) + other_types
     action_instruction = _get_chat_action_instruction(preset_action, language)
 
     # Add Kroki rendering context for server-rendered types

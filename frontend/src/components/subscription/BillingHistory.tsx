@@ -75,7 +75,7 @@ export default function BillingHistory() {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800">
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800">
           <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">Historial de Pagos</h2>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Revisa tus transacciones anteriores</p>
@@ -91,7 +91,7 @@ export default function BillingHistory() {
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800">
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800">
           <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">Historial de Pagos</h2>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Revisa tus transacciones anteriores</p>
@@ -106,7 +106,7 @@ export default function BillingHistory() {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800">
+    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-800">
       <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 dark:border-gray-800">
         <h2 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100">{t('subscription.billing.title')}</h2>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t('subscription.billing.subtitle')}</p>

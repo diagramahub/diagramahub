@@ -7,6 +7,8 @@ from typing import Optional
 
 from beanie import PydanticObjectId
 from beanie.odm.enums import SortDirection
+from beanie.odm.operators.update.general import Set
+from beanie.odm.queries.update import UpdateResponse
 
 from .interfaces import IApiTokenRepository
 from .permissions import Permissions
@@ -66,6 +68,57 @@ class ApiTokenRepository(IApiTokenRepository):
             return None
         await token.delete()
         return token
+
+    async def get_for_user(self, token_id: str, user_id: str) -> Optional[ApiTokenInDB]:
+        """One of the user's tokens, or None if it doesn't exist or isn't theirs."""
+        try:
+            object_id = PydanticObjectId(token_id)
+        except Exception:
+            return None
+        return await ApiTokenInDB.find_one(
+            ApiTokenInDB.id == object_id, ApiTokenInDB.user_id == user_id
+        )
+
+    async def rename(self, token: ApiTokenInDB, name: str) -> ApiTokenInDB:
+        """Change a token's name (only that field is written)."""
+        await ApiTokenInDB.find_one(ApiTokenInDB.id == token.id).update({"$set": {"name": name}})
+        token.name = name
+        return token
+
+    async def replace_secret(
+        self,
+        token: ApiTokenInDB,
+        token_hash: str,
+        token_hint: str,
+        permissions: Permissions,
+        created_at: datetime,
+        expires_at: Optional[datetime],
+    ) -> Optional[ApiTokenInDB]:
+        """Swap the hash in one atomic update, matched on the current hash.
+
+        Matching the old hash makes two concurrent rotations safe: only one
+        wins, the other gets None instead of silently replacing the winner.
+        """
+        updated = await ApiTokenInDB.find_one(
+            ApiTokenInDB.id == token.id, ApiTokenInDB.token_hash == token.token_hash
+        ).update(
+            Set(
+                {
+                    ApiTokenInDB.token_hash: token_hash,
+                    ApiTokenInDB.token_hint: token_hint,
+                    ApiTokenInDB.permissions: {
+                        area.value: level.value for area, level in permissions.items()
+                    },
+                    ApiTokenInDB.scope: None,
+                    ApiTokenInDB.created_at: created_at,
+                    ApiTokenInDB.expires_at: expires_at,
+                    ApiTokenInDB.last_used_at: None,
+                }
+            ),
+            response_type=UpdateResponse.NEW_DOCUMENT,
+        )
+        # NEW_DOCUMENT returns the updated document, or None when nothing matched
+        return updated if isinstance(updated, ApiTokenInDB) else None
 
     async def delete_by_user(self, user_id: str) -> int:
         """Delete every token of a user (account deletion)."""

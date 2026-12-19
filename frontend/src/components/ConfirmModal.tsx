@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -24,6 +25,9 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
+  const titleId = useId();
+  const messageId = useId();
+  const panelRef = useDialogA11y(isOpen, onClose, !isConfirming);
 
   // Reset confirming state when modal closes
   useEffect(() => {
@@ -47,25 +51,37 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full">
+    <div
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !isConfirming) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        role={isDangerous ? 'alertdialog' : 'dialog'}
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center gap-3">
             {isDangerous && (
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                <svg className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                <svg aria-hidden="true" className="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
             )}
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex-1">{title}</h3>
+            <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex-1">{title}</h3>
           </div>
         </div>
 
         {/* Body */}
         <div className="px-6 py-4">
-          <p className="text-gray-600 dark:text-gray-400">{message}</p>
+          <p id={messageId} className="text-gray-600 dark:text-gray-400">{message}</p>
         </div>
 
         {/* Footer */}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogA11y } from "../hooks/useDialogA11y";
 import type { Project } from "../types/project";
 
 interface MoveDiagramModalProps {
@@ -25,6 +26,8 @@ export default function MoveDiagramModal({
   const [targetProjectId, setTargetProjectId] = useState("");
   const [isMoving, setIsMoving] = useState(false);
   const selectRef = useRef<HTMLSelectElement>(null);
+  // Escape closes (unless a move is running) and Tab stays inside the dialog
+  const panelRef = useDialogA11y(isOpen, onClose, !isMoving);
   const availableProjects = projects.filter((project) => project.id !== currentProjectId);
 
   useEffect(() => {
@@ -35,13 +38,7 @@ export default function MoveDiagramModal({
     }
 
     selectRef.current?.focus();
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isMoving) onClose();
-    };
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isOpen, isMoving, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -58,10 +55,11 @@ export default function MoveDiagramModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="presentation"
     >
       <div
+        ref={panelRef}
         className="w-full max-w-md rounded-xl bg-white shadow-lg ring-1 ring-black/5 dark:ring-white/10 dark:bg-gray-900"
         role="dialog"
         aria-modal="true"

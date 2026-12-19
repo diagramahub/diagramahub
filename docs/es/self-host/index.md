@@ -15,7 +15,7 @@ exponerla a internet, conectar servicios externos y mantenerla al día.
 |---|---|
 | Docker + Docker Compose | Todo corre en contenedores; no necesitas Python ni Node en el host. |
 | Git | Para clonar el repositorio y actualizar. |
-| MongoDB 8 | Incluido como contenedor en el modo `local-full`, o externo (Atlas, servidor propio) en el modo `external-mongodb`. |
+| MongoDB 9 | Incluido como contenedor en el modo `local-full`, o externo (Atlas, servidor propio) en el modo `external-mongodb`. |
 | Puertos libres | `5173` (frontend), `5172` (API) y `27017` (MongoDB, solo modo `local-full`). |
 | Sistema operativo | El instalador `install.sh` detecta macOS, Ubuntu/Debian, CentOS/RHEL y Fedora. |
 
@@ -31,7 +31,7 @@ flowchart LR
     U -->|":5172 /api/v1"| B[backend<br/>FastAPI]
     subgraph net [diagramahub-network]
         F
-        B -->|MONGO_URI| M[(mongodb<br/>MongoDB 8)]
+        B -->|MONGO_URI| M[(mongodb<br/>MongoDB 9)]
     end
     subgraph knet [kroki-network]
         K[kroki<br/>PlantUML · D2 · DBML]

@@ -123,7 +123,7 @@ export function ActivityHeatmap({ data, error }: ActivityHeatmapProps) {
 
               {/* Hover detail + legend */}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-gray-600 dark:text-gray-300 min-h-[1rem]" aria-hidden="true">
+                <p className="text-xs text-gray-600 dark:text-gray-300 min-h-4" aria-hidden="true">
                   {hovered ? describe(hovered) : data.total === 0 ? t('dashboard.activity.empty') : t('dashboard.activity.hint')}
                 </p>
                 <div className="flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400" aria-hidden="true">
@@ -136,7 +136,7 @@ export function ActivityHeatmap({ data, error }: ActivityHeatmapProps) {
               </div>
             </div>
 
-            <dl className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-6 gap-y-4 lg:w-60 lg:flex-shrink-0 lg:pt-5">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-6 gap-y-4 lg:w-60 lg:shrink-0 lg:pt-5">
               <Figure label={t('dashboard.activity.diagramsLabel')} value={String(data.total)} />
               <Figure label={t('dashboard.activity.activeDaysLabel')} value={String(data.active_days)} />
               <Figure label={t('dashboard.activity.currentStreak')} value={t('dashboard.activity.streakDays', { count: data.current_streak })} />

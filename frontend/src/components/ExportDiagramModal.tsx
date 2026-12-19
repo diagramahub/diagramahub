@@ -146,7 +146,7 @@ const ExportDiagramModal: React.FC<ExportDiagramModalProps> = ({
             : '.mmd';
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="export-diagram-title">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="export-diagram-title">
       <div ref={panelRef} className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full mx-auto overflow-y-auto max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
@@ -217,7 +217,7 @@ const ExportDiagramModal: React.FC<ExportDiagramModalProps> = ({
                   onChange={(e) =>
                     setExportOptions({ ...exportOptions, includeDescription: e.target.checked })
                   }
-                  className="w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded-sm focus:ring-purple-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
                   {t('editor.includeDescription')}
@@ -230,7 +230,7 @@ const ExportDiagramModal: React.FC<ExportDiagramModalProps> = ({
                   onChange={(e) =>
                     setExportOptions({ ...exportOptions, includeProjectInfo: e.target.checked })
                   }
-                  className="w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded focus:ring-purple-500"
+                  className="w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded-sm focus:ring-purple-500"
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300">
                   {t('editor.includeProjectInfo')}
@@ -245,7 +245,7 @@ const ExportDiagramModal: React.FC<ExportDiagramModalProps> = ({
                     onChange={(e) =>
                       setExportOptions({ ...exportOptions, transparentBackground: e.target.checked })
                     }
-                    className="w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded focus:ring-purple-500"
+                    className="w-4 h-4 text-purple-600 border-gray-300 dark:border-gray-700 rounded-sm focus:ring-purple-500"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">
                     {t('editor.transparentBackground')}

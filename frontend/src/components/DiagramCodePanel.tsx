@@ -7,6 +7,17 @@ import apiService from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
 import type { FixDiagramResponse } from '../types/ai';
 import { mermaidSyntaxError } from '../utils/mermaidCheck';
+import { errorLineFromMessage, errorSummary } from '../utils/editorErrors';
+
+const FONT_SIZE_KEY = 'codeEditor.fontSize';
+const WORD_WRAP_KEY = 'codeEditor.wordWrap';
+const MIN_FONT = 10;
+const MAX_FONT = 22;
+
+const readNumber = (key: string, fallback: number) => {
+  const value = Number(localStorage.getItem(key));
+  return Number.isFinite(value) && value >= MIN_FONT && value <= MAX_FONT ? value : fallback;
+};
 
 // Compact fix button for the title bar
 function FixButton({ diagramId, diagramType, errorContext, onFixSuccess, onFixError }: {
@@ -53,7 +64,7 @@ function FixButton({ diagramId, diagramType, errorContext, onFixSuccess, onFixEr
     <button
       onClick={handleFix}
       disabled={isFixing}
-      className="p-1 rounded transition-colors text-purple-500 hover:text-purple-400 disabled:opacity-50"
+      className="p-1 rounded-sm transition-colors text-purple-500 hover:text-purple-400 disabled:opacity-50"
       aria-label={t('editor.fixWithAI')}
       title={t('editor.fixWithAI')}
     >
@@ -77,6 +88,8 @@ interface DiagramCodePanelProps {
   diagramType: string;
   hasError: boolean;
   errorMessage?: string;
+  /** Line of the error when known (else read from the message). */
+  errorLine?: number;
   onCopy: () => void;
   copied: boolean;
   onClose: () => void;
@@ -92,6 +105,7 @@ export default function DiagramCodePanel({
   diagramType,
   hasError,
   errorMessage,
+  errorLine,
   onCopy,
   copied,
   onClose,
@@ -103,12 +117,67 @@ export default function DiagramCodePanel({
   const { t } = useTranslation();
   const { theme } = useTheme();
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
+  const monacoRef = useRef<Parameters<OnMount>[1] | null>(null);
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const [editorHeight, setEditorHeight] = useState(400);
+  const [editorReady, setEditorReady] = useState(false);
+  const [fontSize, setFontSize] = useState(() => readNumber(FONT_SIZE_KEY, 13));
+  const [wordWrap, setWordWrap] = useState(() => localStorage.getItem(WORD_WRAP_KEY) !== 'off');
+
+  const changeFontSize = (delta: number) => {
+    setFontSize((size) => {
+      const next = Math.min(MAX_FONT, Math.max(MIN_FONT, size + delta));
+      localStorage.setItem(FONT_SIZE_KEY, String(next));
+      return next;
+    });
+  };
+  const toggleWordWrap = () => {
+    setWordWrap((wrap) => {
+      localStorage.setItem(WORD_WRAP_KEY, wrap ? 'off' : 'on');
+      return !wrap;
+    });
+  };
+
+  const lineCount = value.split('\n').length;
+  const errorAtLine = hasError ? errorLine ?? errorLineFromMessage(errorMessage, lineCount) : undefined;
+  const errorText = errorSummary(errorMessage);
+
+  // Mark the error in the editor (red squiggle + gutter + overview ruler) instead of
+  // only a red dot whose message lived in a tooltip.
+  useEffect(() => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    const model = editor?.getModel();
+    if (!editor || !monaco || !model) return;
+    if (!errorAtLine || errorAtLine > model.getLineCount()) {
+      monaco.editor.setModelMarkers(model, 'diagram', []);
+      return;
+    }
+    monaco.editor.setModelMarkers(model, 'diagram', [
+      {
+        severity: monaco.MarkerSeverity.Error,
+        message: errorText || t('editor.syntaxError'),
+        startLineNumber: errorAtLine,
+        startColumn: model.getLineFirstNonWhitespaceColumn(errorAtLine) || 1,
+        endLineNumber: errorAtLine,
+        endColumn: model.getLineMaxColumn(errorAtLine),
+      },
+    ]);
+  }, [errorAtLine, errorText, editorReady, value, t]);
+
+  const goToErrorLine = () => {
+    const editor = editorRef.current;
+    if (!editor || !errorAtLine) return;
+    editor.revealLineInCenter(errorAtLine);
+    editor.setPosition({ lineNumber: errorAtLine, column: 1 });
+    editor.focus();
+  };
 
   // Force layout when editor mounts or container resizes
-  const handleEditorDidMount: OnMount = useCallback((editor) => {
+  const handleEditorDidMount: OnMount = useCallback((editor, monaco) => {
     editorRef.current = editor;
+    monacoRef.current = monaco;
+    setEditorReady(true);
     // Force layout after a short delay to ensure container is sized
     setTimeout(() => {
       editor.layout();
@@ -165,7 +234,7 @@ export default function DiagramCodePanel({
   return (
     <div className="h-full flex flex-col bg-white dark:bg-gray-950 overflow-hidden">
       {/* Title bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 bg-gray-100 dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 flex-shrink-0">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-gray-100 dark:bg-gray-950 border-b border-gray-200 dark:border-gray-800 shrink-0">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-mono text-gray-600 dark:text-gray-400">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,9 +256,44 @@ export default function DiagramCodePanel({
               onFixError={onFixError}
             />
           )}
+          <div className="hidden sm:flex items-center gap-0.5 mr-1" role="group" aria-label={t('editor.codeView.textSize')}>
+            <button
+              type="button"
+              onClick={() => changeFontSize(-1)}
+              disabled={fontSize <= MIN_FONT}
+              className="px-1 py-0.5 rounded-sm text-[11px] font-semibold text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 disabled:opacity-40"
+              aria-label={t('editor.codeView.smallerText')}
+              title={t('editor.codeView.smallerText')}
+            >
+              A−
+            </button>
+            <span className="text-[10px] tabular-nums text-gray-400 w-5 text-center" aria-hidden="true">{fontSize}</span>
+            <button
+              type="button"
+              onClick={() => changeFontSize(1)}
+              disabled={fontSize >= MAX_FONT}
+              className="px-1 py-0.5 rounded-sm text-[13px] font-semibold text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 disabled:opacity-40"
+              aria-label={t('editor.codeView.largerText')}
+              title={t('editor.codeView.largerText')}
+            >
+              A+
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={toggleWordWrap}
+            aria-pressed={wordWrap}
+            className={`p-1 rounded-sm transition-colors ${wordWrap ? 'text-purple-600 dark:text-purple-400' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
+            aria-label={t('editor.codeView.wordWrap')}
+            title={t('editor.codeView.wordWrap')}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h13a3 3 0 010 6h-4m0 0l2-2m-2 2l2 2M4 18h5" />
+            </svg>
+          </button>
           <button
             onClick={onCopy}
-            className={`p-1 rounded transition-colors ${copied ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'}`}
+            className={`p-1 rounded-sm transition-colors ${copied ? 'text-green-400' : 'text-gray-500 hover:text-gray-300'}`}
             aria-label={copied ? t('editor.copied') : t('editor.copyCode')}
           >
             {copied ? (
@@ -200,7 +304,7 @@ export default function DiagramCodePanel({
           </button>
           <button
             onClick={onClose}
-            className="p-1 rounded transition-colors text-gray-500 hover:text-gray-300"
+            className="p-1 rounded-sm transition-colors text-gray-500 hover:text-gray-300"
             aria-label={t('common.close')}
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -220,12 +324,12 @@ export default function DiagramCodePanel({
           theme={editorTheme}
           options={{
             minimap: { enabled: false },
-            fontSize: 13,
+            fontSize,
             lineNumbers: 'on',
             scrollBeyondLastLine: false,
             automaticLayout: true,
             tabSize: 2,
-            wordWrap: 'on',
+            wordWrap: wordWrap ? 'on' : 'off',
             wrappingIndent: 'indent',
             padding: { top: 8, bottom: 8 },
             renderLineHighlight: 'all',
@@ -245,7 +349,7 @@ export default function DiagramCodePanel({
             guides: { bracketPairs: true, indentation: true },
           }}
           loading={
-            <div className="flex items-center justify-center h-full bg-gray-900">
+            <div className="flex items-center justify-center h-full bg-white dark:bg-gray-900">
               <div className="text-sm text-gray-500">{t('editor.loadingEditor')}</div>
             </div>
           }
@@ -253,12 +357,23 @@ export default function DiagramCodePanel({
       </div>
 
       {/* Status bar */}
-      <div className="flex items-center justify-between px-3 py-1 bg-gray-100 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 text-xs font-mono text-gray-600 dark:text-gray-400 flex-shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between px-3 py-1 bg-gray-100 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800 text-xs font-mono text-gray-600 dark:text-gray-400 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
           {hasError ? (
-            <span className="flex items-center gap-1 text-red-400">
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              {t('editor.syntaxError')}
+            <span className="flex items-center gap-1.5 text-red-600 dark:text-red-400 min-w-0" title={errorMessage || undefined}>
+              <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              {errorAtLine ? (
+                <button
+                  type="button"
+                  onClick={goToErrorLine}
+                  className="shrink-0 font-semibold underline decoration-dotted underline-offset-2 hover:decoration-solid rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50"
+                >
+                  {t('editor.codeView.errorAtLine', { line: errorAtLine })}
+                </button>
+              ) : (
+                <span className="shrink-0">{t('editor.syntaxError')}</span>
+              )}
+              {errorText && <span className="truncate font-sans">{errorText}</span>}
             </span>
           ) : (
             <span className="flex items-center gap-1 text-green-400">
@@ -267,8 +382,8 @@ export default function DiagramCodePanel({
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <span>{t('editor.lineCount', { count: value.split('\n').length })}</span>
+        <div className="flex items-center gap-2 shrink-0 pl-2">
+          <span>{t('editor.lineCount', { count: lineCount })}</span>
           <span className="text-gray-400 dark:text-gray-600">|</span>
           <span className="uppercase">{diagramType}</span>
         </div>

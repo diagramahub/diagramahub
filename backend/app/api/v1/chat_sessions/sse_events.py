@@ -32,16 +32,24 @@ def token_event(content: str) -> str:
     return format_sse_event({"type": "token", "content": content})
 
 
-def phase_event(phase: str) -> str:
+def phase_event(phase: str, step: Optional[str] = None, attempt: Optional[int] = None) -> str:
     """Create an SSE event for a generation phase indicator.
 
     Args:
         phase: The phase label (e.g., "Thinking…", "Generating code…").
+        step: Stable id of the phase (thinking, analyzing, generating,
+            validating) so the client can show its own translated steps.
+        attempt: For ``validating``: which corrective attempt is running.
 
     Returns:
         Formatted SSE phase event.
     """
-    return format_sse_event({"type": "phase", "phase": phase})
+    data: dict = {"type": "phase", "phase": phase}
+    if step:
+        data["step"] = step
+    if attempt:
+        data["attempt"] = attempt
+    return format_sse_event(data)
 
 
 def mode_event(mode: str) -> str:

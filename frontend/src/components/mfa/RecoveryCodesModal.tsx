@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 
 interface RecoveryCodesModalProps {
   codes: string[];
@@ -11,6 +12,13 @@ export default function RecoveryCodesModal({ codes, isOpen, onClose }: RecoveryC
   const { t } = useTranslation();
   const [confirmed, setConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const titleId = useId();
+  const panelRef = useDialogA11y(isOpen, () => {
+    setConfirmed(false);
+    setCopied(false);
+    onClose();
+  }, confirmed);
 
   if (!isOpen) return null;
 
@@ -39,9 +47,15 @@ export default function RecoveryCodesModal({ codes, isOpen, onClose }: RecoveryC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full mx-4 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full mx-4 p-6"
+      >
+        <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
           {t('mfa.recoveryCodes.title')}
         </h3>
         <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
@@ -61,7 +75,7 @@ export default function RecoveryCodesModal({ codes, isOpen, onClose }: RecoveryC
           {codes.map((code, index) => (
             <div
               key={index}
-              className="bg-gray-50 dark:bg-gray-950/50 border border-gray-200 dark:border-gray-800 rounded px-3 py-2 text-center font-mono text-sm text-gray-800 dark:text-gray-200"
+              className="bg-gray-50 dark:bg-gray-950/50 border border-gray-200 dark:border-gray-800 rounded-sm px-3 py-2 text-center font-mono text-sm text-gray-800 dark:text-gray-200"
             >
               {code}
             </div>
@@ -80,7 +94,7 @@ export default function RecoveryCodesModal({ codes, isOpen, onClose }: RecoveryC
             type="checkbox"
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
-            className="w-4 h-4 text-purple-600 dark:text-purple-400 border-gray-300 dark:border-gray-700 rounded focus:ring-purple-500"
+            className="w-4 h-4 text-purple-600 dark:text-purple-400 border-gray-300 dark:border-gray-700 rounded-sm focus:ring-purple-500"
           />
           <span className="text-sm text-gray-700 dark:text-gray-300">
             {t('mfa.recoveryCodes.confirmSaved')}

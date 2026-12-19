@@ -28,7 +28,7 @@ This level is recommended if you want to **explore the application**, **test new
 
 **Key aspects:**
 
-* Manages a **MongoDB 8** database in a Docker container with a persistent volume.
+* Manages a **MongoDB 9** database in a Docker container with a persistent volume.
 * Deploys **Kroki** (server-side rendering for PlantUML, D2 and DBML), reachable only inside the Docker network.
 * Deploys the Backend (FastAPI on port 5172).
 * Deploys the Frontend (Vite/React on port 5173).

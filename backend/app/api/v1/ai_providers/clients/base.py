@@ -2,8 +2,9 @@
 Base abstract client for AI providers.
 """
 
+import asyncio
 from abc import ABC, abstractmethod
-from typing import AsyncGenerator, Dict, Any, Optional
+from typing import Any, AsyncGenerator, AsyncIterable, Dict, Optional, TypeVar
 
 from ..prompts import (
     build_code_system_prompt,
@@ -16,6 +17,39 @@ from ..prompts import (
 # Diagram code can be long, and reasoning models spend part of the output
 # budget thinking: code requests (generate, improve, fix, convert) get a larger
 # budget than chat.
+# Seconds a streamed reply may go without receiving ANY data from the provider.
+# Reasoning models can think for over a minute before the first visible token,
+# while the connection stays alive (pings, reasoning deltas): that is not a stall.
+STREAM_IDLE_TIMEOUT = 120.0
+
+# Whole non-streamed completion (the chat's corrective retries, generate, fix):
+# a complete diagram of CODE_MAX_TOKENS can take well over a minute.
+COMPLETION_TIMEOUT = 180.0
+
+_Item = TypeVar("_Item")
+
+
+async def iterate_with_idle_timeout(
+    stream: AsyncIterable[_Item], provider_name: str, timeout: float = STREAM_IDLE_TIMEOUT
+) -> AsyncGenerator[_Item, None]:
+    """Yield the stream's items; fail only when the provider sends nothing for ``timeout`` s.
+
+    The previous check ran when a chunk arrived, before looking at it, so the first
+    visible token after a long reasoning phase was discarded as a "timeout".
+    """
+    iterator = stream.__aiter__()
+    while True:
+        try:
+            item = await asyncio.wait_for(iterator.__anext__(), timeout)
+        except StopAsyncIteration:
+            return
+        except asyncio.TimeoutError as error:
+            raise ValueError(
+                f"{provider_name} stream timeout: no data received in {int(timeout)}s"
+            ) from error
+        yield item
+
+
 CODE_MAX_TOKENS = 8192
 # Code must follow a strict syntax: low temperature (ignored by models that
 # don't accept it).

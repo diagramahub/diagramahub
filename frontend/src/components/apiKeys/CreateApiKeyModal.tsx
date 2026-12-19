@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import apiService from '../../services/api';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { apiErrorMessage } from '../../utils/apiError';
-import { API_KEY_AREAS, AREA_LEVELS, levelLabel, matchingPreset, presetPermissions, snippet, type ApiKeyPreset } from '../../utils/apiKeys';
+import { API_KEY_AREAS, AREA_LEVELS, levelLabel, matchingPreset, presetPermissions, type ApiKeyPreset } from '../../utils/apiKeys';
+import { NewKeyReveal } from './NewKeyReveal';
 import type { AccessLevel, ApiKeyPermissions, CreateApiTokenRequest, CreatedApiToken } from '../../types/apiTokens';
 
 const EXPIRATIONS: CreateApiTokenRequest['expires_in_days'][] = [30, 90, 365, null];
@@ -24,7 +25,6 @@ export function CreateApiKeyModal({ isOpen, onClose, onCreated, baseUrl }: Creat
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<CreatedApiToken | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const reset = () => {
     setName('');
@@ -32,7 +32,6 @@ export function CreateApiKeyModal({ isOpen, onClose, onCreated, baseUrl }: Creat
     setPermissions(presetPermissions('read'));
     setError(null);
     setCreated(null);
-    setCopied(false);
   };
   const close = () => {
     if (creating) return;
@@ -64,24 +63,14 @@ export function CreateApiKeyModal({ isOpen, onClose, onCreated, baseUrl }: Creat
     }
   };
 
-  const copy = async () => {
-    if (!created) return;
-    try {
-      await navigator.clipboard.writeText(created.token);
-      setCopied(true);
-    } catch {
-      /* the key stays selectable in the field */
-    }
-  };
-
   const segment = (on: boolean, level: AccessLevel) =>
-    `h-7 px-2.5 text-xs font-medium rounded transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
+    `h-7 px-2.5 text-xs font-medium rounded transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
       on
         ? level === 'none'
-          ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
+          ? 'bg-white text-gray-900 shadow-xs dark:bg-gray-700 dark:text-white'
           : level === 'read'
-            ? 'bg-purple-600 text-white shadow-sm'
-            : 'bg-amber-500 text-white shadow-sm'
+            ? 'bg-purple-600 text-white shadow-xs'
+            : 'bg-amber-500 text-white shadow-xs'
         : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
     }`;
 
@@ -119,30 +108,8 @@ export function CreateApiKeyModal({ isOpen, onClose, onCreated, baseUrl }: Creat
 
         {created ? (
           <>
-            <div className="px-5 py-4 space-y-4 overflow-y-auto">
-              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-4 py-3 rounded-lg text-sm" role="status">
-                {t('apiKeys.copyNow')}
-              </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={created.token}
-                  onFocus={(e) => e.currentTarget.select()}
-                  aria-label={t('apiKeys.keyLabel')}
-                  className="input font-mono text-xs bg-gray-50 dark:bg-gray-950"
-                />
-                <button type="button" onClick={copy} className="btn btn-secondary flex-shrink-0">
-                  {copied ? t('apiKeys.copied') : t('apiKeys.copy')}
-                </button>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{t('apiKeys.tryIt')}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('apiKeys.tryItHint')}</p>
-                <pre className="mt-2 text-xs leading-5 font-mono bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200 rounded-lg border border-gray-200 dark:border-gray-800 p-3 overflow-x-auto">
-                  {`export DIAGRAMAHUB_API_KEY="${created.token}"\n${snippet({ method: 'GET', path: created.permissions.projects !== 'none' ? '/projects' : '/diagrams/recent' }, baseUrl, 'curl')}`}
-                </pre>
-              </div>
+            <div className="px-5 py-4 overflow-y-auto">
+              <NewKeyReveal created={created} baseUrl={baseUrl} />
             </div>
             <div className="px-5 py-3 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/50 rounded-b-xl flex justify-end">
               <button type="button" onClick={close} className="btn btn-primary">{t('apiKeys.done')}</button>

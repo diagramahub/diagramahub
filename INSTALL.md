@@ -21,14 +21,14 @@ wget -qO- https://raw.githubusercontent.com/diagramahub/diagramahub/main/install
 - ✅ **Auto-installs Docker** - Detects your OS and installs Docker if needed
 - ✅ **OS Detection** - Supports Ubuntu, Debian, CentOS, Fedora, RHEL, macOS
 - ✅ **Interactive wizard** - Guides you through MongoDB setup (local or external)
-- ✅ **MongoDB 8** - Deploys latest MongoDB with automatic patch updates
+- ✅ **MongoDB 9** - Deploys latest MongoDB with automatic patch updates
 - ✅ **Automatic start** - Builds and starts DiagramHub for you
 - ✅ **Fast installation** - Complete setup in 3-5 minutes
 
 This is the **recommended method** for new installations.
 
 **MongoDB Options:**
-1. **Local MongoDB** - Deploys MongoDB 8 in Docker with automatic patch updates
+1. **Local MongoDB** - Deploys MongoDB 9 in Docker with automatic patch updates
 2. **External MongoDB** - Connect to MongoDB Atlas or your own MongoDB server
 
 ---
@@ -53,7 +53,7 @@ docker-compose --version
 
 DiagramHub provides pre-configured deployment folders in the `deploy/` directory:
 
-- `deploy/local-full/`: Includes MongoDB 8, Backend, and Frontend.
+- `deploy/local-full/`: Includes MongoDB 9, Backend, and Frontend.
 - `deploy/external-mongodb/`: Includes only Backend and Frontend.
 
 ### 2. Configure Environment

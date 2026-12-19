@@ -86,7 +86,7 @@ const ResetPasswordPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-4">
-      <div className="max-w-md w-full space-y-8 bg-white dark:bg-gray-900 p-8 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+      <div className="max-w-md w-full space-y-8 bg-white dark:bg-gray-900 p-8 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs">
         <div>
           <h2 className="mt-6 flex justify-center">
             <BrandLogo size="lg" />
@@ -98,7 +98,7 @@ const ResetPasswordPage: React.FC = () => {
 
         {success ? (
           <div className="mt-8 space-y-6">
-            <div className="bg-green-50 dark:bg-green-900/20 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-300 px-4 py-3 rounded">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-300 px-4 py-3 rounded-sm">
               <span className="block sm:inline">{t('auth.resetPasswordSuccess')}</span>
             </div>
             <p className="text-center text-sm text-gray-500 dark:text-gray-400">
@@ -108,7 +108,7 @@ const ResetPasswordPage: React.FC = () => {
         ) : (
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded relative">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded-sm relative">
                 <span className="block sm:inline">{error}</span>
                 {error === t('auth.resetTokenInvalid') && (
                   <div className="mt-2">
@@ -124,7 +124,7 @@ const ResetPasswordPage: React.FC = () => {
             )}
 
             {validationErrors.length > 0 && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded relative">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-400 dark:border-red-600 text-red-700 dark:text-red-300 px-4 py-3 rounded-sm relative">
                 <ul className="list-disc list-inside">
                   {validationErrors.map((ve, i) => (
                     <li key={i} className="text-sm">{ve}</li>
@@ -133,7 +133,7 @@ const ResetPasswordPage: React.FC = () => {
               </div>
             )}
 
-            <div className="rounded-md shadow-sm space-y-4">
+            <div className="rounded-md shadow-xs space-y-4">
               <div>
                 <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   {t('auth.newPassword')}

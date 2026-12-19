@@ -25,16 +25,49 @@ You can also zoom with the mouse wheel and drag the diagram to move it.
 
 ## Presenting a folder or the whole project
 
-To go through several diagrams like slides, open the explorer and use **Present folder** in a folder's menu, or the **Present project** button in the explorer's header (root diagrams first, then each folder's). The presentation opens full width, one diagram per slide, in the explorer's order.
+To go through several diagrams as slides, open the explorer and choose where to start:
+
+- **Present project**, in the explorer's header.
+- **Present folder**, in a folder's menu (disabled when the folder has no diagrams).
+- **Present from here**, in a diagram's menu.
+
+Slides follow the explorer's order: folders first, then the root diagrams. The presentation opens with a cover slide and each folder gets a title slide. The selector in the header switches between **Whole project** and any folder with diagrams. The PDF of a project or folder uses the same order.
+
+The current slide is kept in the page address: refreshing or sharing the link opens that same slide.
+
+### Toolbar
+
+A floating toolbar at the bottom gathers navigation (previous, overview and next), the drawing tools, the description and the zoom. Hovering a button shows its shortcut. In full screen, the toolbar and the cursor hide when you don't move them.
+
+### Drawing on slides
+
+Pick the **pen** (7 colors and 3 sizes), the **highlighter**, the **laser pointer** or the **eraser**, which removes whole strokes. Strokes are anchored to the diagram, so they stay on the same shapes when you zoom, go full screen or open the description. They last while the browser tab stays open. While a tool is on, dragging draws instead of moving the diagram or changing slides.
+
+### Description
+
+Show or hide the diagram's description with ++d++ or its button; a dot on the button means the slide has one. It can go beside or below the diagram, with larger or smaller text, and the presentation remembers your choice. On small screens it shows as a bottom panel.
+
+### Keyboard shortcuts
+
+Press ++question++ during the presentation to see the full list.
 
 | Key | Action |
 |---|---|
-| ++right++ / ++space++ / ++page-down++ | Next diagram |
-| ++left++ / ++page-up++ | Previous diagram |
-| ++home++ / ++end++ | First / last diagram |
-| ++n++ | Show or hide the notes (the diagram's description) |
+| ++right++ / ++space++ / ++page-down++ | Next slide |
+| ++left++ / ++shift+space++ / ++backspace++ / ++page-up++ | Previous slide |
+| ++home++ / ++end++ | First / last slide |
+| ++g++ | Overview of every slide |
+| ++p++ / ++h++ / ++l++ / ++e++ | Pen / highlighter / laser pointer / eraser |
+| ++ctrl+z++ (++cmd+z++ on Mac) | Undo the last stroke |
+| ++c++ | Clear the slide's drawings |
+| ++d++ | Show or hide the description |
+| ++plus++ / ++minus++ / ++0++ | Zoom in / out / reset |
+| ++t++ | Show or hide the timer |
+| ++b++ / ++period++ | Black screen |
 | ++f++ | Browser full screen |
-| ++esc++ | Leave the presentation (in full screen, leave full screen first) |
+| ++esc++ | Put the drawing tool down, reset the zoom or leave, in that order |
+
+On touch screens, swipe left or right to change slides. The first time you present, a hint explains the basic keys (or the swipe, on touch screens).
 
 Leaving takes you back to the editor, on the last diagram shown.
 

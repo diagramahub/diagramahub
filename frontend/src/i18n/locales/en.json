@@ -361,17 +361,12 @@
     "model": "Model",
     "recommended": "Recommended",
     "quickActions": {
-      "explain": "🧠 Explain",
-      "improveUi": "🎨 Improve UI",
-      "improveProcess": "⚙️ Improve Process",
-      "fix": "🛠️ Fix",
       "explainPrompt": "Explain this diagram clearly and briefly.",
       "improveUiPrompt": "Improve the diagram UI so it is clearer, cleaner, and easier to read.",
       "improveProcessPrompt": "Improve the process represented by the diagram to make it more efficient and clear.",
       "fixPrompt": "Fix any syntax, structure, or rendering issues in the current diagram. Keep the original intent and return the complete corrected diagram."
     },
     "panelTitle": "AI chat",
-    "empty": "Send a message to get started",
     "copied": "Copied",
     "copyContent": "Copy content",
     "copyCode": "Copy code",
@@ -385,20 +380,8 @@
       "hours": "{{count}} h ago",
       "days": "{{count}} d ago"
     },
-    "phase": {
-      "thinking": "Thinking…",
-      "generating": "Generating code…"
-    },
     "preview": {
-      "expand": "View larger",
-      "accept": "✓ Accept",
-      "reject": "✗ Reject",
-      "accepted": "✓ Change accepted",
-      "rejected": "✗ Change rejected",
-      "restore": "↩ Restore",
-      "restoreTitle": "Restore this version",
-      "use": "↩ Use",
-      "useTitle": "Use this version"
+      "expand": "View larger"
     },
     "sessions": {
       "select": "Select session",
@@ -407,7 +390,8 @@
       "finalized": "finished",
       "messages_one": "{{count}} message",
       "messages_other": "{{count}} messages",
-      "rename": "Rename"
+      "rename": "Rename",
+      "label": "Chat sessions"
     },
     "errors": {
       "loadSessions": "Couldn't load the sessions",
@@ -421,7 +405,84 @@
       "noStreamBody": "The server sent no reply. Try again.",
       "network": "The connection was interrupted. Try again."
     },
-    "readsImages": "Reads images"
+    "readsImages": "Reads images",
+    "inputPlaceholder": "Ask for a change or a question…",
+    "inputLabel": "Message to the AI",
+    "inputHint": "Enter to send · Shift+Enter for a new line",
+    "inputHintBusy": "You can send it once the current reply finishes",
+    "stop": "Stop",
+    "scrollToBottom": "Jump to latest",
+    "elapsed": "{{seconds}} s",
+    "modelMenu": "Model: {{model}}. Change model",
+    "quickActionsLabel": "Quick actions",
+    "emptyState": {
+      "title": "What should we do with this diagram?",
+      "subtitle": "Ask for changes in plain language or start with a suggestion."
+    },
+    "presets": {
+      "explain": {
+        "label": "Explain",
+        "description": "Understand what the diagram shows"
+      },
+      "improveUi": {
+        "label": "Improve design",
+        "description": "Clearer, tidier and easier to read"
+      },
+      "improveProcess": {
+        "label": "Improve process",
+        "description": "Make the flow more efficient"
+      },
+      "fix": {
+        "label": "Fix",
+        "description": "Correct syntax or rendering errors"
+      }
+    },
+    "steps": {
+      "thinking": "Thinking…",
+      "analyzing": "Analyzing your diagram…",
+      "writing": "Writing the answer…",
+      "generating": "Generating the diagram…",
+      "fixing": "Fixing a syntax error…",
+      "done": "Done"
+    },
+    "stepper": {
+      "thinking": "Thinking",
+      "generating": "Generating",
+      "fixing": "Fixing ({{attempt}}/{{max}})",
+      "done": "Done"
+    },
+    "proposal": {
+      "title": "Proposed diagram",
+      "lines": "lines",
+      "changeSummary": "{{added}} lines added and {{removed}} removed compared to the current diagram",
+      "identical": "Same as the current diagram",
+      "showChanges": "View changes",
+      "hideChanges": "Hide changes",
+      "apply": "Apply",
+      "discard": "Discard",
+      "applied": "Applied",
+      "discarded": "Discarded",
+      "reapply": "Apply again",
+      "applyAnyway": "Apply this version",
+      "generating": "Preparing the proposal…"
+    },
+    "diff": {
+      "label": "Proposed changes",
+      "added": "Added:",
+      "removed": "Removed:"
+    },
+    "autoFix": {
+      "title": "Automatic fix: a syntax error was detected",
+      "showDetails": "Details",
+      "hideDetails": "Hide",
+      "errorLabel": "Error"
+    },
+    "confirm": {
+      "deleteSessionTitle": "Delete session",
+      "deleteSessionMessage": "The session and all its messages will be deleted. This can't be undone.",
+      "deleteMessageTitle": "Delete message",
+      "deleteMessageMessage": "The message will be removed from this session. This can't be undone."
+    }
   },
   "installation": {
     "title": "Welcome to DiagramaHub",
@@ -795,7 +856,7 @@
     "plantumlDesc": "UML, class, component, sequence, activity",
     "newFolder": "New Folder",
     "folderNamePlaceholder": "E.g: Flowcharts",
-    "startVisualizing": "Start visualizing your ideas with Mermaid diagrams",
+    "startVisualizing": "Start visualizing your ideas with plain text",
     "loading": "Loading...",
     "searchDiagrams": "Search diagram...",
     "noSearchResults": "No results found",
@@ -865,7 +926,7 @@
       "renderError": "Error rendering the diagram"
     },
     "newDiagramModal": {
-      "firstTitle": "Create your first diagram! 🎨",
+      "firstTitle": "Create your first diagram!",
       "folderOptional": "Folder (optional)",
       "noFolder": "No folder (root)",
       "whatNextBody": "After creating your diagram you can write its code in the editor and see it rendered in real time. Easy and powerful!",
@@ -891,7 +952,13 @@
       "explanation": "What changed:",
       "original": "Original code",
       "corrected": "Fixed code",
-      "apply": "Apply fix"
+      "apply": "Apply fix",
+      "identical": "The fix doesn't change the code.",
+      "changes": "Changes",
+      "showAll": "Show all the code",
+      "onlyChanges": "Show only the changes",
+      "added": "Added:",
+      "removed": "Removed:"
     },
     "editDescription": "Edit description",
     "resetView": "Reset view (100%)",
@@ -901,7 +968,22 @@
     "resizePanels": "Resize panels",
     "deleteDiagramConfirm": "Are you sure you want to delete the \"{{name}}\" diagram? This action cannot be undone.",
     "loadingEditor": "Loading editor...",
-    "diagramTooLarge": "The code is over the maximum of {{limit}} characters; it wasn't saved."
+    "diagramTooLarge": "The code is over the maximum of {{limit}} characters; it wasn't saved.",
+    "saveStatus": {
+      "unsaved": "Unsaved changes",
+      "saveNow": "Save now ({{shortcut}})",
+      "saved": "Saved",
+      "error": "Couldn't save",
+      "retry": "Retry"
+    },
+    "proposalApplied": "Proposal applied to the diagram",
+    "codeView": {
+      "textSize": "Text size",
+      "smallerText": "Smaller text",
+      "largerText": "Larger text",
+      "wordWrap": "Wrap long lines",
+      "errorAtLine": "Error on line {{line}}"
+    }
   },
   "projectImport": {
     "title": "Import diagrams",
@@ -1852,13 +1934,107 @@
     "counter": "{{current}} of {{total}}",
     "previous": "Previous diagram",
     "next": "Next diagram",
-    "notes": "Notes",
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "exit": "Exit presentation",
     "empty": "There are no diagrams to present.",
     "loadError": "Couldn't load the project.",
-    "back": "Back to the editor"
+    "back": "Back to the editor",
+    "presentFromHere": "Present from here",
+    "folderEmpty": "This folder has no diagrams",
+    "presentWholeProject": "Present the whole project",
+    "chooseDeck": "Choose what to present",
+    "wholeProject": "Whole project",
+    "folders": "Folders",
+    "projectKicker": "Project",
+    "folderKicker": "Folder",
+    "rootSection": "Diagrams without a folder",
+    "kindCover": "Cover",
+    "kindSection": "Section",
+    "slideAnnouncement": "Slide {{current}} of {{total}}: {{title}}",
+    "overview": "Overview",
+    "shortcuts": "Keyboard shortcuts",
+    "swipeHint": "On touch screens, swipe left or right to change slides.",
+    "timer": "Timer",
+    "timerReset": "Elapsed time: {{time}}. Reset timer",
+    "timerResetHint": "Click to reset",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Fit to screen",
+    "blackoutExit": "Black screen. Press any key or click to return",
+    "keys": {
+      "next": "Next slide",
+      "previous": "Previous slide",
+      "firstLast": "First / last",
+      "overview": "Overview",
+      "zoom": "Zoom in / out / fit",
+      "timer": "Show or hide the timer",
+      "blackout": "Black screen",
+      "fullscreen": "Full screen",
+      "help": "Keyboard shortcuts",
+      "exit": "Stop drawing, reset the zoom or leave",
+      "description": "Show or hide the description",
+      "stopDrawing": "Back to the normal pointer"
+    },
+    "keyCaps": {
+      "space": "Space",
+      "shiftSpace": "Shift+Space",
+      "backspace": "Backspace",
+      "pageUp": "PgUp",
+      "pageDown": "PgDn",
+      "home": "Home",
+      "end": "End",
+      "escape": "Esc",
+      "undo": "Ctrl/⌘+Z"
+    },
+    "toolbar": "Presentation tools",
+    "hint": "Use ← and → to move, P to draw and D to show the description. Press ? for every shortcut.",
+    "hintTouch": "Swipe to change slides. Pick the pen in the bar to draw over the diagram.",
+    "hintDismiss": "Got it",
+    "description": {
+      "title": "Description",
+      "show": "Show description",
+      "hide": "Hide description",
+      "none": "this diagram has no description",
+      "position": "Description position",
+      "side": "Beside the diagram",
+      "bottom": "Below the diagram",
+      "smaller": "Smaller text",
+      "larger": "Larger text"
+    },
+    "ink": {
+      "layer": "Presenter drawings",
+      "color": "Color",
+      "undo": "Undo",
+      "clear": "Clear the drawings on this slide",
+      "tools": {
+        "cursor": "Normal pointer",
+        "pen": "Pen",
+        "highlighter": "Highlighter",
+        "laser": "Laser pointer",
+        "eraser": "Eraser"
+      },
+      "colors": {
+        "red": "Red",
+        "yellow": "Yellow",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "black": "Black",
+        "white": "White"
+      },
+      "sizes": {
+        "thin": "Thin line",
+        "medium": "Medium line",
+        "thick": "Thick line"
+      }
+    },
+    "keyGroups": {
+      "navigate": "Navigate",
+      "draw": "Draw",
+      "view": "View"
+    }
   },
   "imageToDiagram": {
     "button": "From image",
@@ -2191,7 +2367,13 @@
       "horizontal-rule": "Horizontal line",
       "preview": "Preview",
       "side-by-side": "Side by side"
-    }
+    },
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words",
+    "charsOfLimit_one": "{{used}} of {{limit}} characters",
+    "charsOfLimit_other": "{{used}} of {{limit}} characters",
+    "limitReached": "You reached the limit: the extra text wasn't saved",
+    "doneHint": "Finish editing (Esc)"
   },
   "apiKeys": {
     "title": "API Keys",
@@ -2252,7 +2434,7 @@
     },
     "create": "Create key",
     "creating": "Creating…",
-    "copyNow": "Copy the key now: it won't be shown again. If you lose it, revoke it and create another.",
+    "copyNow": "Copy the key now: it won't be shown again. If you lose it, rotate it to get a new one.",
     "keyLabel": "API key",
     "copy": "Copy",
     "copied": "Copied",
@@ -2271,6 +2453,21 @@
     "loadError": "Couldn't load the keys.",
     "createError": "Couldn't create the key.",
     "revokeError": "Couldn't revoke the key.",
+    "rename": "Rename",
+    "renameLabel": "Rename “{{name}}”",
+    "renameError": "Couldn't rename the key.",
+    "rotate": "Rotate",
+    "rotateHint": "Revokes this key and issues a new one with the same name, permissions and lifetime",
+    "rotateTitle": "Rotate API key",
+    "rotatedTitle": "API key rotated",
+    "rotateMessage": "The current key stops working right away and a new one is issued in its place. Anything using it will fail until you give it the new key.",
+    "rotateKeeps": "Keeps its name and permissions.",
+    "rotateExpires_one": "Expires {{count}} day from today, the same lifetime it had.",
+    "rotateExpires_other": "Expires {{count}} days from today, the same lifetime it had.",
+    "rotateNeverExpires": "Still never expires.",
+    "rotateConfirm": "Rotate key",
+    "rotating": "Rotating…",
+    "rotateError": "Couldn't rotate the key.",
     "usage": {
       "title": "How to use it",
       "subtitle": "Copy-paste examples of the most common tasks.",

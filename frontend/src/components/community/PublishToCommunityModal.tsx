@@ -157,7 +157,7 @@ export function PublishToCommunityModal({ isOpen, onClose, diagramId, diagramTyp
     );
 
   const categoryClass = (on: boolean) =>
-    `h-8 px-2.5 rounded-md border text-xs text-left truncate transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
+    `h-8 px-2.5 rounded-md border text-xs text-left truncate transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
       on
         ? 'border-purple-500 bg-purple-50 text-purple-700 font-medium dark:border-purple-400 dark:bg-purple-500/10 dark:text-purple-300'
         : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300 dark:hover:border-gray-700'
@@ -187,7 +187,7 @@ export function PublishToCommunityModal({ isOpen, onClose, diagramId, diagramTyp
             </div>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{t('community.publish.subtitle')}</p>
           </div>
-          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-sm !px-2" aria-label={t('common.close')}>
+          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-sm px-2!" aria-label={t('common.close')}>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -201,7 +201,7 @@ export function PublishToCommunityModal({ isOpen, onClose, diagramId, diagramTyp
         ) : (
           <div className="flex-1 min-h-0 overflow-y-auto md:overflow-hidden md:grid md:grid-cols-[minmax(0,1fr)_21rem]">
             {/* Description: the diagram's own, so editing it here edits the diagram */}
-            <section className="flex flex-col min-h-[22rem] md:min-h-0 border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-800">
+            <section className="flex flex-col min-h-88 md:min-h-0 border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-800">
               <div className="px-5 pt-4 pb-3">
                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{t('community.publish.description')}</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('community.publish.descriptionHint')}</p>
@@ -259,30 +259,30 @@ export function PublishToCommunityModal({ isOpen, onClose, diagramId, diagramTyp
                   <span className="block text-sm font-medium text-gray-900 dark:text-gray-100">{t('community.publish.allowComments')}</span>
                   <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('community.publish.commentsHint')}</span>
                 </span>
-                <span className="relative inline-flex flex-shrink-0 mt-0.5">
+                <span className="relative inline-flex shrink-0 mt-0.5">
                   <input id="pub-comments" type="checkbox" role="switch" checked={settings.allowComments} onChange={(e) => set('allowComments', e.target.checked)} className="peer sr-only" />
                   <span className="h-5 w-9 rounded-full bg-gray-300 transition-colors peer-checked:bg-purple-600 peer-focus-visible:ring-2 peer-focus-visible:ring-purple-500/50 dark:bg-gray-700 dark:peer-checked:bg-purple-500" aria-hidden="true" />
-                  <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4" aria-hidden="true" />
+                  <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" aria-hidden="true" />
                 </span>
               </label>
 
               <div className="space-y-2 text-xs">
                 <p className="flex gap-2 text-gray-600 dark:text-gray-400">
-                  <svg className="w-4 h-4 flex-shrink-0 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg className="w-4 h-4 shrink-0 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                   </svg>
                   <span>{t('community.publish.syncNotice')}</span>
                 </p>
                 {publishingFreesSlot(usage) && (
                   <p className="flex gap-2 text-gray-600 dark:text-gray-400">
-                    <svg className="w-4 h-4 flex-shrink-0 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-4 h-4 shrink-0 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     <span>{t('community.publish.limitNote')}</span>
                   </p>
                 )}
                 <p className="flex gap-2 text-gray-600 dark:text-gray-400">
-                  <svg className="w-4 h-4 flex-shrink-0 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg className="w-4 h-4 shrink-0 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <span>

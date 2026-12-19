@@ -99,6 +99,8 @@ Las imágenes de los bocetos (`freehand`) se guardan aparte del JSON de la escen
 | Método | Ruta | Acceso |
 |---|---|---|
 | GET · POST | `/api-tokens` | Usuario (solo con sesión) |
+| PATCH | `/api-tokens/{token_id}` (solo `name`) | Usuario (solo con sesión) |
+| POST | `/api-tokens/{token_id}/rotate` (devuelve la llave nueva una vez) | Usuario (solo con sesión) |
 | DELETE | `/api-tokens/{token_id}` | Usuario (solo con sesión) |
 
 `POST` recibe `name`, `expires_in_days` (30, 90, 365 o `null`) y `permissions`, un nivel por área (`none`, `read` o `write`; `ai`: `none` o `write`; las áreas omitidas quedan en `none` y al menos una debe tener acceso). Devuelve la llave (`dh_pat_…`) una sola vez; solo se guarda su hash SHA-256.

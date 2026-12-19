@@ -196,9 +196,9 @@ export default function UserMfaManagement() {
                 type="button"
                 aria-pressed={statusFilter === status}
                 onClick={() => handleStatusFilter(status)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
                   statusFilter === status
-                    ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-gray-100'
+                    ? 'bg-white text-gray-900 shadow-xs dark:bg-gray-800 dark:text-gray-100'
                     : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
                 }`}
               >
@@ -240,7 +240,7 @@ export default function UserMfaManagement() {
                           type="button"
                           onClick={(e) => { e.stopPropagation(); openUser(u.id); }}
                           aria-label={t('admin.users.openDetail', { email: u.email })}
-                          className="flex w-full min-w-0 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                          className="flex w-full min-w-0 items-center gap-2.5 rounded-md text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
                         >
                           <UserAvatar name={u.full_name} email={u.email} />
                           <span className="min-w-0">
@@ -307,7 +307,7 @@ export default function UserMfaManagement() {
                     onClick={() => handlePageChange(page - 1)}
                     disabled={page <= 1}
                     aria-label={t('common.previous')}
-                    className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     <ChevronLeftIcon className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                   </button>
@@ -341,7 +341,7 @@ export default function UserMfaManagement() {
                     onClick={() => handlePageChange(page + 1)}
                     disabled={page >= totalPages}
                     aria-label={t('common.next')}
-                    className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   >
                     <ChevronRightIcon className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                   </button>

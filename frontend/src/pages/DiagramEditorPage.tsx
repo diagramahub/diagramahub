@@ -78,6 +78,10 @@ import { FavoriteStarButton } from "../components/FavoriteStarButton";
 import { usePublishedDiagrams } from "../hooks/usePublishedDiagrams";
 import { useNonPassiveWheel } from "../hooks/useNonPassiveWheel";
 import { MarkdownPreview } from "../components/MarkdownPreview";
+import { SaveStatusIndicator, type SaveStatus } from "../components/SaveStatusIndicator";
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import NewDiagramModal from "../components/NewDiagramModal";
+import type { DiagramTypeId } from "../utils/diagramTypes";
 
 /** File explorer column width bounds (px). */
 const FILE_BROWSER_MIN_WIDTH = 200;
@@ -90,6 +94,13 @@ const clampFileBrowserWidth = (width: number) =>
 
 /** Stable empty selection for the sketch conversion dialog when it's closed. */
 const EMPTY_IDS: string[] = [];
+
+/** A hand-drawn seed that stays the same for a diagram (0-999). */
+const seedForDiagram = (id: string) => {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return hash % 1000;
+};
 
 export default function DiagramEditorPage() {
   const { projectId, diagramId } = useParams();
@@ -311,9 +322,7 @@ export default function DiagramEditorPage() {
   const [newDiagramFolderId, setNewDiagramFolderId] = useState<string | null>(
     null,
   );
-  const [newDiagramType, setNewDiagramType] = useState<
-    "mermaid" | "plantuml" | "d2" | "dbml" | "freehand"
-  >("mermaid");
+  const [newDiagramType, setNewDiagramType] = useState<DiagramTypeId>("mermaid");
   const [creatingDiagram, setCreatingDiagram] = useState(false);
   const [isFirstDiagram, setIsFirstDiagram] = useState(false);
   const [upgradePlan, setUpgradePlan] = useState<{
@@ -324,9 +333,8 @@ export default function DiagramEditorPage() {
   } | null>(null);
 
   // Autosave state
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">(
-    "idle",
-  );
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  useDocumentTitle(currentDiagram?.title ?? project?.name, saveStatus === "pending" || saveStatus === "saving" ? "• " : "");
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
 
   // Collapsible panels state
@@ -378,6 +386,10 @@ export default function DiagramEditorPage() {
   const [codePanelWidth, setCodePanelWidth] = useState(350);
   const isResizingCode = useRef(false);
   const [showDescriptionView, setShowDescriptionView] = useState(false);
+  // Edit mode of the description lives here so closing/reopening the panel keeps it.
+  const [descriptionEditing, setDescriptionEditing] = useState(false);
+  const descriptionEditingRef = useRef(false);
+  descriptionEditingRef.current = descriptionEditing;
   const [isDescriptionPinned, setIsDescriptionPinned] = useState(false);
   const [descriptionPanelWidth, setDescriptionPanelWidth] = useState(384);
   const [descriptionFontSize, setDescriptionFontSize] = useState(14);
@@ -458,11 +470,6 @@ export default function DiagramEditorPage() {
 
   // Render error state (from Kroki)
   const [renderError, setRenderError] = useState<string | null>(null);
-
-  // Debug: Log error state
-  useEffect(() => {
-    console.log("🔍 Diagram Error State:", diagramError);
-  }, [diagramError]);
 
   // Load AI Settings
   useEffect(() => {
@@ -556,7 +563,9 @@ export default function DiagramEditorPage() {
         !target.closest(".floating-appearance-button") &&
         !target.closest(".floating-sidebar-button")
       ) {
-        if (!isDescriptionPinned) {
+        // Never while editing it (the click may be in the code editor to check
+        // something), nor for clicks inside a dialog opened from the panel.
+        if (!isDescriptionPinned && !descriptionEditingRef.current && !target.closest('[role="dialog"]')) {
           setShowDescriptionView(false);
         }
       }
@@ -1220,6 +1229,7 @@ export default function DiagramEditorPage() {
 
   // Render diagram (Mermaid or PlantUML)
   const renderSeq = useRef(0);
+  const lastRenderedDiagramId = useRef<string | null>(null);
   useEffect(() => {
     const renderId = ++renderSeq.current;
     const doRender = async () => {
@@ -1303,15 +1313,18 @@ export default function DiagramEditorPage() {
       }
     };
 
-    // Render immediately on first load, then with debounce for subsequent changes
-    if (currentDiagram) {
-      // If diagram just loaded, render immediately
-      doRender();
-    } else {
-      // For new diagrams or while editing, use debounce
-      const debounce = setTimeout(doRender, 500); // Increased debounce time
-      return () => clearTimeout(debounce);
+    // Render a newly opened diagram at once; while typing, wait for a pause.
+    // (The check was inverted: with a diagram open, every keystroke rendered,
+    // which for PlantUML/D2/DBML meant one Kroki request per key.)
+    const openedId = currentDiagram?.id ?? null;
+    if (lastRenderedDiagramId.current !== openedId) {
+      lastRenderedDiagramId.current = openedId;
+      void doRender();
+      return;
     }
+    const delay = isServerRenderedType(currentDiagram?.diagram_type || "mermaid") ? 450 : 250;
+    const debounce = setTimeout(() => void doRender(), delay);
+    return () => clearTimeout(debounce);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleFitToScreen is declared later and redeclared every render; the effect reruns on code changes
   }, [fullDiagramCode, currentDiagram, diagramCode, t]);
 
@@ -1339,6 +1352,9 @@ export default function DiagramEditorPage() {
   // only the newest pending save is sent.
   const persistDiagram = useCallback(async function persist(save: PendingSave) {
     if (inFlightSave.current) return; // sent from the finally below once it settles
+    // Already confirmed or replaced by a newer edit (e.g. Ctrl+S saved it and then
+    // its debounce timer fired): nothing to send.
+    if (pendingSave.current !== save) return;
     inFlightSave.current = save;
     try {
       setSaveStatus("saving");
@@ -1374,13 +1390,14 @@ export default function DiagramEditorPage() {
         };
       });
 
-      // Hide "Guardado" after 2 seconds
+      // "Guardado" for 2 s, then "Guardado hace…" — unless a newer edit is waiting.
       setTimeout(() => {
-        setSaveStatus("idle");
+        setSaveStatus((status) => (status === "saved" ? "idle" : status));
       }, 2000);
+      if (pendingSave.current) setSaveStatus("pending");
     } catch (err) {
       console.error("Error autosaving:", err);
-      setSaveStatus("idle");
+      setSaveStatus("error");
       // Over the code size cap: retrying can't help until the code gets shorter.
       const detail = apiErrorDetail(err) as { error?: string; limit?: number } | undefined;
       if (detail?.error === "diagram_too_large") {
@@ -1420,10 +1437,11 @@ export default function DiagramEditorPage() {
             theme: diagramTheme,
             layout: diagramLayout,
             look: diagramLook,
+            // Stable per diagram: a random seed changed the content on every
+            // recompute, so any unrelated change (description, panel width…)
+            // saved a "new" diagram.
             handDrawnSeed:
-              diagramLook === "handDrawn"
-                ? Math.floor(Math.random() * 1000)
-                : undefined,
+              diagramLook === "handDrawn" ? seedForDiagram(currentDiagram.id) : undefined,
             fontFamily: diagramFontFamily || undefined,
             fontSize: diagramFontSize
               ? parseInt(diagramFontSize)
@@ -1492,11 +1510,13 @@ export default function DiagramEditorPage() {
       // Not while a save is in flight: that PUT will store the edited version,
       // so the undone state must still be saved after it.
       pendingSave.current = null;
+      setSaveStatus((status) => (status === "pending" ? "idle" : status));
       return;
     }
 
     const save: PendingSave = { id: currentDiagram.id, payload: updateData, key };
     pendingSave.current = save;
+    if (!inFlightSave.current) setSaveStatus("pending");
     const debounce = setTimeout(() => void persistDiagram(save), 1500);
     return () => clearTimeout(debounce);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- zoom/pan are saved by the viewport effect (silently); listing them would autosave content on every pan
@@ -1539,6 +1559,23 @@ export default function DiagramEditorPage() {
     const save = pendingSave.current;
     if (save && !inFlightSave.current) await persistDiagram(save);
   }, [persistDiagram]);
+
+  const retrySave = useCallback(async () => {
+    const save = pendingSave.current;
+    if (save) await persistDiagram(save);
+  }, [persistDiagram]);
+
+  // Ctrl/⌘+S anywhere in the editor (code, description, title) saves right away
+  // instead of opening the browser's "Save page" dialog.
+  useEffect(() => {
+    const handleSaveShortcut = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      void flushPendingSave();
+    };
+    document.addEventListener("keydown", handleSaveShortcut);
+    return () => document.removeEventListener("keydown", handleSaveShortcut);
+  }, [flushPendingSave]);
 
   // Tab hidden / closing: flush now; warn before unload if something is pending.
   useEffect(() => {
@@ -2013,22 +2050,10 @@ export default function DiagramEditorPage() {
     }
   };
 
-  const handleAcceptDescription = async () => {
+  const handleAcceptDescription = () => {
+    // Saved by the autosave queue like any edit (a separate PUT here raced it
+    // and its failure was silent).
     setDiagramDescription(generatedDescription);
-
-    // Auto-save if we have a current diagram
-    if (currentDiagram && projectId) {
-      try {
-        await api.updateDiagram(currentDiagram.id, {
-          description: generatedDescription,
-        });
-        setSaveStatus("saved");
-        setLastSavedTime(new Date());
-      } catch (error) {
-        console.error("Error saving description:", error);
-      }
-    }
-
     setShowDescriptionConfirmModal(false);
     setGeneratedDescription("");
   };
@@ -2073,24 +2098,24 @@ export default function DiagramEditorPage() {
   };
 
   // Improve diagram with AI
-  const handleImproveAccept = async (improvedCode: string) => {
+  // Applying an AI proposal goes through the autosave queue (its own PUT raced
+  // the autosave and stored the code without the embedded theme config), and can
+  // be undone from the toast for a few seconds.
+  const [appliedUndo, setAppliedUndo] = useState<{ previous: string } | null>(null);
+  const handleImproveAccept = (improvedCode: string) => {
+    if (improvedCode === diagramCode) return;
+    setAppliedUndo({ previous: diagramCode });
     setDiagramCode(improvedCode);
-    setSaveStatus("idle");
-
-    // Auto-save if we have a current diagram
-    if (currentDiagram && projectId) {
-      try {
-        await api.updateDiagram(currentDiagram.id, {
-          content: improvedCode,
-        });
-        setSaveStatus("saved");
-        setLastSavedTime(new Date());
-      } catch (error: unknown) {
-        console.error("Error saving improved diagram:", error);
-        setSaveStatus("idle");
-      }
-    }
   };
+  useEffect(() => {
+    if (!appliedUndo) return;
+    const timeout = setTimeout(() => setAppliedUndo(null), 8000);
+    return () => clearTimeout(timeout);
+  }, [appliedUndo]);
+  useEffect(() => {
+    setAppliedUndo(null);
+    setDescriptionEditing(false);
+  }, [diagramId]);
 
   // Ajustar diagrama a pantalla
   const handleFitToScreen = () => {
@@ -3066,7 +3091,7 @@ export default function DiagramEditorPage() {
     <div className="h-screen bg-white dark:bg-gray-950 flex flex-col overflow-hidden">
       {/* Unified Toolbar */}
       {!isFullscreen && !isMobile && (
-        <div className="flex items-center h-9 px-3 border-b border-gray-200 bg-white dark:bg-gray-950 dark:border-gray-800 flex-shrink-0">
+        <div className="flex items-center h-9 px-3 border-b border-gray-200 bg-white dark:bg-gray-950 dark:border-gray-800 shrink-0">
           {/* Left: project name + diagram title */}
           <div className="flex items-center gap-1.5 min-w-0">
             {/* Project name with selector */}
@@ -3078,7 +3103,7 @@ export default function DiagramEditorPage() {
               >
                 <span className="truncate">{project?.name || t("editor.defaultProjectName")}</span>
                 <svg
-                  className="w-3 h-3 flex-shrink-0"
+                  className="w-3 h-3 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -3100,7 +3125,7 @@ export default function DiagramEditorPage() {
                       value={projectSearchQuery}
                       onChange={(e) => setProjectSearchQuery(e.target.value)}
                       placeholder={t("breadcrumb.searchProjects")}
-                      className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded px-2 py-1.5 focus:ring-1 focus:ring-purple-500 focus:border-transparent outline-none bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
+                      className="w-full text-xs border border-gray-200 dark:border-gray-700 rounded-sm px-2 py-1.5 focus:ring-1 focus:ring-purple-500 focus:border-transparent outline-hidden bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
                       autoFocus
                     />
                   </div>
@@ -3139,7 +3164,7 @@ export default function DiagramEditorPage() {
             <Tooltip content={t("editor.structure")} position="bottom">
               <button
                 onClick={() => setShowFloatingSidebar(!showFloatingSidebar)}
-                className={`floating-sidebar-button p-1 rounded-md transition-colors flex-shrink-0 ${showFloatingSidebar ? "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300" : "text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-200 dark:hover:bg-gray-800"}`}
+                className={`floating-sidebar-button p-1 rounded-md transition-colors shrink-0 ${showFloatingSidebar ? "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300" : "text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-200 dark:hover:bg-gray-800"}`}
                 aria-label={t("editor.structure")}
               >
                 <svg
@@ -3169,7 +3194,7 @@ export default function DiagramEditorPage() {
                   if (e.key === "Enter") handleSaveDiagramTitle();
                   if (e.key === "Escape") handleCancelEditDiagramTitle();
                 }}
-                className="text-sm font-medium text-gray-900 dark:text-gray-100 bg-transparent border-b-2 border-purple-500 outline-none px-1 py-0.5 max-w-[200px]"
+                className="text-sm font-medium text-gray-900 dark:text-gray-100 bg-transparent border-b-2 border-purple-500 outline-hidden px-1 py-0.5 max-w-[200px]"
                 aria-label={t("editor.editDiagramTitle")}
               />
             ) : (
@@ -3180,7 +3205,7 @@ export default function DiagramEditorPage() {
               >
                 <span className="truncate">{toolbarTitle}</span>
                 <svg
-                  className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0"
+                  className="w-3 h-3 text-gray-400 dark:text-gray-500 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -3209,7 +3234,7 @@ export default function DiagramEditorPage() {
               <button
                 type="button"
                 onClick={() => setShowPublishModal(true)}
-                className="flex-shrink-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className="shrink-0 rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500"
                 aria-label={`${t(currentPublication.hidden ? "community.public.hidden" : "community.public.label")} · ${t("community.public.manage")}`}
               >
                 <PublicBadge hidden={currentPublication.hidden} />
@@ -3219,7 +3244,7 @@ export default function DiagramEditorPage() {
             {!isEditingDiagramTitle && (
               <button
                 onClick={() => handleNewDiagram(null)}
-                className="p-1 text-gray-400 dark:text-gray-500 hover:text-purple-600 dark:hover:text-purple-400 rounded transition-colors flex-shrink-0"
+                className="p-1 text-gray-400 dark:text-gray-500 hover:text-purple-600 dark:hover:text-purple-400 rounded-sm transition-colors shrink-0"
                 aria-label={t("editor.newDiagram")}
                 title={t("editor.newDiagram")}
               >
@@ -3651,7 +3676,7 @@ export default function DiagramEditorPage() {
 
       {/* Main Content */}
       <div
-        className={`relative flex-1 flex overflow-hidden transition-all ${showNewDiagramModal && isFirstDiagram ? "blur-sm" : ""}`}
+        className={`relative flex-1 flex overflow-hidden transition-all ${showNewDiagramModal && isFirstDiagram ? "blur-xs" : ""}`}
       >
         {/* Diagram switch cover: hides code, preview, footer, description and chat
             until the next diagram is fully loaded and painted, then reveals it all
@@ -3686,7 +3711,7 @@ export default function DiagramEditorPage() {
         {/* File explorer — a real column (like the description panel) so it pushes
             the code panel, preview and status footer instead of covering them. */}
         {showFloatingSidebar && !isMobile && (
-          <div className="floating-sidebar flex flex-shrink-0 h-full">
+          <div className="floating-sidebar flex shrink-0 h-full">
             <div
               className="h-full overflow-hidden"
               style={{ width: fileBrowserWidth }}
@@ -3716,6 +3741,9 @@ export default function DiagramEditorPage() {
                   onExportProject={() => setExportProjectModal({ isOpen: true, folderId: null })}
                   onExportFolder={(id) => setExportProjectModal({ isOpen: true, folderId: id })}
                   onPresent={(folderId) => navigate(`/projects/${projectId}/present${folderId ? `?folder=${folderId}` : ''}`)}
+                  onPresentFrom={(presentId, folderId) =>
+                    navigate(`/projects/${projectId}/present?${folderId ? `folder=${folderId}&` : ''}start=${presentId}`)
+                  }
                   onImportFiles={openImport}
                   onDragStart={handleDragStart}
                   onDragOver={handleDragOver}
@@ -3749,7 +3777,7 @@ export default function DiagramEditorPage() {
               onKeyDown={handleFileBrowserResizeKeyDown}
               onDoubleClick={() => setFileBrowserWidth(FILE_BROWSER_DEFAULT_WIDTH)}
               title={t("fileBrowser.resize")}
-              className="flex items-center justify-center w-1.5 cursor-col-resize flex-shrink-0 bg-gray-100 dark:bg-gray-800 hover:bg-purple-200 dark:hover:bg-purple-800 active:bg-purple-300 focus:outline-none focus:bg-purple-300 dark:focus:bg-purple-700 transition-colors"
+              className="flex items-center justify-center w-1.5 cursor-col-resize shrink-0 bg-gray-100 dark:bg-gray-800 hover:bg-purple-200 dark:hover:bg-purple-800 active:bg-purple-300 focus:outline-hidden focus:bg-purple-300 dark:focus:bg-purple-700 transition-colors"
             >
               <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 rounded-full" />
             </div>
@@ -4147,7 +4175,7 @@ export default function DiagramEditorPage() {
                 {isFullscreen && (
                   <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
                     {/* Indicador de modo pantalla completa */}
-                    <div className="bg-black bg-opacity-75 text-white px-3 py-2 rounded-lg text-xs flex items-center gap-2 backdrop-blur-sm">
+                    <div className="bg-black/75 text-white px-3 py-2 rounded-lg text-xs flex items-center gap-2 backdrop-blur-xs">
                       <svg
                         className="w-4 h-4"
                         fill="none"
@@ -4200,10 +4228,10 @@ export default function DiagramEditorPage() {
 
                 {/* Controles de zoom flotantes en pantalla completa */}
                 {isFullscreen && activeTab === "code" && (
-                  <div className="absolute bottom-4 right-4 z-50 bg-black bg-opacity-75 backdrop-blur-sm rounded-lg p-2 flex items-center gap-2">
+                  <div className="absolute bottom-4 right-4 z-50 bg-black/75 backdrop-blur-xs rounded-lg p-2 flex items-center gap-2">
                     <button
                       onClick={handleZoomOut}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.zoomOut')}
                       aria-label={t('editor.zoomOut')}
                     >
@@ -4226,7 +4254,7 @@ export default function DiagramEditorPage() {
                     </span>
                     <button
                       onClick={handleZoomIn}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.zoomIn')}
                       aria-label={t('editor.zoomIn')}
                     >
@@ -4244,10 +4272,10 @@ export default function DiagramEditorPage() {
                         />
                       </svg>
                     </button>
-                    <div className="w-px h-6 bg-white bg-opacity-30 mx-1"></div>
+                    <div className="w-px h-6 bg-white/30 mx-1"></div>
                     <button
                       onClick={handleFitToScreen}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.fitToScreen')}
                       aria-label={t('editor.fitToScreen')}
                     >
@@ -4267,7 +4295,7 @@ export default function DiagramEditorPage() {
                     </button>
                     <button
                       onClick={handleResetZoom}
-                      className="p-2 hover:bg-white hover:bg-opacity-20 rounded transition-colors text-white"
+                      className="p-2 hover:bg-white/20 rounded-sm transition-colors text-white"
                       title={t('editor.resetView')}
                       aria-label={t('editor.resetView')}
                     >
@@ -4378,61 +4406,13 @@ export default function DiagramEditorPage() {
                       {/* Información del lado izquierdo */}
                       <div className="flex items-center gap-2 sm:gap-4 min-w-0 overflow-x-auto scrollbar-hide">
                         {/* Estado de guardado con timestamp */}
-                        <div className="flex items-center gap-1.5">
-                          {saveStatus === "saving" && (
-                            <>
-                              <svg
-                                className="w-3.5 h-3.5 animate-spin text-purple-600"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                              >
-                                <circle
-                                  className="opacity-25"
-                                  cx="12"
-                                  cy="12"
-                                  r="10"
-                                  stroke="currentColor"
-                                  strokeWidth="4"
-                                ></circle>
-                                <path
-                                  className="opacity-75"
-                                  fill="currentColor"
-                                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                ></path>
-                              </svg>
-                              <span className="text-gray-600">
-                                {t("editor.saving")}
-                              </span>
-                            </>
-                          )}
-                          {saveStatus === "saved" && lastSavedTime && (
-                            <>
-                              <svg
-                                className="w-3.5 h-3.5 text-green-600"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M5 13l4 4L19 7"
-                                />
-                              </svg>
-                              <span className="text-green-600">
-                                {t("editor.savedAgo", {
-                                  time: getTimeAgo(lastSavedTime),
-                                })}
-                              </span>
-                            </>
-                          )}
-                          {saveStatus === "idle" && (
-                            <span className="text-gray-400">
-                              {t("editor.noChanges")}
-                            </span>
-                          )}
-                        </div>
+                        <SaveStatusIndicator
+                          status={saveStatus}
+                          lastSavedTime={lastSavedTime}
+                          timeAgo={getTimeAgo}
+                          onRetry={() => void retrySave()}
+                          onSaveNow={() => void flushPendingSave()}
+                        />
 
                         {/* Separador */}
                         <div className="h-3 w-px bg-gray-300"></div>
@@ -4529,7 +4509,7 @@ export default function DiagramEditorPage() {
                       </div>
 
                       {/* Fecha y hora actual con timezone del usuario */}
-                      <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
+                      <div className="hidden sm:flex items-center gap-2 shrink-0">
                         <svg
                           className="w-3.5 h-3.5 text-gray-500"
                           fill="none"
@@ -4555,7 +4535,7 @@ export default function DiagramEditorPage() {
               <div className="flex h-full w-full overflow-hidden">
                 {/* Code editor — always mounted (except for freehand), hidden via CSS when not active */}
                 <div
-                  className="flex-shrink-0 overflow-hidden"
+                  className="shrink-0 overflow-hidden"
                   style={{
                     width:
                       showCodeView && !isMobile && currentDiagram?.diagram_type !== "freehand" ? `${codePanelWidth}px` : "0px",
@@ -4572,7 +4552,7 @@ export default function DiagramEditorPage() {
                 {showCodeView && !isMobile && (
                   <div
                     onMouseDown={handleCodeResizeMouseDown}
-                    className="flex-shrink-0 w-1.5 bg-gray-200 dark:bg-gray-800 hover:bg-purple-400 dark:hover:bg-purple-500 active:bg-purple-500 cursor-col-resize transition-colors flex items-center justify-center"
+                    className="shrink-0 w-1.5 bg-gray-200 dark:bg-gray-800 hover:bg-purple-400 dark:hover:bg-purple-500 active:bg-purple-500 cursor-col-resize transition-colors flex items-center justify-center"
                   >
                     <div className="w-0.5 h-8 bg-gray-400 dark:bg-gray-500 rounded-full" />
                   </div>
@@ -4592,13 +4572,13 @@ export default function DiagramEditorPage() {
             {/* Resize handle — outside the overflow-hidden panel so it's always accessible */}
             <div
               onMouseDown={handleDescriptionResizeMouseDown}
-              className="floating-description-resize-handle hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors flex-shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
+              className="floating-description-resize-handle hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
               title={t("editor.dragToResize")}
             >
               <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 rounded-full" />
             </div>
             <div
-              className="floating-description fixed inset-0 sm:static sm:inset-auto border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-col flex-shrink-0 overflow-hidden z-40 sm:z-auto"
+              className="floating-description fixed inset-0 sm:static sm:inset-auto border-l border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-col shrink-0 overflow-hidden z-40 sm:z-auto"
               style={{
                 width:
                   typeof window !== "undefined" && window.innerWidth < 640
@@ -4607,7 +4587,7 @@ export default function DiagramEditorPage() {
               }}
             >
               {/* Header */}
-              <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
+              <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800 shrink-0">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <svg
@@ -4636,7 +4616,7 @@ export default function DiagramEditorPage() {
                           )
                         }
                         disabled={descriptionFontSize <= 10}
-                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         title={t('editor.decreaseFontSize')}
                         aria-label={t('editor.decreaseFontSize')}
                       >
@@ -4664,7 +4644,7 @@ export default function DiagramEditorPage() {
                           )
                         }
                         disabled={descriptionFontSize >= 32}
-                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 rounded-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         title={t('editor.increaseFontSize')}
                         aria-label={t('editor.increaseFontSize')}
                       >
@@ -4711,7 +4691,7 @@ export default function DiagramEditorPage() {
                         setShowDescriptionView(false);
                         setIsDescriptionPinned(false);
                       }}
-                      className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                      className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-1.5 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                     >
                       <svg
                         className="w-4 h-4"
@@ -4811,6 +4791,18 @@ export default function DiagramEditorPage() {
                   minHeight="100%"
                   fontSize={descriptionFontSize}
                   maxLength={50000}
+                  editing={descriptionEditing}
+                  onEditingChange={setDescriptionEditing}
+                  status={
+                    <SaveStatusIndicator
+                      compact
+                      status={saveStatus}
+                      lastSavedTime={lastSavedTime}
+                      timeAgo={getTimeAgo}
+                      onRetry={() => void retrySave()}
+                      onSaveNow={() => void flushPendingSave()}
+                    />
+                  }
                 />
               </div>
             </div>
@@ -4824,7 +4816,7 @@ export default function DiagramEditorPage() {
             {!isMobile && (
               <div
                 onMouseDown={handleChatResizeMouseDown}
-                className="hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors flex-shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
+                className="hidden sm:flex items-center justify-center w-2 cursor-col-resize hover:bg-purple-200 active:bg-purple-300 transition-colors shrink-0 bg-gray-100 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-800"
                 title={t("editor.dragToResize")}
               >
                 <div className="w-0.5 h-8 bg-gray-300 dark:bg-gray-700 rounded-full" />
@@ -4893,303 +4885,30 @@ export default function DiagramEditorPage() {
 
       {/* New Diagram Modal */}
       {showNewDiagramModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div
-            className={`bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full mx-4 ${isFirstDiagram ? "max-w-2xl" : "max-w-lg"}`}
-          >
-            {isFirstDiagram && (
-              <div className="px-8 py-6 border-b border-gray-200 dark:border-gray-800 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full mb-4">
-                  <svg
-                    className="w-8 h-8 text-purple-600 dark:text-purple-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                  {t("editor.newDiagramModal.firstTitle")}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  {t("editor.startVisualizing")}
-                </p>
-              </div>
-            )}
-
-            {!isFirstDiagram && (
-              <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                  {t("editor.newDiagram")}
-                </h3>
-              </div>
-            )}
-
-            <div
-              className={`space-y-5 ${isFirstDiagram ? "px-8 py-6" : "px-6 py-4"}`}
-            >
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                  {t("editor.diagramName")}{" "}
-                  <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={newDiagramName}
-                  onChange={(e) => setNewDiagramName(e.target.value)}
-                  placeholder={t("editor.diagramNamePlaceholder")}
-                  className="input h-10"
-                  autoFocus
-                />
-                {isFirstDiagram && (
-                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    {t("editor.diagramNameHint")}
-                  </p>
-                )}
-              </div>
-
-              {/* Diagram Type Selector */}
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">
-                  {t("editor.diagramType")}{" "}
-                  <span className="text-red-500">*</span>
-                </label>
-                <div className="flex flex-col gap-2">
-                  {[
-                    {
-                      type: "mermaid" as const,
-                      icon: "🧜‍♀️",
-                      name: "Mermaid",
-                      desc: t("editor.mermaidDesc"),
-                    },
-                    {
-                      type: "plantuml" as const,
-                      icon: "🌱",
-                      name: "PlantUML",
-                      desc: t("editor.plantumlDesc"),
-                    },
-                    {
-                      type: "d2" as const,
-                      icon: "📐",
-                      name: "D2",
-                      desc: t("diagram.type.d2Description"),
-                    },
-                    {
-                      type: "dbml" as const,
-                      icon: "🗄️",
-                      name: "DBML",
-                      desc: t("diagram.type.dbmlDescription"),
-                    },
-                    {
-                      type: "freehand" as const,
-                      icon: "✏️",
-                      name: t("diagram.type.freehand"),
-                      desc: t("diagram.type.freehandDescription"),
-                    },
-                  ].map(({ type, icon, name, desc }) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setNewDiagramType(type)}
-                      className={`flex items-center gap-3 px-4 py-3 border-2 rounded-lg transition-all text-left ${
-                        newDiagramType === type
-                          ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
-                          : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                      }`}
-                    >
-                      <span
-                        className={`text-xl flex-shrink-0 ${newDiagramType === type ? "scale-110" : ""} transition-transform`}
-                      >
-                        {icon}
-                      </span>
-                      <div className="min-w-0">
-                        <div
-                          className={`text-sm font-semibold ${newDiagramType === type ? "text-purple-700 dark:text-purple-300" : "text-gray-700 dark:text-gray-300"}`}
-                        >
-                          {name}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                          {desc}
-                        </div>
-                      </div>
-                      {newDiagramType === type && (
-                        <svg
-                          className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 ml-auto"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M5 13l4 4L19 7"
-                          />
-                        </svg>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {!isFirstDiagram &&
-                project?.folders &&
-                project.folders.length > 0 && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      {t("editor.newDiagramModal.folderOptional")}
-                    </label>
-                    <select
-                      value={newDiagramFolderId || ""}
-                      onChange={(e) =>
-                        setNewDiagramFolderId(e.target.value || null)
-                      }
-                      className="input"
-                    >
-                      <option value="">{t("editor.newDiagramModal.noFolder")}</option>
-                      {project.folders.map((folder) => (
-                        <option key={folder.id} value={folder.id}>
-                          {folder.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-              {isFirstDiagram && (
-                <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
-                  <div className="flex items-start">
-                    <svg
-                      className="w-5 h-5 text-purple-500 dark:text-purple-400 mt-0.5 mr-3 flex-shrink-0"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    <div className="flex-1">
-                      <p className="text-sm text-purple-800 dark:text-purple-300">
-                        <strong>{t("project.whatNext")}</strong>{" "}
-                        {t("editor.newDiagramModal.whatNextBody")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div
-              className={`border-t border-gray-200 dark:border-gray-800 ${isFirstDiagram ? "px-8 py-6" : "px-6 py-4 flex justify-end gap-3"}`}
-            >
-              {isFirstDiagram ? (
-                <div className="flex flex-col gap-3">
-                  <button
-                    onClick={handleCreateDiagram}
-                    disabled={creatingDiagram || !newDiagramName.trim()}
-                    className="btn btn-primary w-full"
-                  >
-                    {creatingDiagram ? (
-                      <span className="flex items-center justify-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        {t("editor.newDiagramModal.creating")}
-                      </span>
-                    ) : (
-                      t("editor.newDiagramModal.createAndStart")
-                    )}
-                  </button>
-                  <button
-                    onClick={() => navigate("/dashboard")}
-                    disabled={creatingDiagram}
-                    className="btn btn-ghost w-full"
-                  >
-                    {t("editor.newDiagramModal.backToDashboard")}
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <button
-                    onClick={() => {
-                      setShowNewDiagramModal(false);
-                      setNewDiagramName("");
-                      setNewDiagramFolderId(null);
-                      setIsFirstDiagram(false);
-                    }}
-                    disabled={creatingDiagram}
-                    className="btn btn-secondary"
-                  >
-                    {t("common.cancel")}
-                  </button>
-                  <button
-                    onClick={handleCreateDiagram}
-                    disabled={creatingDiagram || !newDiagramName.trim()}
-                    className="btn btn-primary"
-                  >
-                    {creatingDiagram ? (
-                      <span className="flex items-center justify-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        {t("editor.newDiagramModal.creating")}
-                      </span>
-                    ) : (
-                      t("editor.newDiagramModal.create")
-                    )}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+        <NewDiagramModal
+          isFirst={isFirstDiagram}
+          name={newDiagramName}
+          onNameChange={setNewDiagramName}
+          type={newDiagramType}
+          onTypeChange={setNewDiagramType}
+          folderId={newDiagramFolderId}
+          onFolderChange={setNewDiagramFolderId}
+          folders={project?.folders ?? []}
+          creating={creatingDiagram}
+          onCreate={handleCreateDiagram}
+          onCancel={() => {
+            setShowNewDiagramModal(false);
+            setNewDiagramName("");
+            setNewDiagramFolderId(null);
+            setIsFirstDiagram(false);
+          }}
+          onBackToDashboard={() => navigate("/dashboard")}
+        />
       )}
 
       {/* New Folder Modal */}
       {showNewFolderModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-md w-full mx-4">
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -5244,7 +4963,7 @@ export default function DiagramEditorPage() {
                       onClick={() => setNewFolderColor(color)}
                       aria-label={t("fileBrowser.colorOption", { color })}
                       aria-pressed={newFolderColor === color}
-                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 focus:outline-none focus:ring-2 focus:ring-purple-500 ${
+                      className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 focus:outline-hidden focus:ring-2 focus:ring-purple-500 ${
                         newFolderColor === color
                           ? "border-gray-900 dark:border-white scale-110 ring-2 ring-purple-300"
                           : "border-gray-300 dark:border-gray-700"
@@ -5284,6 +5003,29 @@ export default function DiagramEditorPage() {
 
       {/* Error message */}
       <ErrorToast message={project ? error : null} onClose={clearError} />
+
+      {/* Undo for an applied AI proposal */}
+      {appliedUndo && (
+        <div
+          role="status"
+          className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xl bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900 shadow-lg ring-1 ring-black/5 dark:ring-white/10 pl-4 pr-2 py-2 text-sm"
+        >
+          <svg className="w-4 h-4 text-green-400 dark:text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+          <span>{t("editor.proposalApplied")}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setDiagramCode(appliedUndo.previous);
+              setAppliedUndo(null);
+            }}
+            className="rounded-md px-2 py-1 font-medium text-purple-300 dark:text-purple-700 hover:bg-white/10 dark:hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50"
+          >
+            {t("editor.undo")}
+          </button>
+        </div>
+      )}
 
       {/* Delete Folder Confirmation Modal */}
       <DeleteFolderModal
@@ -5396,7 +5138,7 @@ export default function DiagramEditorPage() {
       {/* Interaction lock while the AI conversion is in progress. */}
       {isConverting && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-100 flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-xs"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="conversion-progress-title"
@@ -5471,7 +5213,7 @@ export default function DiagramEditorPage() {
         <div className="fixed bottom-4 right-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md shadow-lg max-w-md z-50">
           <div className="flex items-start gap-2">
             <svg
-              className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"
+              className="w-5 h-5 text-red-600 shrink-0 mt-0.5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -5493,7 +5235,7 @@ export default function DiagramEditorPage() {
 
       {/* Generated Description Confirmation Modal */}
       {showDescriptionConfirmModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
             {/* Header */}
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
@@ -5710,12 +5452,23 @@ export default function DiagramEditorPage() {
                   value={diagramDescription}
                   onChange={setDiagramDescription}
                   fontSize={descriptionFontSize}
-                  onFontSizeChange={setDescriptionFontSize}
                   maxLength={50000}
+                  editing={descriptionEditing}
+                  onEditingChange={setDescriptionEditing}
+                  status={
+                    <SaveStatusIndicator
+                      compact
+                      status={saveStatus}
+                      lastSavedTime={lastSavedTime}
+                      timeAgo={getTimeAgo}
+                      onRetry={() => void retrySave()}
+                      onSaveNow={() => void flushPendingSave()}
+                    />
+                  }
                 />
               </div>
               {/* AI Generate / Refine button — same as desktop */}
-              <div className="flex-shrink-0 pt-3 border-t border-gray-100 dark:border-gray-800">
+              <div className="shrink-0 pt-3 border-t border-gray-100 dark:border-gray-800">
                 {diagramDescription.trim() ? (
                   <button
                     onClick={() => {
@@ -5804,6 +5557,9 @@ export default function DiagramEditorPage() {
               currentDiagramId={diagramId}
               onClose={() => setShowFloatingSidebar(false)}
               onPresent={(folderId) => navigate(`/projects/${projectId}/present${folderId ? `?folder=${folderId}` : ''}`)}
+                  onPresentFrom={(presentId, folderId) =>
+                    navigate(`/projects/${projectId}/present?${folderId ? `folder=${folderId}&` : ''}start=${presentId}`)
+                  }
               onNewDiagram={(folderId) => {
                 setShowFloatingSidebar(false);
                 handleNewDiagram(folderId || null);
@@ -5890,7 +5646,7 @@ export default function DiagramEditorPage() {
                     <select
                       value={diagramTheme}
                       onChange={(e) => setDiagramTheme(e.target.value)}
-                      className="w-full border rounded px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+                      className="w-full border rounded-sm px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
                     >
                       {MERMAID_THEMES.map((theme) => (
                         <option key={theme} value={theme}>
@@ -5906,7 +5662,7 @@ export default function DiagramEditorPage() {
                     <select
                       value={diagramLayout}
                       onChange={(e) => setDiagramLayout(e.target.value)}
-                      className="w-full border rounded px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+                      className="w-full border rounded-sm px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
                     >
                       {MERMAID_LAYOUTS.map((layout) => (
                         <option key={layout} value={layout}>
@@ -5926,7 +5682,7 @@ export default function DiagramEditorPage() {
                   type="color"
                   value={backgroundColor}
                   onChange={(e) => setBackgroundColor(e.target.value)}
-                  className="w-full h-8 rounded cursor-pointer"
+                  className="w-full h-8 rounded-sm cursor-pointer"
                 />
               </div>
               <div>
@@ -5936,7 +5692,7 @@ export default function DiagramEditorPage() {
                 <select
                   value={backgroundPattern}
                   onChange={(e) => setBackgroundPattern(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
+                  className="w-full border rounded-sm px-2 py-1.5 text-sm dark:bg-gray-800 dark:border-gray-700"
                 >
                   <option value="plain">{t("editor.plain")}</option>
                   <option value="dots">{t("editor.dots")}</option>

@@ -99,6 +99,8 @@ Images of sketches (`freehand`) are stored apart from the scene JSON, which only
 | Method | Path | Access |
 |---|---|---|
 | GET · POST | `/api-tokens` | User (session only) |
+| PATCH | `/api-tokens/{token_id}` (`name` only) | User (session only) |
+| POST | `/api-tokens/{token_id}/rotate` (returns the new key once) | User (session only) |
 | DELETE | `/api-tokens/{token_id}` | User (session only) |
 
 `POST` takes `name`, `expires_in_days` (30, 90, 365 or `null`) and `permissions`, a level per area (`none`, `read` or `write`; `ai`: `none` or `write`; areas left out get `none`, and at least one needs access). It returns the key (`dh_pat_…`) once; only its SHA-256 hash is stored.
