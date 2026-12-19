@@ -6,7 +6,7 @@ Complete DiagramHub installation with all services running locally in Docker.
 
 ## Services Included
 
-- **MongoDB 8** - Database (Docker container, always latest 8.x)
+- **MongoDB 9** - Database (Docker container, always latest 9.0.x)
 - **Kroki** - Server-side rendering for PlantUML, D2 and DBML (internal network only)
 - **Backend** - FastAPI application
 - **Frontend** - React + Vite application
@@ -61,11 +61,11 @@ docker volume ls | grep mongodb
 
 # Backup data
 docker run --rm -v diagramahub_mongodb_data:/data -v $(pwd):/backup \
-  mongo:8.0 tar czf /backup/mongodb-backup.tar.gz /data
+  mongo:9.0 tar czf /backup/mongodb-backup.tar.gz /data
 
 # Restore data
 docker run --rm -v diagramahub_mongodb_data:/data -v $(pwd):/backup \
-  mongo:8.0 tar xzf /backup/mongodb-backup.tar.gz -C /
+  mongo:9.0 tar xzf /backup/mongodb-backup.tar.gz -C /
 ```
 
 ## Common Operations

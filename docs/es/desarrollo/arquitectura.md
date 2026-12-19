@@ -8,7 +8,7 @@ DiagramaHub es un monorepo modular con un frontend en **React 19 + Vite 8**, una
 flowchart LR
     U["Navegador"] -->|HTTP :5173| FE["Frontend<br/>React 19 + Vite"]
     FE -->|"REST /api/v1 :5172"| BE["Backend<br/>FastAPI"]
-    BE -->|Beanie / Motor| DB[("MongoDB 8")]
+    BE -->|Beanie / PyMongo| DB[("MongoDB 9")]
     BE -->|"POST SVG"| KR["Kroki<br/>(red interna)"]
     BE -.->|HTTPS| AI["Proveedores de IA<br/>Gemini · OpenAI · Claude · DeepSeek · MiniMax"]
     BE -.->|HTTPS| EXT["Stripe · Resend · Google OAuth · Sentry"]
@@ -16,10 +16,10 @@ flowchart LR
 
 | Servicio | Tecnología | Propósito |
 |---|---|---|
-| Frontend | React 19 + TypeScript + Vite 8 + TailwindCSS v3 | Interfaz, editor Monaco, render de Mermaid en el cliente, pizarrón |
+| Frontend | React 19 + TypeScript + Vite 8 + TailwindCSS v4 | Interfaz, editor Monaco, render de Mermaid en el cliente, pizarrón |
 | Backend | FastAPI (imagen `python:3.13-alpine`) | API, lógica de negocio, proxy hacia Kroki, llamadas a la IA |
 | Kroki | imagen `yuzutech/kroki` (versión fija en los compose) | Render en el servidor de PlantUML, D2 y DBML |
-| MongoDB | MongoDB 8 (o externo en el modo `external-mongodb`) | Persistencia |
+| MongoDB | MongoDB 9 (o externo en el modo `external-mongodb`) | Persistencia |
 
 Los servicios de terceros (IA, Stripe, Resend, Google, Sentry) son opcionales: se activan con la configuración del operador o con la API key de cada usuario (BYOL).
 
@@ -118,7 +118,7 @@ diagramahub/
 ├── frontend/           # React 19 + Vite 8 (pnpm)
 │   └── src/
 ├── deploy/
-│   ├── local-full/         # MongoDB 8 + Kroki + Backend + Frontend
+│   ├── local-full/         # MongoDB 9 + Kroki + Backend + Frontend
 │   └── external-mongodb/   # Kroki + Backend + Frontend (MongoDB externo)
 ├── docs/               # este sitio (MkDocs Material)
 ├── scripts/            # check-version.sh, ai-benchmark/, test-helpers.sh

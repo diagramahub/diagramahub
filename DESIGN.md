@@ -3,7 +3,7 @@
 Source of truth for maintaining visual and experience consistency in the frontend.
 Every new component or page must follow the rules in this document.
 
-> Scope: `frontend/` (React 19 + TypeScript 6 + Vite 8 + TailwindCSS v3).
+> Scope: `frontend/` (React 19 + TypeScript 6 + Vite 8 + TailwindCSS v4).
 > For code architecture and backend, see `AGENTS.md`.
 
 ---
@@ -25,7 +25,7 @@ Every new component or page must follow the rules in this document.
 |------|-----------|
 | Framework | React 19 + TypeScript (strict) |
 | Build | Vite 8 |
-| Styling | TailwindCSS v3 (`darkMode: 'class'`) + `@tailwindcss/typography` plugin |
+| Styling | TailwindCSS v4 via `@tailwindcss/vite`, configured in CSS (`src/index.css`): `@plugin '@tailwindcss/typography'` and a class-based `dark` variant (`@custom-variant dark`) |
 | Routing | `react-router-dom` v7 |
 | HTTP | Axios (via `services/api.ts`) |
 | i18n | i18next + react-i18next (Spanish default, English) |
@@ -34,7 +34,7 @@ Every new component or page must follow the rules in this document.
 | Diagrams | Mermaid (client), PlantUML/D2/DBML (server via Kroki), in-house canvas (freehand) |
 | Export | `html2canvas` + `jspdf` |
 
-**Do not** add custom theme tokens in `tailwind.config.js` — `theme.extend` stays empty. Use Tailwind's default utility classes.
+**Do not** add custom theme tokens (`@theme` in `index.css`); there is no `tailwind.config.js`. Use Tailwind's default utility classes, with the v4 names (`shrink-0`, `outline-hidden`, `shadow-xs`, `bg-black/50` instead of `bg-opacity-*`).
 
 ---
 
@@ -123,7 +123,7 @@ Use `<BrandLogo />` (`components/BrandLogo.tsx`): a flat purple "Dh" mark plus t
 
 ## 4. Dark mode
 
-- Class-based: `darkMode: 'class'`. The `dark` class is applied on `document.documentElement`.
+- Class-based: `@custom-variant dark (&:where(.dark, .dark *))` in `src/index.css`. The `dark` class is applied on `document.documentElement`.
 - Managed by `ThemeContext` (`contexts/ThemeContext.tsx`), persisted in `localStorage` under the `theme` key.
 - Toggle available via `ThemeToggleButton`.
 - **Rule**: every background/border/text color must declare its `dark:` variant. Dark palette (0.9): page `gray-950`, surfaces `gray-900`, raised/hover `gray-800`, borders `gray-800` (inputs `gray-700`). Examples:

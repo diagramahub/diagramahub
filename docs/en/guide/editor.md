@@ -12,23 +12,32 @@ flowchart LR
 
 ## Code and preview
 
-Click **Code** to open the code panel, built on the Monaco editor (the engine behind VS Code): line numbers, syntax highlighting (D2 has its own highlighter), undo/redo, and colors that follow the app's light or dark theme.
+Click **Code** to open the code panel, built on the Monaco editor (the engine behind VS Code): line numbers, syntax highlighting (Mermaid, D2 and DBML have their own highlighters), undo/redo, and colors that follow the app's light or dark theme.
 
-- The **preview** updates as you type (with a short pause so it doesn't re-render on every keystroke).
+- The **preview** updates when you pause typing, not on every keystroke.
 - The panel footer shows the line count and the syntax status: **No errors** or **Syntax error**.
+- An error is marked on its line (underlined, in the margin and in the scrollbar). The footer shows the message, and **Error on line N** takes you there.
+- **Text size** and **Wrap long lines** change how the code looks; they are remembered for next time.
 - **Copy code** copies the code to the clipboard.
 - Resize the panel by dragging its edge.
 
 !!! tip "Syntax errors"
-    When the diagram has an error, the preview shows the message and a checklist of usual suspects (valid diagram type, arrows, unescaped characters, balanced quotes). The code panel shows a **Fix with AI** button (requires a configured AI provider): it proposes a fix with an explanation of the changes and shows the **Original code** next to the **Fixed code** before you click **Apply fix**. See [AI assistant](ai.md).
+    When the diagram has an error, the preview shows the message and a checklist of usual suspects (valid diagram type, arrows, unescaped characters, balanced quotes). The code panel shows a **Fix with AI** button (requires a configured AI provider): it proposes a fix with an explanation of the changes and shows a line-by-line comparison of the **Original code** and the **Fixed code** before you click **Apply fix**. See [AI assistant](ai.md).
 
 ## Autosave
 
-There is no save button: **changes save themselves**.
+**Changes save themselves**: code, title, description and appearance are saved about 1.5 seconds after you stop typing. To save right away, press ++ctrl+s++ (++cmd+s++ on macOS).
 
-- Code, title, description and appearance are saved about 1.5 seconds after you stop typing.
-- The bar shows the status (**Saving...**, **Saved** and how long ago: "Saved 2m ago").
-- Saves never overwrite each other: if one is slow, the next one waits for it to finish.
+The status bar and the description panel show where things stand:
+
+| Status | What it means |
+|---|---|
+| **Unsaved changes** | Changes are waiting for the pause to be saved |
+| **Saving…** | They are being sent to the server |
+| **Saved** | Everything is saved, with how long ago ("Saved 2m ago") |
+| **Couldn't save** | The save failed; **Retry** tries again |
+
+Saves never overwrite each other: if one is slow, the next one waits for it to finish. Applying a chat proposal or an AI-generated description also goes through this queue, and **Undo** shows for a few seconds.
 
 ## Zoom and view position
 
@@ -60,6 +69,7 @@ More on organizing in [Projects and folders](organization.md).
 
 - **Pin panel** keeps it open next to the preview.
 - You can change the text size and the panel width; those preferences are remembered per diagram.
+- It shows the word count and warns you near the 50,000-character limit. ++esc++ finishes editing.
 - The description can be included when exporting to PDF or Markdown (see [Export and import](export-import.md)).
 
 ## Appearance
@@ -99,6 +109,7 @@ For freehand whiteboards the menu offers **Convert sketch…**, which turns the 
 
 | Shortcut | Action |
 |---|---|
+| ++ctrl+s++ / ++cmd+s++ | Save now |
 | ++ctrl+b++ / ++cmd+b++ | Show or hide the explorer |
 | ++esc++ | Leave presentation mode |
 | ++enter++ / ++esc++ | Save / cancel title editing |

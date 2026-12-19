@@ -28,7 +28,7 @@ Este nivel es el recomendado si quieres **conocer la aplicación**, **probar nue
 
 **Aspectos clave:**
 
-* Administra una base de datos **MongoDB 8** en un contenedor Docker con volumen persistente.
+* Administra una base de datos **MongoDB 9** en un contenedor Docker con volumen persistente.
 * Despliega **Kroki** (render en servidor de PlantUML, D2 y DBML), accesible solo dentro de la red Docker.
 * Despliega el Backend (FastAPI en puerto 5172).
 * Despliega el Frontend (Vite/React en puerto 5173).

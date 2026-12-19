@@ -16,7 +16,7 @@ up to date.
 |---|---|
 | Docker + Docker Compose | Everything runs in containers; you don't need Python or Node on the host. |
 | Git | To clone the repository and upgrade. |
-| MongoDB 8 | Included as a container in `local-full` mode, or external (Atlas, your own server) in `external-mongodb` mode. |
+| MongoDB 9 | Included as a container in `local-full` mode, or external (Atlas, your own server) in `external-mongodb` mode. |
 | Free ports | `5173` (frontend), `5172` (API) and `27017` (MongoDB, `local-full` only). |
 | Operating system | The `install.sh` installer detects macOS, Ubuntu/Debian, CentOS/RHEL and Fedora. |
 
@@ -32,7 +32,7 @@ flowchart LR
     U -->|":5172 /api/v1"| B[backend<br/>FastAPI]
     subgraph net [diagramahub-network]
         F
-        B -->|MONGO_URI| M[(mongodb<br/>MongoDB 8)]
+        B -->|MONGO_URI| M[(mongodb<br/>MongoDB 9)]
     end
     subgraph knet [kroki-network]
         K[kroki<br/>PlantUML · D2 · DBML]

@@ -1,6 +1,6 @@
 # Backend
 
-REST API built with **FastAPI** on **MongoDB 8** through the **Beanie** ODM (async Motor driver). Dependencies are managed with **Poetry** (`backend/pyproject.toml`, Python `>=3.12,<3.14`; the Docker image uses Python 3.13).
+REST API built with **FastAPI** on **MongoDB 9** through the **Beanie** ODM (PyMongo's async API). Dependencies are managed with **Poetry** (`backend/pyproject.toml`, Python `>=3.12,<3.14`; the Docker image uses Python 3.13).
 
 ## Layout
 
@@ -12,7 +12,7 @@ backend/app/
 │   ├── security.py       # JWT + BCrypt
 │   ├── rate_limit.py     # shared in-memory sliding-window limiter
 │   ├── request_limits.py # ASGI middleware for the max body size (413)
-│   └── clock.py          # naive UTC utcnow() (as Motor returns dates)
+│   └── clock.py          # naive UTC utcnow() (as PyMongo returns dates)
 └── api/
     ├── deps.py      # get_current_user_email / get_current_user / get_current_user_id
     └── v1/<module>/ # one module per entity

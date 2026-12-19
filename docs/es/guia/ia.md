@@ -55,29 +55,38 @@ sequenceDiagram
     T->>D: «Agrega un paso de validación antes del pago»
     D->>P: Instrucciones + diagrama actual + historial
     P-->>D: Respuesta con el diagrama
-    D->>D: Valida la sintaxis (y pide una corrección si falla)
-    D-->>T: Vista previa del diagrama
-    T->>D: ✓ Aceptar o ✗ Rechazar
+    D->>D: Comprueba que se dibuje (y pide una corrección si falla)
+    D-->>T: Diagrama propuesto, con sus cambios
+    T->>D: Aplicar o Descartar
 ```
 
 ### Acciones rápidas
 
-Bajo el cuadro de mensaje tienes cuatro atajos:
+Con el chat vacío aparecen cuatro sugerencias, y debajo del cuadro de mensaje están siempre como botones:
 
 | Acción | Qué le pide al modelo |
 |---|---|
-| 🧠 **Explicar** | Que explique el diagrama de forma clara y breve. No cambia el diagrama. |
-| 🎨 **Mejorar UI** | Que lo haga más claro, ordenado y legible. |
-| ⚙️ **Mejorar Proceso** | Que mejore el proceso que representa para hacerlo más eficiente. |
-| 🛠️ **Reparar** | Que corrija errores de sintaxis, estructura o renderizado y devuelva el diagrama completo. |
+| **Explicar** | Que explique el diagrama de forma clara y breve. No cambia el diagrama. |
+| **Mejorar diseño** | Que lo haga más claro, ordenado y legible. |
+| **Mejorar proceso** | Que mejore el proceso que representa para hacerlo más eficiente. |
+| **Reparar** | Que corrija errores de sintaxis, estructura o renderizado y devuelva el diagrama completo. |
+
+### Mientras responde
+
+El chat muestra el avance en tres pasos: **Pensando**, **Generando** y **Listo**, con los segundos transcurridos. Si el diagrama no se puede dibujar y el asistente lo está corrigiendo, el paso cambia a **Corrigiendo (1/2)**. **Detener** corta la respuesta.
+
+Puedes ir escribiendo el siguiente mensaje mientras tanto y enviarlo cuando termine la respuesta actual. Si te desplazas hacia arriba, el chat deja de saltar al final y muestra **Ir al final**.
 
 ### Revisar los cambios
 
-Cuando el asistente propone un diagrama, el chat muestra una **Vista previa del diagrama** (con **Ver en grande**):
+Cuando el asistente propone un diagrama, el chat lo muestra como **Diagrama propuesto**:
 
-- **✓ Aceptar** aplica el cambio al editor.
-- **✗ Rechazar** lo descarta.
-- En propuestas anteriores puedes usar **↩ Restaurar** o **↩ Utilizar** para volver a esa versión.
+- Un resumen de cuántas líneas añade y elimina respecto al diagrama actual, con **Ver cambios** para revisar solo las líneas que cambian.
+- La vista previa del diagrama, con **Ver en grande**.
+- **Aplicar** lo pasa al editor y se guarda como cualquier otro cambio. Durante unos segundos aparece **Deshacer** por si te arrepientes.
+- **Descartar** lo deja de lado.
+
+Las propuestas aplicadas o descartadas quedan como una fila compacta con su estado, y desde ahí puedes **Volver a aplicar** esa versión. El asistente sabe cuáles aplicaste o descartaste, así que puedes pedirle «deshaz eso» o «inténtalo de otra forma».
 
 ### Sesiones de chat
 
@@ -107,18 +116,17 @@ Usa el modelo elegido en el chat, que debe leer imágenes: los de **Gemini, Open
 
 ## Corrección automática
 
-Con **Corregir automáticamente los diagramas generados** (en **Ajustes → Integraciones de IA**, activado por defecto), si el código Mermaid o D2 que genera la IA no se puede renderizar, DiagramaHub le pide al modelo **una corrección** antes de mostrártelo:
+Con **Corregir automáticamente los diagramas generados** (en **Ajustes → Integraciones de IA**, activado por defecto), si el código que genera la IA no se puede dibujar, DiagramaHub le pide una corrección al modelo antes de mostrártelo. Le envía el error del motor con las líneas alrededor y le pide cambiar solo lo que falla.
 
-- **Mermaid** se valida en tu navegador con el mismo motor que dibuja el diagrama.
-- **D2** se valida en el servidor.
-- **PlantUML y DBML** no se corrigen automáticamente: su validación daba falsos positivos.
+- **PlantUML, D2 y DBML** se comprueban en el servidor con el mismo motor que los dibuja, con hasta **2** intentos de corrección.
+- **Mermaid** se comprueba en tu navegador con el mismo motor que dibuja el diagrama. Si falla, el chat pide una corrección y la muestra como un aviso compacto, **Corrección automática: se detectó un error de sintaxis**, con **Ver detalles**.
 
 !!! tip "Cada corrección automática usa una llamada extra de tu clave"
     Si prefieres controlar el consumo, desactiva esta opción y usa **Reparar** solo cuando lo necesites.
 
 ## Corregir con IA desde el editor
 
-Si el diagrama tiene un error, el panel de código muestra el botón **Corregir con IA**. La propuesta se presenta junto al código original para que revises los cambios antes de aplicarlos.
+Si el diagrama tiene un error, el panel de código muestra el botón **Corregir con IA**. La propuesta se muestra como una comparación línea por línea con el código original, con números de línea y **Ver todo el código**, para que revises los cambios antes de aplicarlos.
 
 ## Respuestas demasiado largas
 

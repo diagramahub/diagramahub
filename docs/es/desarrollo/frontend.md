@@ -1,6 +1,6 @@
 # Frontend
 
-SPA en **React 19 + TypeScript** construida con **Vite 8**, estilos con **TailwindCSS v3** y rutas con **React Router v7**. Paquetes con **pnpm**.
+SPA en **React 19 + TypeScript** construida con **Vite 8**, estilos con **TailwindCSS v4** (configurado en `index.css`) y rutas con **React Router v7**. Paquetes con **pnpm**.
 
 ```bash
 cd frontend
@@ -17,7 +17,7 @@ pnpm test      # Vitest
 frontend/src/
 ├── App.tsx          # proveedores + rutas
 ├── main.tsx         # punto de entrada + Sentry
-├── index.css        # directivas Tailwind + @layer components
+├── index.css        # configuración de Tailwind 4 + @layer components
 ├── pages/           # una página por ruta
 ├── components/      # UI reutilizable (+ admin/, annotations/, mfa/, subscription/)
 ├── contexts/        # AuthContext, ThemeContext, PresentationContext
@@ -98,7 +98,7 @@ La referencia obligatoria es [`DESIGN.md`](https://github.com/diagramahub/diagra
 
 - **Sin librerías de UI ni de íconos**: solo TailwindCSS y componentes propios; íconos SVG inline estilo Heroicons.
 - **Identidad morada plana** (0.9): sin degradados ni resplandores. Clases de componente en `index.css`: `btn` + `btn-primary` / `btn-secondary` / `btn-ghost` / `btn-danger` / `btn-destructive` (`btn-sm` en filas), `input`, `card`, `badge`, `page-title`; `<BrandLogo />` para el logo. Tipografía Inter, empaquetada. Peligro en `red-600`, éxito en `green-600`.
-- **Modo oscuro en todo**: `darkMode: 'class'` y variantes `dark:` en cada color.
+- **Modo oscuro en todo**: variante `dark` por clase (`@custom-variant dark` en `index.css`) y prefijos `dark:` en cada color.
 - **Sin colores en `style`**: solo clases de Tailwind; CSS propio únicamente en `index.css` bajo `@layer components`.
 - **Accesibilidad mínima**: elementos `<button>`/`<a>` semánticos, `aria-label` en controles sin texto, foco visible (incluido en `btn`/`input`), contraste AA.
 - Páginas nuevas en `pages/` + ruta en `App.tsx`; UI reutilizable en `components/`.

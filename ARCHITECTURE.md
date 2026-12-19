@@ -4,10 +4,10 @@ Diagramahub is built with a modular approach following **SOLID** principles.
 
 ```text
 diagramahub/
-├── frontend/               # React 19 + TypeScript + Vite 7 + TailwindCSS v3
+├── frontend/               # React 19 + TypeScript + Vite 8 + TailwindCSS v4
 ├── backend/                # FastAPI + MongoDB (Beanie ODM) + Poetry
 ├── deploy/
-│   ├── local-full/         # MongoDB 8 + Kroki + Backend + Frontend
+│   ├── local-full/         # MongoDB 9 + Kroki + Backend + Frontend
 │   └── external-mongodb/   # Kroki + Backend + Frontend (external DB)
 └── docs/                   # MkDocs Material documentation (ES/EN)
 ```
@@ -16,10 +16,10 @@ diagramahub/
 
 | Service | Technology | Purpose |
 |---|---|---|
-| Frontend | React 19 + Vite 7 | UI, client-side Mermaid rendering |
+| Frontend | React 19 + Vite 8 | UI, client-side Mermaid rendering |
 | Backend | FastAPI + Python 3.11 | API, business logic, Kroki proxy |
 | [Kroki](https://kroki.io/) | `yuzutech/kroki` Docker image (pinned in the compose files) | Server-side rendering for PlantUML, D2 and DBML, on an internal network |
-| MongoDB | MongoDB 8 (or external) | Data storage |
+| MongoDB | MongoDB 9 (or external) | Data storage |
 
 ## Backend
 
@@ -42,7 +42,7 @@ Each domain module lives in its own folder under `backend/app/api/v1/` with a co
 
 ## Frontend
 
-React 19 · TypeScript 5.9+ · Vite 7 · TailwindCSS v3 · React Router v7
+React 19 · TypeScript 6 · Vite 8 · TailwindCSS v4 · React Router v7
 
 - All UI text uses i18n translation keys — Spanish and English locales.
 - Auth state via React Context with JWT stored in localStorage.

@@ -8,7 +8,7 @@ DiagramaHub is a modular monorepo with a **React 19 + Vite 8** frontend, a **Fas
 flowchart LR
     U["Browser"] -->|HTTP :5173| FE["Frontend<br/>React 19 + Vite"]
     FE -->|"REST /api/v1 :5172"| BE["Backend<br/>FastAPI"]
-    BE -->|Beanie / Motor| DB[("MongoDB 8")]
+    BE -->|Beanie / PyMongo| DB[("MongoDB 9")]
     BE -->|"POST SVG"| KR["Kroki<br/>(internal network)"]
     BE -.->|HTTPS| AI["AI providers<br/>Gemini · OpenAI · Claude · DeepSeek · MiniMax"]
     BE -.->|HTTPS| EXT["Stripe · Resend · Google OAuth · Sentry"]
@@ -16,10 +16,10 @@ flowchart LR
 
 | Service | Technology | Purpose |
 |---|---|---|
-| Frontend | React 19 + TypeScript + Vite 8 + TailwindCSS v3 | UI, Monaco editor, client-side Mermaid rendering, whiteboard |
+| Frontend | React 19 + TypeScript + Vite 8 + TailwindCSS v4 | UI, Monaco editor, client-side Mermaid rendering, whiteboard |
 | Backend | FastAPI (`python:3.13-alpine` image) | API, business logic, Kroki proxy, AI calls |
 | Kroki | `yuzutech/kroki` image (version pinned in the compose files) | Server-side rendering of PlantUML, D2 and DBML |
-| MongoDB | MongoDB 8 (or external in `external-mongodb` mode) | Persistence |
+| MongoDB | MongoDB 9 (or external in `external-mongodb` mode) | Persistence |
 
 Third-party services (AI, Stripe, Resend, Google, Sentry) are optional: they are enabled by the operator's configuration or by each user's own API key (BYOL).
 
@@ -118,7 +118,7 @@ diagramahub/
 ├── frontend/           # React 19 + Vite 8 (pnpm)
 │   └── src/
 ├── deploy/
-│   ├── local-full/         # MongoDB 8 + Kroki + Backend + Frontend
+│   ├── local-full/         # MongoDB 9 + Kroki + Backend + Frontend
 │   └── external-mongodb/   # Kroki + Backend + Frontend (external MongoDB)
 ├── docs/               # this site (MkDocs Material)
 ├── scripts/            # check-version.sh, ai-benchmark/, test-helpers.sh

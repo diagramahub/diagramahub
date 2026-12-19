@@ -16,16 +16,16 @@ Diagramahub is an open-source, self-hostable platform for creating, organizing, 
 
 - **License**: Apache 2.0
 - **Status**: Beta (v0.x) — APIs and data structures may change between versions
-- **Current version**: 0.9.3
+- **Current version**: 0.10.0
 - **Repo**: https://github.com/diagramahub/diagramahub
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| **Frontend** | React 19 + TypeScript 6 + Vite 8 + TailwindCSS v3 |
+| **Frontend** | React 19 + TypeScript 6 + Vite 8 + TailwindCSS v4 |
 | **Backend** | Python 3.12+ (image: 3.13) + FastAPI + Beanie ODM (MongoDB) + Poetry |
-| **Database** | MongoDB 8 via PyMongo's async API (Beanie 2) |
+| **Database** | MongoDB 9 via PyMongo's async API (Beanie 2) |
 | **Diagram rendering** | Mermaid (client-side), PlantUML/DBML/D2 (server-side via Kroki) |
 | **Payments** | Stripe SDK |
 | **AI Clients** | google-genai, httpx (OpenAI/Claude/DeepSeek/MiniMax) |
@@ -132,7 +132,7 @@ diagramahub/
 ├── frontend/src/
 │   ├── App.tsx                  # Root + React Router v7 config
 │   ├── main.tsx                 # Entry point + Sentry init
-│   ├── index.css                # Tailwind directives + custom @layer components
+│   ├── index.css                # Tailwind 4 setup (@import, @plugin, dark variant) + @layer components
 │   ├── components/              # Reusable UI (flat + feature subfolders)
 │   │   ├── admin/               # Admin panel components
 │   │   ├── mfa/                 # MFA-related components
@@ -148,7 +148,7 @@ diagramahub/
 │   │   └── locales/             # es.json (default), en.json
 │   └── utils/                   # Utility functions
 ├── deploy/
-│   ├── local-full/              # MongoDB 8 + Kroki + Backend + Frontend
+│   ├── local-full/              # MongoDB 9 + Kroki + Backend + Frontend
 │   └── external-mongodb/        # Kroki + Backend + Frontend (external DB)
 ├── docs/                        # MkDocs Material (ES/EN): {es,en}/ guide, self-host, development, security, release-notes
 ├── overrides/                   # MkDocs theme overrides (per-page UI language)
@@ -240,7 +240,7 @@ When creating a new module, you MUST:
 - No external UI libraries (no Ant Design, Material UI, Chakra UI)
 - TailwindCSS utility classes for all styling — no inline `style` for colors
 - Custom CSS in `index.css` under `@layer components` only when Tailwind is insufficient
-- Dark mode via `darkMode: 'class'` with `dark:` variants on all components
+- Dark mode via the class-based `dark` variant (`@custom-variant dark` in `index.css`) with `dark:` variants on all components
 
 **Key custom classes** (`index.css`):
 - `.btn` + variants, `.input`, `.card`, `.badge`, `.page-title` — design system 0.9 components (see DESIGN.md §3)
@@ -396,7 +396,7 @@ SENTRY_ENABLE_LOGS=True
 VITE_API_URL=http://localhost:5172
 VITE_SENTRY_DSN=
 VITE_APP_ENV=development
-VITE_APP_VERSION=0.9.3
+VITE_APP_VERSION=0.10.0
 ```
 
 ---
@@ -476,7 +476,7 @@ React (Frontend) → Axios (api.ts) → FastAPI Routes → Services (business lo
 
 ## Versioning
 
-SemVer 2.0.0: `MAJOR.MINOR.PATCH`. Current: **0.9.3**.
+SemVer 2.0.0: `MAJOR.MINOR.PATCH`. Current: **0.10.0**.
 
 | Bump | When |
 |------|------|
@@ -509,7 +509,7 @@ Release notes in `docs/{es,en}/release-notes/{VERSION}.md`. CHANGELOG in English
 | Issue | Check |
 |-------|-------|
 | Port conflicts | Backend 5172, Frontend 5173, MongoDB 27017 |
-| TailwindCSS | Using v3 (not v4) for PostCSS compatibility |
+| TailwindCSS | v4, configured in `src/index.css` (no `tailwind.config.js`, no PostCSS); built by `@tailwindcss/vite` |
 | Test failures | `docker-compose ps` to confirm MongoDB is running. Tests use `diagramahub_test` DB |
 | Hot reload not working | Verify volume mounts in `docker-compose.yml`, restart containers |
 | Sentry not reporting | Ensure `SENTRY_DSN` / `VITE_SENTRY_DSN` is set; Sentry is conditional |

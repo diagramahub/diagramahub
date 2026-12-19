@@ -11,7 +11,7 @@ El `docker-compose.yml` de la raíz es un enlace simbólico a uno de los dos mod
 | | `local-full` | `external-mongodb` |
 |---|---|---|
 | Pensado para | Desarrollo, pruebas, instalaciones pequeñas | Producción |
-| MongoDB | Contenedor `mongo:8.0` con volumen `mongodb_data`, puerto `27017` solo en `127.0.0.1` | Externo, vía `MONGO_URI` (Atlas, servidor propio) |
+| MongoDB | Contenedor `mongo:9.0` con volumen `mongodb_data`, puerto `27017` solo en `127.0.0.1` | Externo, vía `MONGO_URI` (Atlas, servidor propio) |
 | Kroki | Contenedor interno | Contenedor interno |
 | Backend | `APP_ENV=development`: uvicorn con recarga en caliente, Swagger en `/docs` | `APP_ENV=production` (por defecto de la imagen): gunicorn con `WORKERS` procesos, sin Swagger |
 | Frontend | *Target* `development`: servidor de Vite con HMR y código montado | *Target* `production`: build estático servido por Nginx sin root |

@@ -11,7 +11,7 @@ installer creates it depending on whether you choose local or external MongoDB.
 | | `local-full` | `external-mongodb` |
 |---|---|---|
 | Meant for | Development, testing, small installs | Production |
-| MongoDB | `mongo:8.0` container with the `mongodb_data` volume, port `27017` on `127.0.0.1` only | External, through `MONGO_URI` (Atlas, your own server) |
+| MongoDB | `mongo:9.0` container with the `mongodb_data` volume, port `27017` on `127.0.0.1` only | External, through `MONGO_URI` (Atlas, your own server) |
 | Kroki | Internal container | Internal container |
 | Backend | `APP_ENV=development`: uvicorn with hot reload, Swagger at `/docs` | `APP_ENV=production` (image default): gunicorn with `WORKERS` processes, no Swagger |
 | Frontend | `development` target: Vite dev server with HMR and mounted source | `production` target: static build served by non-root Nginx |
