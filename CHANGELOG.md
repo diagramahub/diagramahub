@@ -5,6 +5,39 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-18
+
+Redesigned AI chat, presentation mode with folders and drawing tools, honest editor save status, API key rename and rotation, and the pending major upgrades. See the upgrade notes in `docs/en/release-notes/0.10.0.md` (MongoDB 9.0 and `featureCompatibilityVersion`).
+
+### Added
+- **AI chat:** proposal cards (change summary, line diff, larger preview, Apply / Discard, Undo after applying, "apply again"), three-step progress (thinking, generating, done) with elapsed time and Stop, an empty state with suggestions, quick-action chips with their full labels, typing while a reply streams, "jump to latest".
+- **AI chat:** the history tells the model which proposals were applied or discarded; corrective retries also cover PlantUML and DBML (checked with Kroki) and quote the renderer's error with the lines around it; SSE phase events carry a stable step id and the retry attempt.
+- **Presentation:** a deck selector (whole project or any folder, `?folder=`), "Present from here", a cover slide and a title slide per folder, the current slide in the URL (`?slide=`), overview grid, shortcuts help, blackout, timer, zoom and pan, swipe on touch.
+- **Presentation:** a single floating toolbar; pen (7 colors, 3 sizes), highlighter, laser pointer and eraser anchored to the diagram, with undo and "clear this slide"; description beside or below the diagram with a text size, toggled with D.
+- **Editor:** save status (unsaved, saving, saved, couldn't save with retry) in the status bar and the description panel; Ctrl/Cmd+S; error markers on the offending line with "Error on line N"; text size and line wrap in the code panel; Mermaid and DBML highlighting; description word count and a warning near the 50,000-character limit.
+- **API keys:** `PATCH /api-tokens/{id}` renames a key (name only); `POST /api-tokens/{id}/rotate` revokes it and issues a replacement in one atomic update matched on the current hash (409 on a concurrent rotation), keeping the id, name, permissions and lifetime. Audited as `api_token_renamed` / `api_token_rotated`.
+- **UI:** every modal closes on Escape and keeps focus inside (`useDialogA11y`); per-page browser tab titles; the New diagram dialog uses the explorer's type tags (`DiagramTypeBadge`).
+- `scripts/ai-benchmark/chat_v2.py`: the real chat on 60 conversations.
+
+### Fixed
+- The chat stream timeout discarded the first token after a long reasoning phase; one idle timeout now fails only after 120 s without data (180 s for non-streamed corrective calls).
+- A failed save and an edit waiting for the debounce both showed "No changes".
+- Applying a chat proposal or an AI description raced the autosave (the proposal could be stored without the theme config); both go through the autosave queue now.
+- The preview rendered on every keystroke (one Kroki request per key for PlantUML, D2 and DBML).
+- The hand-drawn seed changed on every recompute, so unrelated changes saved the diagram again.
+- Description text past 50,000 characters was dropped silently.
+
+### Changed
+- **Database:** MongoDB 9.0 in `local-full` and the CI (8.2 reached end of life on 2026-07-31).
+- **Backend:** stripe 17.1 (API version `2026-11-18.endive`, webhooks read both shapes), sentry-sdk 3.0.2 (explicit `LoggingIntegration`, restrictive `data_collection` and a frame-variable denylist), cryptography 51.0, uvicorn 0.56, httpx 0.29, FastAPI 0.166.
+- **Frontend:** Tailwind CSS 4.3 configured in CSS with `@tailwindcss/vite` (no `tailwind.config.js` or PostCSS); Node 26 in the image and the CI, with pnpm installed through npm at the `packageManager` version; `@types/node` 26.
+- Mermaid prompt: a one-line index of the newer types plus only the syntax the request needs (~41 % fewer tokens per turn).
+- The chat's progress shows "validating" as part of "generating"; a corrective retry shows "fixing a syntax error".
+- Docs: Tailwind CSS 4, MongoDB 9 and PyMongo across the development, installation and self-host pages.
+
+### Removed
+- `frontend/tailwind.config.js` and `frontend/postcss.config.js`.
+
 ## [0.9.3] - 2026-12-16
 
 Release focused on security improvements, recommended for every installation. See the upgrade notes in `docs/en/release-notes/0.9.3.md`.

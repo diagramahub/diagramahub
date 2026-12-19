@@ -1,7 +1,7 @@
 # Política de Versionamiento
 
 Este proyecto adopta oficialmente **Semantic Versioning (SemVer)**.
-Versión actual: **0.9.3**.
+Versión actual: **0.10.0**.
 
 ## Formato
 

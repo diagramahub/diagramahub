@@ -6,6 +6,7 @@ Format: `MAJOR.MINOR.PATCH`
 
 | Version | Date | Type |
 |---------|------|------|
+| [0.10.0](0.10.0.md) | 2026-12-18 | Redesigned AI chat, presentation with folders and drawing, editor save status, renaming and rotating API keys; Tailwind CSS 4, Node 26, MongoDB 9, Stripe 17 and Sentry 3 |
 | [0.9.3](0.9.3.md) | 2026-12-16 | Security improvements in accounts, sessions, MFA, linking Google and Kroki; dependencies |
 | [0.9.2](0.9.2.md) | 2026-11-26 | Whiteboard: smoother, touch and pen, sticky notes, images, clipboard, connectors and converting a section to Mermaid, PlantUML or D2; security and dependencies |
 | [0.9.1](0.9.1.md) | 2026-11-22 | Maintenance: frontend image on nginx 1.31 (fixes the nginx CVEs left open in 0.9.0) and pyotp 2.12.0 |
