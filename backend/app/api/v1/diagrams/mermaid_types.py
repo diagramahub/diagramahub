@@ -92,7 +92,9 @@ def mermaid_header_line(code: str) -> tuple[str, int]:
         if closing is not None:
             i = closing + 1
     for j in range(i, len(lines)):
-        line = re.sub(r"%%.*$", "", lines[j]).strip()
+        # A plain split, not the regex "%%.*$": same result, and code scanning
+        # flags that regex as a possible ReDoS on lines full of "%%".
+        line = lines[j].split("%%", 1)[0].strip()
         if line:
             return line, j + 1
     return "", 0
