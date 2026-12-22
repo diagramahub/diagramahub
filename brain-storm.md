@@ -16,6 +16,13 @@ Ideas de funcionalidades potentes para llevar Diagrama Hub al siguiente nivel.
 
 - ⬜ Python 3.15 en la imagen del backend (hoy `pyproject.toml` acepta `<3.14`)
 
+### 0.10.1 (en curso)
+
+- ✅ La dona del dashboard usa los colores de las etiquetas de tipo (MMD, PUML, D2, DBML, DRAW)
+- ✅ Comentarios `%%` de Mermaid quitados sin expresión regular (alerta 68 de CodeQL)
+- ✅ Documentación compilada con Python 3.13, como el backend
+- ⬜ Dependencias menores del backend (PR #116: FastAPI 0.168, Sentry SDK 3.1, PyMongo 4.20.3…), al terminar la espera de 7 días el 2026-12-26
+
 ### 0.10.0 (completado)
 
 **Funciones**
@@ -96,7 +103,7 @@ Portal donde los usuarios publican sus diagramas y que reemplaza la idea de una 
 - ⬜ Historial de versiones de cada diagrama (§2)
 - ⬜ Sesión en cookie httpOnly, logout en el servidor y lista de sesiones activas
 - ⬜ Passkeys (WebAuthn) como método MFA
-- ⬜ TypeScript 7, MongoDB 9
+- ⬜ TypeScript 7
 - ⬜ Adoptar el React Compiler (sus reglas de lint quedaron desactivadas en 0.9.0)
 - ⬜ Incluir los pizarrones en el PDF de proyecto o carpeta
 
