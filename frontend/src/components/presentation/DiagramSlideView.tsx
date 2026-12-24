@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiService from '../../services/api';
 import type { Diagram } from '../../types/project';
-import { sanitizeSvg, escapeHtml } from '../../utils/sanitize';
+import { sanitizeSvg } from '../../utils/sanitize';
+import { renderErrorHtml } from '../../utils/renderErrorHtml';
 import { fitSvgToContainer } from '../../utils/fitSvg';
 import FreehandCanvas from '../FreehandCanvas';
 import { loadSlideRender, peekSlideRender, type SlideRender } from './slideRenderCache';
@@ -51,7 +52,7 @@ export default function DiagramSlideView({ diagram, view, onPan, renderOverlay }
       slideRef.current.innerHTML =
         'svg' in result
           ? sanitizeSvg(result.svg)
-          : `<p class="p-4 text-center text-amber-600">⚠️ ${escapeHtml(result.error)}</p>`;
+          : renderErrorHtml(result.error);
       fitSvgToContainer(slideRef.current);
       setLayoutKey((k) => k + 1);
     };
@@ -64,7 +65,7 @@ export default function DiagramSlideView({ diagram, view, onPan, renderOverlay }
         .then(show)
         .catch(() => {
           if (!cancelled && slideRef.current) {
-            slideRef.current.innerHTML = `<p class="p-4 text-center text-red-500">${escapeHtml(t('diagram.render.error'))}</p>`;
+            slideRef.current.innerHTML = renderErrorHtml(t('diagram.render.error'));
           }
         });
     }

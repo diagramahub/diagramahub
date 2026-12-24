@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import apiService from '../services/api';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { renderDiagram } from '../utils/diagramRenderer';
-import { sanitizeSvg, escapeHtml } from '../utils/sanitize';
+import { sanitizeSvg } from '../utils/sanitize';
+import { renderErrorHtml } from '../utils/renderErrorHtml';
 import { IMAGE_ACCEPT, imageProblem, modelReadsImages } from '../utils/imageInput';
 import type { ConversionPhase } from '../utils/imageConversion';
 import { ImageConversionProgress } from './ImageConversionProgress';
@@ -121,7 +122,7 @@ export function ImageToDiagramModal({
     renderDiagram(code, diagramType).then((result) => {
       if (cancelled || !renderRef.current) return;
       renderRef.current.innerHTML =
-        'svg' in result ? sanitizeSvg(result.svg) : `<p class="p-3 text-xs text-amber-600">⚠️ ${escapeHtml(result.error)}</p>`;
+        'svg' in result ? sanitizeSvg(result.svg) : renderErrorHtml(result.error, { compact: true });
       setPhase('done');
     });
     return () => {

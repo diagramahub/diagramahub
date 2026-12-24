@@ -3,7 +3,8 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import { renderDiagram, isServerRenderedType } from "../utils/diagramRenderer";
-import { sanitizeSvg, escapeHtml } from "../utils/sanitize";
+import { sanitizeSvg } from "../utils/sanitize";
+import { renderErrorHtml } from '../utils/renderErrorHtml';
 import { SharedLinkInfo, SharedDiagram } from "../types/sharing";
 import AccessCodeForm from "../components/AccessCodeForm";
 import CodeEditor from "../components/CodeEditor";
@@ -203,11 +204,11 @@ export default function SharedDiagramPage() {
             diagramRef.current.innerHTML = sanitizeSvg(result.svg);
           }
         } else {
-          diagramRef.current.innerHTML = `<div class="text-amber-600 dark:text-amber-400 p-4 text-center"><p class="font-medium">⚠️ ${escapeHtml(result.error)}</p></div>`;
+          diagramRef.current.innerHTML = renderErrorHtml(result.error);
         }
       } catch {
         if (diagramRef.current) {
-          diagramRef.current.innerHTML = `<div class="text-red-500 dark:text-red-400 p-4 text-center"><p>${escapeHtml(t('diagram.render.error'))}</p></div>`;
+          diagramRef.current.innerHTML = renderErrorHtml(t('diagram.render.error'));
         }
       }
     };

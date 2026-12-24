@@ -7,6 +7,7 @@ import {
   isServerRenderedType,
 } from "../utils/diagramRenderer";
 import { escapeHtml, sanitizeSvg } from "../utils/sanitize";
+import { renderErrorHtml } from '../utils/renderErrorHtml';
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import api from "../services/api";
@@ -1294,16 +1295,16 @@ export default function DiagramEditorPage() {
 
         // Only show error if it's not just "Syntax error in text" (which is too generic)
         if (errorMessage.includes("Syntax error in text")) {
-          mermaidRef.current.innerHTML = `<div class="text-amber-600 dark:text-amber-400 p-4 border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-            <p class="font-semibold mb-2">⚠️ ${escapeHtml(t("editor.preview.syntaxErrorTitle"))}</p>
-            <p class="text-sm">${escapeHtml(t("editor.preview.syntaxErrorCheck"))}</p>
-            <ul class="text-sm list-disc ml-5 mt-2">
-              <li>${escapeHtml(t("editor.preview.syntaxErrorType"))}</li>
-              <li>${escapeHtml(t("editor.preview.syntaxErrorArrows"))}</li>
-              <li>${escapeHtml(t("editor.preview.syntaxErrorEscape"))}</li>
-              <li>${escapeHtml(t("editor.preview.syntaxErrorQuotes"))}</li>
-            </ul>
-          </div>`;
+          mermaidRef.current.innerHTML = renderErrorHtml(t("editor.preview.syntaxErrorCheck"), {
+            boxed: true,
+            title: t("editor.preview.syntaxErrorTitle"),
+            hints: [
+              t("editor.preview.syntaxErrorType"),
+              t("editor.preview.syntaxErrorArrows"),
+              t("editor.preview.syntaxErrorEscape"),
+              t("editor.preview.syntaxErrorQuotes"),
+            ],
+          });
         } else {
           mermaidRef.current.innerHTML = `<div class="text-red-500 dark:text-red-400 p-4 border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 rounded-lg">
             <p class="font-semibold mb-2">❌ ${escapeHtml(t("editor.preview.renderError"))}</p>
