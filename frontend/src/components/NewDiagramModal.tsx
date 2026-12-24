@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import DiagramTypeBadge from './DiagramTypeBadge';
 import { DIAGRAM_TYPE_BADGES, DIAGRAM_TYPE_ORDER, type DiagramTypeId } from '../utils/diagramTypes';
+import { templatesFor } from '../utils/diagramTemplates';
 
 export interface NewDiagramModalProps {
   /** First diagram of the project: a welcome layout that can't be dismissed. */
@@ -11,6 +12,9 @@ export interface NewDiagramModalProps {
   onNameChange: (name: string) => void;
   type: DiagramTypeId;
   onTypeChange: (type: DiagramTypeId) => void;
+  /** Starter template id for the selected type (utils/diagramTemplates). */
+  template: string;
+  onTemplateChange: (template: string) => void;
   folderId: string | null;
   onFolderChange: (folderId: string | null) => void;
   folders: { id: string; name: string }[];
@@ -53,6 +57,8 @@ export default function NewDiagramModal({
   onNameChange,
   type,
   onTypeChange,
+  template,
+  onTemplateChange,
   folderId,
   onFolderChange,
   folders,
@@ -65,6 +71,8 @@ export default function NewDiagramModal({
   const titleId = useId();
   const nameId = useId();
   const typeLabelId = useId();
+  const templateLabelId = useId();
+  const templateHintId = useId();
   const folderSelectId = useId();
   // Focus starts on the name (first field). The first diagram has no Cancel,
   // so Escape does nothing there either.
@@ -72,6 +80,18 @@ export default function NewDiagramModal({
   const canCreate = !creating && name.trim().length > 0;
 
   const typeName = (id: DiagramTypeId) => (id === 'freehand' ? t('diagram.type.freehand') : DIAGRAM_TYPE_BADGES[id].name);
+
+  const templates = templatesFor(type);
+
+  // Arrow keys move between the starter templates, like native radio buttons
+  const handleTemplateKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = templates[(index + step + templates.length) % templates.length].id;
+    onTemplateChange(next);
+    event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-template="${next}"]`)?.focus();
+  };
 
   // Arrow keys move between the type options, like native radio buttons
   const handleTypeKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -190,6 +210,41 @@ export default function NewDiagramModal({
               })}
             </div>
           </div>
+
+          {templates.length > 1 && (
+            <div>
+              <p id={templateLabelId} className="block text-sm font-medium text-gray-900 dark:text-gray-100 mb-1.5">
+                {t('editor.newDiagramModal.template')}
+              </p>
+              <div role="radiogroup" aria-labelledby={templateLabelId} aria-describedby={templateHintId} className="flex flex-wrap gap-1.5">
+                {templates.map((option, index) => {
+                  const selected = template === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      tabIndex={selected ? 0 : -1}
+                      data-template={option.id}
+                      onClick={() => onTemplateChange(option.id)}
+                      onKeyDown={(event) => handleTemplateKeyDown(event, index)}
+                      className={`px-3 py-1.5 rounded-full border text-xs font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                        selected
+                          ? 'border-purple-500 bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-300'
+                          : 'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:border-gray-700 dark:hover:bg-gray-800/50'
+                      }`}
+                    >
+                      {t(`editor.templates.${option.id}`)}
+                    </button>
+                  );
+                })}
+              </div>
+              <p id={templateHintId} className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                {t('editor.newDiagramModal.templateHint')}
+              </p>
+            </div>
+          )}
 
           {!isFirst && folders.length > 0 && (
             <div>

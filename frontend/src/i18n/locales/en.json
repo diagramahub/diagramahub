@@ -935,7 +935,23 @@
       "creating": "Creating diagram…",
       "createAndStart": "Create diagram and start →",
       "backToDashboard": "Back to dashboard",
-      "create": "Create diagram"
+      "create": "Create diagram",
+      "template": "Start with",
+      "templateHint": "An example so you don't start from scratch; you can change everything later."
+    },
+    "templates": {
+      "basic": "Basic",
+      "flowchart": "Flowchart",
+      "sequence": "Sequence",
+      "class": "Classes",
+      "er": "Entity-relationship",
+      "state": "States",
+      "gantt": "Gantt",
+      "usecase": "Use cases",
+      "component": "Components",
+      "activity": "Activity",
+      "architecture": "Architecture",
+      "store": "Online store"
     },
     "loadingDiagram": "Loading diagram…",
     "savedAgo": "Saved {{time}}",

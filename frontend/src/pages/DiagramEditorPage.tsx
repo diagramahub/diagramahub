@@ -41,6 +41,7 @@ import type { FreehandCanvasHandle, FreehandElement, FreehandImageStore } from "
 import { SketchConversionModal } from "../components/SketchConversionModal";
 import { downloadBlob } from "../utils/download";
 import { canCopyImages, copyImageToClipboard } from "../utils/clipboardImage";
+import { templateCode } from "../utils/diagramTemplates";
 import ShareDiagramModal from "../components/ShareDiagramModal";
 import ExportDiagramModal, { type ExportContentOptions } from "../components/ExportDiagramModal";
 import ExportProjectModal from "../components/ExportProjectModal";
@@ -332,6 +333,8 @@ export default function DiagramEditorPage() {
     null,
   );
   const [newDiagramType, setNewDiagramType] = useState<DiagramTypeId>("mermaid");
+  // Starter template picked in the "New diagram" dialog (ids in utils/diagramTemplates).
+  const [newDiagramTemplate, setNewDiagramTemplate] = useState("basic");
   const [creatingDiagram, setCreatingDiagram] = useState(false);
   const [isFirstDiagram, setIsFirstDiagram] = useState(false);
   const [upgradePlan, setUpgradePlan] = useState<{
@@ -1844,6 +1847,7 @@ export default function DiagramEditorPage() {
 
   const handleNewDiagram = (folderId: string | null = null) => {
     setNewDiagramName("");
+    setNewDiagramTemplate("basic");
     setNewDiagramFolderId(folderId);
     setIsFirstDiagram(false); // Always false when manually creating a diagram
     setShowNewDiagramModal(true);
@@ -1856,25 +1860,16 @@ export default function DiagramEditorPage() {
       setCreatingDiagram(true);
 
       // Define default content based on diagram type
-      let defaultContent: string;
-      if (newDiagramType === "mermaid") {
-        defaultContent = "graph TD\n  A[Start] --> B[End]";
-      } else if (newDiagramType === "d2") {
-        defaultContent = "x -> y: hello world";
-      } else if (newDiagramType === "dbml") {
-        defaultContent =
-          "Table users {\n  id integer [primary key]\n  username varchar\n  email varchar\n  created_at timestamp\n}\n\nTable posts {\n  id integer [primary key]\n  title varchar\n  body text\n  user_id integer\n  created_at timestamp\n}\n\nRef: posts.user_id > users.id";
-      } else if (newDiagramType === "freehand") {
-        defaultContent = JSON.stringify({
-          version: 1,
-          elements: [],
-          viewport: { zoom: 1, scrollX: 0, scrollY: 0 },
-          background: "#ffffff",
-        });
-      } else {
-        defaultContent =
-          "@startuml\nAlice -> Bob: Hello\nBob -> Alice: Hi!\n@enduml";
-      }
+      // A sketch starts empty; text diagrams start from the chosen template.
+      const defaultContent =
+        newDiagramType === "freehand"
+          ? JSON.stringify({
+              version: 1,
+              elements: [],
+              viewport: { zoom: 1, scrollX: 0, scrollY: 0 },
+              background: "#ffffff",
+            })
+          : templateCode(newDiagramType, newDiagramTemplate);
 
       const createData: CreateDiagramRequest = {
         title: newDiagramName,
@@ -4924,7 +4919,12 @@ export default function DiagramEditorPage() {
           name={newDiagramName}
           onNameChange={setNewDiagramName}
           type={newDiagramType}
-          onTypeChange={setNewDiagramType}
+          onTypeChange={(type) => {
+            setNewDiagramType(type);
+            setNewDiagramTemplate("basic");
+          }}
+          template={newDiagramTemplate}
+          onTemplateChange={setNewDiagramTemplate}
           folderId={newDiagramFolderId}
           onFolderChange={setNewDiagramFolderId}
           folders={project?.folders ?? []}

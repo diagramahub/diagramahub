@@ -935,7 +935,23 @@
       "creating": "Creando diagrama…",
       "createAndStart": "Crear diagrama y empezar →",
       "backToDashboard": "Volver al dashboard",
-      "create": "Crear diagrama"
+      "create": "Crear diagrama",
+      "template": "Empezar con",
+      "templateHint": "Un ejemplo para no empezar desde cero; puedes cambiarlo todo después."
+    },
+    "templates": {
+      "basic": "Básico",
+      "flowchart": "Flujo",
+      "sequence": "Secuencia",
+      "class": "Clases",
+      "er": "Entidad-relación",
+      "state": "Estados",
+      "gantt": "Gantt",
+      "usecase": "Casos de uso",
+      "component": "Componentes",
+      "activity": "Actividad",
+      "architecture": "Arquitectura",
+      "store": "Tienda en línea"
     },
     "loadingDiagram": "Cargando diagrama…",
     "savedAgo": "Guardado {{time}}",
