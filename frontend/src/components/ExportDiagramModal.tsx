@@ -22,6 +22,10 @@ interface ExportDiagramModalProps {
   pngScale: 1 | 2 | 3;
   setPngScale: (scale: 1 | 2 | 3) => void;
   onExportPng: () => void;
+  /** Copies the same PNG to the clipboard; omitted where the browser can't. */
+  onCopyPng?: () => void;
+  /** Shows "Copied" on the copy button for a moment. */
+  pngCopied?: boolean;
   onExportSvg: () => void;
   onExportPdf: () => void;
   onExportMarkdown: () => void;
@@ -50,6 +54,8 @@ const ExportDiagramModal: React.FC<ExportDiagramModalProps> = ({
   pngScale,
   setPngScale,
   onExportPng,
+  onCopyPng,
+  pngCopied = false,
   onExportSvg,
   onExportPdf,
   onExportMarkdown,
@@ -305,6 +311,30 @@ const ExportDiagramModal: React.FC<ExportDiagramModalProps> = ({
             )}
             {t('editor.exportAction')}
           </button>
+
+          {/* Copy the PNG to the clipboard (secondary) */}
+          {selectedFormat === 'png' && onCopyPng && (
+            <button
+              type="button"
+              onClick={onCopyPng}
+              disabled={isBusy}
+              aria-live="polite"
+              className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm border rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
+                pngCopied
+                  ? 'text-green-700 dark:text-green-300 border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20'
+                  : 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+              }`}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                {pngCopied ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                )}
+              </svg>
+              {pngCopied ? t('editor.pngCopied') : t('editor.copyPng')}
+            </button>
+          )}
 
           {/* Source download (secondary) */}
           <button
