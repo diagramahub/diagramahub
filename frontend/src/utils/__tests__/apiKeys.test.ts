@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { API_KEY_AREAS, API_REFERENCE, AREA_LEVELS, RECIPES, agentContext, grantedAreas, keyLifetimeDays, matchingPreset, withoutSecret, needsOf, presetPermissions, snippet } from '../apiKeys';
+import { API_KEY_AREAS, API_REFERENCE, AREA_LEVELS, RECIPES, agentContext, grantedAreas, keyExpiry, keyLifetimeDays, matchingPreset, withoutSecret, needsOf, presetPermissions, snippet } from '../apiKeys';
 
 describe('API key permissions', () => {
   it('presets leave AI off', () => {
@@ -111,5 +111,22 @@ describe('withoutSecret', () => {
     expect(listed).not.toHaveProperty('token');
     expect(JSON.stringify(listed)).not.toContain('dh_pat_secret');
     expect(listed.name).toBe('CI');
+  });
+});
+
+describe('keyExpiry', () => {
+  const now = new Date('2026-12-24T12:00:00Z');
+  const inDays = (d: number) => new Date(now.getTime() + d * 86_400_000).toISOString();
+
+  it('flags keys within seven days, rounding the days left up', () => {
+    expect(keyExpiry(inDays(0.2), now)).toEqual({ state: 'soon', days: 1 });
+    expect(keyExpiry(inDays(6.5), now)).toEqual({ state: 'soon', days: 7 });
+    expect(keyExpiry(inDays(7.5), now)).toEqual({ state: 'ok', days: 8 });
+  });
+
+  it('tells expired and never-expiring keys apart', () => {
+    expect(keyExpiry(inDays(-1), now)).toEqual({ state: 'expired' });
+    expect(keyExpiry(now.toISOString(), now)).toEqual({ state: 'expired' });
+    expect(keyExpiry(null, now)).toEqual({ state: 'never' });
   });
 });

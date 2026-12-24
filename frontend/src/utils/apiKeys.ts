@@ -53,6 +53,24 @@ export function keyLifetimeDays(key: { created_at: string; expires_at: string | 
   return KEY_LIFETIMES.reduce<number>((best, choice) => (Math.abs(choice - days) < Math.abs(best - days) ? choice : best), KEY_LIFETIMES[0]);
 }
 
+/** Days before expiry when a key starts showing "expires in N days". */
+export const EXPIRING_SOON_DAYS = 7;
+
+export type KeyExpiry =
+  | { state: 'never' }
+  | { state: 'expired' }
+  | { state: 'soon'; days: number }
+  | { state: 'ok'; days: number };
+
+/** Where a key stands against its expiry; days are whole days left, rounded up. */
+export function keyExpiry(expiresAt: string | null, now: Date = new Date()): KeyExpiry {
+  if (!expiresAt) return { state: 'never' };
+  const left = new Date(expiresAt).getTime() - now.getTime();
+  if (left <= 0) return { state: 'expired' };
+  const days = Math.ceil(left / 86_400_000);
+  return days <= EXPIRING_SOON_DAYS ? { state: 'soon', days } : { state: 'ok', days };
+}
+
 export function grantedAreas(permissions: ApiKeyPermissions): [ApiKeyArea, AccessLevel][] {
   return API_KEY_AREAS.filter((area) => permissions[area] !== 'none').map((area) => [area, permissions[area]]);
 }
