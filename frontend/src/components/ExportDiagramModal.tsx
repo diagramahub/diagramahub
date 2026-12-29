@@ -1,6 +1,7 @@
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { codeFileExtension } from '../utils/diagramTypes';
 
 export type ExportFormat = 'png' | 'pdf' | 'svg' | 'markdown';
 
@@ -140,16 +141,7 @@ const ExportDiagramModal: React.FC<ExportDiagramModalProps> = ({
     },
   ];
 
-  const sourceLabel =
-    diagramType === 'plantuml'
-      ? '.puml'
-      : diagramType === 'd2'
-        ? '.d2'
-        : diagramType === 'dbml'
-          ? '.dbml'
-          : diagramType === 'freehand'
-            ? '.freehand.json'
-            : '.mmd';
+  const sourceLabel = codeFileExtension(diagramType);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="export-diagram-title">

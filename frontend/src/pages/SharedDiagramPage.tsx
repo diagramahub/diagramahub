@@ -1,27 +1,42 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../services/api";
-import { renderDiagram, isServerRenderedType } from "../utils/diagramRenderer";
-import { sanitizeSvg } from "../utils/sanitize";
-import { renderErrorHtml } from '../utils/renderErrorHtml';
 import { SharedLinkInfo, SharedDiagram } from "../types/sharing";
 import AccessCodeForm from "../components/AccessCodeForm";
-import CodeEditor from "../components/CodeEditor";
 import FreehandCanvas from "../components/FreehandCanvas";
+import BottomSheet from "../components/BottomSheet";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
-import { useNonPassiveWheel } from "../hooks/useNonPassiveWheel";
 import { BrandLogo } from '../components/BrandLogo';
-import { MarkdownPreview } from "../components/MarkdownPreview";
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useIsMobile } from '../hooks/useIsMobile';
+import { diagramTypeBadge } from '../utils/diagramTypes';
+import { PANEL_DEFAULT_WIDTH, clampPanelWidth } from '../utils/sharedView';
+import { SharedDiagramCanvas } from '../components/shared/SharedDiagramCanvas';
+import { SharedCodeViewer } from '../components/shared/SharedCodeViewer';
+import { SharedDescription } from '../components/shared/SharedDescription';
+import { ZoomControls } from '../components/shared/ZoomControls';
 
+// Sketch zoom (FreehandCanvas keeps its own pan)
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 10;
-const ZOOM_STEP = 0.2;
+const ZOOM_STEP = 1.2;
+
+type PanelTab = 'description' | 'code';
+
+const PANEL_WIDTH_KEY = 'dh.sharedView.panelWidth';
+/** The description opens beside the diagram from this window width on. */
+const OPEN_DESCRIPTION_MIN_WIDTH = 1024;
+
+function savedPanelWidth(): number {
+  const saved = Number(typeof localStorage !== 'undefined' ? localStorage.getItem(PANEL_WIDTH_KEY) : NaN);
+  return clampPanelWidth(Number.isFinite(saved) && saved > 0 ? saved : PANEL_DEFAULT_WIDTH, window.innerWidth);
+}
 
 export default function SharedDiagramPage() {
   const { t } = useTranslation();
   const { token } = useParams<{ token: string }>();
+  const isMobile = useIsMobile();
 
   // State
   const [linkInfo, setLinkInfo] = useState<SharedLinkInfo | null>(null);
@@ -33,61 +48,25 @@ export default function SharedDiagramPage() {
   const [accessError, setAccessError] = useState<string | null>(null);
   const [attemptsRemaining, setAttemptsRemaining] = useState<number | null>(null);
   const [verifying, setVerifying] = useState(false);
-  const [codeCopied, setCodeCopied] = useState(false);
-  const [descCopied, setDescCopied] = useState(false);
-  const [showDescription, setShowDescription] = useState(false);
-  const [showCodeView, setShowCodeView] = useState(false);
+  const [panel, setPanel] = useState<PanelTab | null>(null);
+  const [panelWidth, setPanelWidth] = useState(savedPanelWidth);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [sketchZoom, setSketchZoom] = useState(1);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const resizeRef = useRef<{ x: number; width: number } | null>(null);
 
-  // Description panel resize state
-  const [panelWidth, setPanelWidth] = useState(320);
-  const [resizingPanel, setResizingPanel] = useState(false);
-  const resizeStartX = useRef(0);
-  const resizeStartWidth = useRef(0);
-
-  const PANEL_MIN_W = 240;
-  const PANEL_MAX_W = 600;
-
-  const handleResizeMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setResizingPanel(true);
-    resizeStartX.current = e.clientX;
-    resizeStartWidth.current = panelWidth;
-  }, [panelWidth]);
-
-  useEffect(() => {
-    if (!resizingPanel) return;
-    const onMove = (e: MouseEvent) => {
-      const delta = resizeStartX.current - e.clientX;
-      const newW = Math.min(PANEL_MAX_W, Math.max(PANEL_MIN_W, resizeStartWidth.current + delta));
-      setPanelWidth(newW);
-    };
-    const onUp = () => setResizingPanel(false);
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-    return () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-    };
-  }, [resizingPanel]);
-
-  // Zoom/pan state
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0 });
-  const panStart = useRef({ x: 0, y: 0 });
-
-  // Refs
-  const diagramRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const openDiagram = useCallback((data: SharedDiagram) => {
+    setDiagram(data);
+    setPageState('diagram');
+    // A description is meant to be read: on wide screens it opens beside the diagram.
+    if (data.description && window.innerWidth >= OPEN_DESCRIPTION_MIN_WIDTH) setPanel('description');
+  }, []);
 
   const fetchDiagram = useCallback(async () => {
     if (!token) return;
     try {
-      const data = await api.getSharedDiagram(token);
-      setDiagram(data);
-      setPageState('diagram');
+      openDiagram(await api.getSharedDiagram(token));
     } catch (err: unknown) {
       const status = apiErrorStatus(err);
       if (status === 410) {
@@ -98,7 +77,7 @@ export default function SharedDiagramPage() {
         setPageState('error');
       }
     }
-  }, [token]);
+  }, [token, openDiagram]);
 
   // Fetch link info on mount
   useEffect(() => {
@@ -144,9 +123,7 @@ export default function SharedDiagramPage() {
     setAccessError(null);
 
     try {
-      const data = await api.verifyAccessCode(token, { access_code: code });
-      setDiagram(data);
-      setPageState('diagram');
+      openDiagram(await api.verifyAccessCode(token, { access_code: code }));
     } catch (err: unknown) {
       const status = apiErrorStatus(err);
       const detail = apiErrorMessage(err) || '';
@@ -173,146 +150,67 @@ export default function SharedDiagramPage() {
     }
   };
 
-  // Render diagram via centralized renderDiagram utility
   useEffect(() => {
-    if (!diagram || !diagramRef.current) return;
-
-    // Freehand diagrams are rendered by the FreehandCanvas component, not SVG
-    if (diagram.diagram_type === "freehand") return;
-
-    const doRender = async () => {
-      if (!diagramRef.current) return;
-
-      try {
-        diagramRef.current.innerHTML = '';
-        const type = diagram.diagram_type || 'mermaid';
-
-        const result = await renderDiagram(diagram.rendered_content, type);
-
-        if (!diagramRef.current) return;
-
-        if ('svg' in result) {
-          if (isServerRenderedType(type)) {
-            // Server-rendered SVGs (Kroki) are sanitized for safety
-            const wrapper = document.createElement('div');
-            wrapper.style.maxWidth = 'none';
-            wrapper.draggable = false;
-            wrapper.innerHTML = sanitizeSvg(result.svg);
-            diagramRef.current.replaceChildren(wrapper);
-          } else {
-            // Mermaid already sanitizes labels (securityLevel 'strict'); sanitize the SVG again before injecting
-            diagramRef.current.innerHTML = sanitizeSvg(result.svg);
-          }
-        } else {
-          diagramRef.current.innerHTML = renderErrorHtml(result.error);
-        }
-      } catch {
-        if (diagramRef.current) {
-          diagramRef.current.innerHTML = renderErrorHtml(t('diagram.render.error'));
-        }
-      }
-    };
-
-    doRender();
-  }, [diagram, t]);
-
-  // Zoom handlers
-  const handleZoomIn = useCallback(() => {
-    setZoom((z) => Math.min(MAX_ZOOM, +(z + ZOOM_STEP).toFixed(1)));
+    const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
-  const handleZoomOut = useCallback(() => {
-    setZoom((z) => Math.max(MIN_ZOOM, +(z - ZOOM_STEP).toFixed(1)));
-  }, []);
+  useEffect(() => {
+    if (!linkCopied) return;
+    const timer = window.setTimeout(() => setLinkCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [linkCopied]);
 
-  const handleResetZoom = useCallback(() => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  }, []);
+  // iPhone Safari has no element full screen: the button only shows where it works.
+  const canFullscreen = typeof document !== 'undefined' && !!document.fullscreenEnabled;
 
-  const handleFitToScreen = useCallback(() => {
-    if (!diagramRef.current || !viewportRef.current) return;
-    const diagramRect = diagramRef.current.getBoundingClientRect();
-    const containerRect = viewportRef.current.getBoundingClientRect();
-    const scaleX = (containerRect.width * 0.9) / diagramRect.width;
-    const scaleY = (containerRect.height * 0.9) / diagramRect.height;
-    const newZoom = Math.min(scaleX, scaleY) * zoom;
-    setZoom(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, newZoom)));
-    setPan({ x: 0, y: 0 });
-  }, [zoom]);
-
-  const handleWheel = useCallback((e: WheelEvent) => {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP;
-    setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +(z + delta).toFixed(1))));
-  }, []);
-
-  // Native non-passive listener (React's onWheel can't preventDefault); sketches handle their own wheel.
-  useNonPassiveWheel(
-    viewportRef,
-    diagram && diagram.diagram_type !== 'freehand' ? handleWheel : null,
-    pageState,
-  );
-
-  // Pan handlers
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button !== 0) return;
-    setDragging(true);
-    dragStart.current = { x: e.clientX, y: e.clientY };
-    panStart.current = { ...pan };
-  }, [pan]);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!dragging) return;
-    setPan({
-      x: panStart.current.x + (e.clientX - dragStart.current.x),
-      y: panStart.current.y + (e.clientY - dragStart.current.y),
-    });
-  }, [dragging]);
-
-  const handleMouseUp = useCallback(() => {
-    setDragging(false);
-  }, []);
-
-  // Touch handlers for mobile pan
-  const touchStart = useRef({ x: 0, y: 0 });
-  const touchPanStart = useRef({ x: 0, y: 0 });
-
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (e.touches.length === 1) {
-      touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      touchPanStart.current = { ...pan };
-    }
-  }, [pan]);
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (e.touches.length === 1) {
-      setPan({
-        x: touchPanStart.current.x + (e.touches[0].clientX - touchStart.current.x),
-        y: touchPanStart.current.y + (e.touches[0].clientY - touchStart.current.y),
-      });
-    }
-  }, []);
-
-  const handleCopyCode = async () => {
-    if (!diagram?.content) return;
+  const toggleFullscreen = async () => {
     try {
-      await navigator.clipboard.writeText(diagram.content);
-      setCodeCopied(true);
-      setTimeout(() => setCodeCopied(false), 2000);
-    } catch { /* ignore */ }
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await rootRef.current?.requestFullscreen();
+    } catch { /* full screen not allowed (iframe, browser setting) */ }
   };
 
-  const handleCopyDescription = async () => {
-    if (!diagram?.description) return;
+  const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(diagram.description);
-      setDescCopied(true);
-      setTimeout(() => setDescCopied(false), 2000);
-    } catch { /* ignore */ }
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkCopied(true);
+    } catch { /* clipboard blocked */ }
   };
 
-  const zoomPercent = Math.round(zoom * 100);
+  const togglePanel = (tab: PanelTab) => setPanel((current) => (current === tab ? null : tab));
+
+  const savePanelWidth = (width: number) => {
+    const next = clampPanelWidth(width, window.innerWidth);
+    setPanelWidth(next);
+    try { localStorage.setItem(PANEL_WIDTH_KEY, String(next)); } catch { /* private mode */ }
+  };
+
+  const onResizeStart = (event: React.PointerEvent) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizeRef.current = { x: event.clientX, width: panelWidth };
+  };
+  const onResizeMove = (event: React.PointerEvent) => {
+    const start = resizeRef.current;
+    if (start) setPanelWidth(clampPanelWidth(start.width + start.x - event.clientX, window.innerWidth));
+  };
+  const onResizeEnd = () => {
+    if (!resizeRef.current) return;
+    resizeRef.current = null;
+    savePanelWidth(panelWidth);
+  };
+  const onResizeKey = (event: React.KeyboardEvent) => {
+    const step = event.shiftKey ? 64 : 24;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      savePanelWidth(panelWidth + step);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      savePanelWidth(panelWidth - step);
+    }
+  };
 
   // Loading state
   if (pageState === 'loading') {
@@ -420,312 +318,213 @@ export default function SharedDiagramPage() {
   }
 
   // Diagram view
+  const title = diagram?.title || linkInfo?.diagram_title || t('sharedView.defaultTitle');
+  const type = diagram?.diagram_type || 'mermaid';
+  const badge = diagramTypeBadge(type);
+  const typeName = type === 'freehand' ? t('diagram.type.freehand') : badge.name;
+  const tabs: PanelTab[] = [
+    ...(diagram?.description ? (['description'] as const) : []),
+    // The code shows only when the owner allowed copying it.
+    ...(diagram?.allow_copy_code && diagram?.content ? (['code'] as const) : []),
+  ];
+  const activePanel = panel && tabs.includes(panel) ? panel : null;
+  const lineCount = diagram?.content ? diagram.content.split('\n').length : 0;
+  const tabLabel = (tab: PanelTab) => (tab === 'description' ? t('sharedView.description') : t('sharedView.code'));
+
+  const tabIcon = (tab: PanelTab) =>
+    tab === 'description' ? (
+      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    ) : (
+      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+      </svg>
+    );
+
+  const headerButton =
+    'inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100';
+
+  const tabClass = (on: boolean) =>
+    `h-11 px-3 text-sm whitespace-nowrap transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500/50 ${
+      on
+        ? 'text-gray-900 dark:text-white font-medium shadow-[inset_0_-2px_0_var(--color-purple-600)] dark:shadow-[inset_0_-2px_0_var(--color-purple-400)]'
+        : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+    }`;
+
+  const panelContent = activePanel && diagram && (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center gap-1 border-b border-gray-200 px-2 dark:border-gray-800">
+        <div role="tablist" aria-label={t('sharedView.panels')} className="flex gap-1">
+          {tabs.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              id={`shared-tab-${tab}`}
+              aria-controls="shared-panel"
+              aria-selected={activePanel === tab}
+              onClick={() => setPanel(tab)}
+              className={tabClass(activePanel === tab)}
+            >
+              {tabLabel(tab)}
+              {tab === 'code' && <span className="ml-1.5 text-xs tabular-nums text-gray-400 dark:text-gray-500">{lineCount}</span>}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPanel(null)}
+          className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+          aria-label={t('sharedView.closePanel')}
+          title={t('sharedView.closePanel')}
+        >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="shared-panel" role="tabpanel" aria-labelledby={`shared-tab-${activePanel}`} className="min-h-0 flex-1">
+        {activePanel === 'description' ? (
+          <SharedDescription markdown={diagram.description || ''} />
+        ) : (
+          <SharedCodeViewer code={diagram.content || ''} diagramType={type} title={title} />
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="h-screen bg-gray-50 dark:bg-gray-950 flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-3 sm:px-4 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <BrandLogo size="md" className="shrink-0" />
-          <span className="text-gray-300 dark:text-gray-600 shrink-0 hidden sm:inline">/</span>
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate hidden sm:inline">
-            {diagram?.title || linkInfo?.diagram_title || t('sharedView.defaultTitle')}
-          </span>
+    <div ref={rootRef} className="h-dvh bg-gray-50 dark:bg-gray-950 flex flex-col overflow-hidden">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-3 sm:px-4 dark:border-gray-800 dark:bg-gray-900">
+        <Link to="/" className="shrink-0 rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50" aria-label="DiagramaHub">
+          <BrandLogo size="sm" markOnly={isMobile} />
+        </Link>
+        <span className="h-6 w-px shrink-0 bg-gray-200 dark:bg-gray-700" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{title}</h1>
+            <span className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-semibold tracking-wide ${badge.className}`} title={typeName}>
+              {badge.label}
+              <span className="sr-only"> ({typeName})</span>
+            </span>
+          </div>
+          {diagram?.owner_name && (
+            <p className="truncate text-xs text-gray-500 dark:text-gray-400">{t('sharedView.byOwner', { name: diagram.owner_name })}</p>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          {/* Grupo de paneles — estilo editor */}
-          <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
-            {/* Código button — only if allow_copy_code */}
-            {diagram?.allow_copy_code && diagram?.content && (
-              <button
-                onClick={() => { setShowCodeView(!showCodeView); if (!showCodeView) setShowDescription(false); }}
-                className={`px-2 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                  showCodeView
-                    ? 'bg-white dark:bg-gray-900 text-purple-700 dark:text-purple-300 shadow-xs'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                  </svg>
-                  <span className="hidden sm:inline">{t('sharedView.code')}</span>
-                </div>
-              </button>
+        <div className="flex shrink-0 items-center gap-1">
+          {tabs.length > 0 && (
+            <div className="flex items-center gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-gray-800">
+              {tabs.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => togglePanel(tab)}
+                  aria-pressed={activePanel === tab}
+                  aria-label={tabLabel(tab)}
+                  title={tabLabel(tab)}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2 sm:px-2.5 text-xs font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500/50 ${
+                    activePanel === tab
+                      ? 'bg-white text-purple-700 shadow-xs dark:bg-gray-900 dark:text-purple-300'
+                      : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
+                  }`}
+                >
+                  {tabIcon(tab)}
+                  <span className="hidden sm:inline">{tabLabel(tab)}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="mx-1 hidden h-6 w-px bg-gray-200 sm:block dark:bg-gray-700" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={copyLink}
+            className={`${headerButton} ${linkCopied ? 'text-green-600 dark:text-green-400' : ''}`}
+            aria-label={linkCopied ? t('sharedView.linkCopied') : t('sharedView.copyLink')}
+            title={linkCopied ? t('sharedView.linkCopied') : t('sharedView.copyLink')}
+          >
+            {linkCopied ? (
+              <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+            ) : (
+              <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
             )}
-            {/* Descripción button — only if description exists */}
-            {diagram?.description && (
-              <button
-                onClick={() => { setShowDescription(!showDescription); if (!showDescription) setShowCodeView(false); }}
-                className={`px-2 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
-                  showDescription
-                    ? 'bg-white dark:bg-gray-900 text-purple-700 dark:text-purple-300 shadow-xs'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span className="hidden sm:inline">{t('sharedView.description')}</span>
-                </div>
-              </button>
-            )}
-          </div>
-
-          {/* Separador */}
-          <div className="h-6 w-px bg-gray-300 dark:bg-gray-700 hidden sm:block"></div>
-
-          {/* Grupo de zoom — estilo editor */}
-          <div className="hidden sm:flex items-center gap-1 bg-gray-50 dark:bg-gray-950/50 rounded-lg px-2 py-1 border border-gray-200 dark:border-gray-800">
+          </button>
+          <span className="sr-only" aria-live="polite">{linkCopied ? t('sharedView.linkCopied') : ''}</span>
+          {canFullscreen && (
             <button
-              onClick={handleZoomOut}
-              disabled={zoom <= MIN_ZOOM}
-              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-              title={t('editor.zoomOut')}
-              aria-label={t('editor.zoomOut')}
+              type="button"
+              onClick={toggleFullscreen}
+              className={headerButton}
+              aria-label={fullscreen ? t('sharedView.exitFullscreen') : t('sharedView.fullscreen')}
+              title={fullscreen ? t('sharedView.exitFullscreen') : t('sharedView.fullscreen')}
             >
-              <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-              </svg>
+              {fullscreen ? (
+                <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25" /></svg>
+              ) : (
+                <svg className="h-[18px] w-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
+              )}
             </button>
-            <button
-              onClick={handleResetZoom}
-              className="px-2 text-xs font-mono text-gray-700 dark:text-gray-300 min-w-[45px] text-center hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors"
-              title={t('diagramPreview.zoomReset')}
-              aria-label={t('diagramPreview.zoomReset')}
-            >
-              {zoomPercent}%
-            </button>
-            <button
-              onClick={handleZoomIn}
-              disabled={zoom >= MAX_ZOOM}
-              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-              title={t('editor.zoomIn')}
-              aria-label={t('editor.zoomIn')}
-            >
-              <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-            </button>
-            <div className="w-px h-4 bg-gray-300 dark:bg-gray-700 mx-1"></div>
-            <button
-              onClick={handleFitToScreen}
-              className="p-1 hover:bg-white dark:hover:bg-gray-800 rounded-sm transition-colors"
-              title={t('editor.fitToScreen')}
-              aria-label={t('editor.fitToScreen')}
-            >
-              <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-              </svg>
-            </button>
-          </div>
+          )}
         </div>
       </header>
 
-      {/* Main content area: diagram + floating side panel */}
-      <div className="flex-1 overflow-hidden relative">
-        {/* Diagram viewport */}
-        {diagram?.diagram_type === "freehand" ? (
-          <div ref={viewportRef} className="w-full h-full overflow-hidden">
-            <FreehandCanvas
-              initialState={diagram.rendered_content || diagram.content || ""}
-              readOnly
-              // Protected links pass the token /verify returned
-              imageStore={token ? { load: (fileId) => api.getSharedDiagramFile(token, fileId, diagram.file_token) } : undefined}
-              zoom={zoom}
-              onZoomChange={setZoom}
-            />
-          </div>
-        ) : (
-          <div
-            ref={viewportRef}
-            className={`w-full h-full overflow-hidden bg-gray-50 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-          >
-            <div
-              className="w-full h-full flex items-center justify-center"
-              style={{
-                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-                transformOrigin: 'center center',
-                transition: dragging ? 'none' : 'transform 0.15s ease-out',
-              }}
-            >
-              <div ref={diagramRef} className="select-none" />
-            </div>
-          </div>
-        )}
-
-        {/* Floating right side panel - Description (markdown) */}
-        {showDescription && diagram?.description && (
-          <div
-            className="absolute inset-0 sm:inset-auto sm:top-3 sm:right-3 sm:bottom-3 bg-white dark:bg-gray-900 sm:rounded-lg shadow-xl sm:border border-gray-200 dark:border-gray-800 flex flex-col z-10"
-            style={{ width: typeof window !== 'undefined' && window.innerWidth < 640 ? '100%' : panelWidth }}
-          >
-            {/* Resize handle (left edge) — hidden on mobile */}
-            <div
-              onMouseDown={handleResizeMouseDown}
-              className="absolute left-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-purple-300 dark:hover:bg-purple-700 active:bg-purple-400 dark:active:bg-purple-600 rounded-l-lg transition-colors z-20 hidden sm:block"
-            />
-            {/* Panel header */}
-            <div className="bg-gray-100 dark:bg-gray-800 px-4 py-2.5 border-b border-gray-300 dark:border-gray-700 flex items-center justify-between shrink-0 rounded-t-lg">
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span className="text-xs font-mono text-gray-600 dark:text-gray-400">{t('sharedView.descriptionFile')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleCopyDescription}
-                  className={`p-1.5 rounded transition-colors ${
-                    descCopied
-                      ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-                  }`}
-                  title={descCopied ? t('sharedView.copied') : t('sharedView.copyDescription')}
-                >
-                  {descCopied ? (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                  ) : (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  )}
-                </button>
-                <button
-                  onClick={() => setShowDescription(false)}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-1.5 rounded-sm transition-colors"
-                  title={t('common.close')}
-                  aria-label={t('common.close')}
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            {/* Scrollable markdown content */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 min-h-0">
-              <MarkdownPreview>{diagram.description}</MarkdownPreview>
-            </div>
-          </div>
-        )}
-
-        {/* Floating left side panel - Code (read-only) */}
-        {showCodeView && diagram?.allow_copy_code && diagram?.content && (
-          <div className="absolute inset-0 sm:inset-auto sm:top-4 sm:left-4 z-30 w-full sm:w-lg h-full sm:h-auto bg-white dark:bg-gray-900 sm:rounded-lg shadow-xl sm:border border-gray-300 dark:border-gray-700 sm:max-h-[calc(100%-5rem)] overflow-hidden flex flex-col">
-            {/* Header — same style as editor */}
-            <div className="bg-gray-100 dark:bg-gray-800 px-4 py-2.5 border-b border-gray-300 dark:border-gray-700 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                </svg>
-                <span className="text-xs font-mono text-gray-600 dark:text-gray-400">
-                  {diagram.diagram_type === 'plantuml' ? 'diagram.puml' : diagram.diagram_type === 'd2' ? 'diagram.d2' : 'diagram.mmd'}
-                </span>
-                <span className="text-xs text-gray-400 dark:text-gray-400 bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded-sm">{t('sharedView.readOnly')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleCopyCode}
-                  className={`p-1.5 rounded transition-colors ${
-                    codeCopied
-                      ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-                  }`}
-                  title={codeCopied ? t('sharedView.copied') : t('sharedView.copyCode')}
-                >
-                  {codeCopied ? (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                  ) : (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  )}
-                </button>
-                <button
-                  onClick={() => setShowCodeView(false)}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-1.5 rounded-sm transition-colors"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            {/* Code editor read-only */}
-            <div className="flex-1 overflow-hidden">
-              <CodeEditor
-                value={diagram.content}
-                onChange={() => {}}
-                language={diagram.diagram_type === 'plantuml' ? 'plantuml' : diagram.diagram_type === 'd2' ? 'd2' : 'mermaid'}
-                height="500px"
+      <div className="flex min-h-0 flex-1">
+        <main className="relative min-w-0 flex-1">
+          {type === 'freehand' && diagram ? (
+            <div className="relative h-full w-full">
+              <FreehandCanvas
+                initialState={diagram.rendered_content || diagram.content || ""}
                 readOnly
+                // Protected links pass the token /verify returned
+                imageStore={token ? { load: (fileId) => api.getSharedDiagramFile(token, fileId, diagram.file_token) } : undefined}
+                zoom={sketchZoom}
+                onZoomChange={setSketchZoom}
+              />
+              <ZoomControls
+                className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4"
+                percent={Math.round(sketchZoom * 100)}
+                onZoomIn={() => setSketchZoom((z) => Math.min(MAX_ZOOM, z * ZOOM_STEP))}
+                onZoomOut={() => setSketchZoom((z) => Math.max(MIN_ZOOM, z / ZOOM_STEP))}
+                onActualSize={() => setSketchZoom(1)}
               />
             </div>
-          </div>
+          ) : (
+            <SharedDiagramCanvas content={diagram?.rendered_content || ''} diagramType={type} title={title} />
+          )}
+        </main>
+
+        {!isMobile && panelContent && (
+          <aside
+            className="relative flex max-w-[60vw] shrink-0 flex-col border-l border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
+            style={{ width: panelWidth }}
+            aria-label={tabLabel(activePanel!)}
+            onKeyDown={(event) => { if (event.key === 'Escape') setPanel(null); }}
+          >
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label={t('sharedView.resizePanel')}
+              aria-valuenow={panelWidth}
+              tabIndex={0}
+              onPointerDown={onResizeStart}
+              onPointerMove={onResizeMove}
+              onPointerUp={onResizeEnd}
+              onPointerCancel={onResizeEnd}
+              onKeyDown={onResizeKey}
+              className="group absolute inset-y-0 -left-1.5 z-10 w-3 cursor-col-resize touch-none focus:outline-hidden"
+            >
+              <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover:bg-purple-400 group-focus-visible:bg-purple-500 group-active:bg-purple-500" />
+            </div>
+            {panelContent}
+          </aside>
         )}
       </div>
 
-      {/* Footer - Status bar similar to editor */}
-      <div className="sticky bottom-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 px-3 sm:px-4 py-1.5 sm:py-2 shrink-0">
-        <div className="flex items-center justify-between text-xs">
-          {/* Left side info */}
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Diagram type */}
-            <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-              </svg>
-              <span>{diagram?.diagram_type === 'plantuml' ? 'PlantUML' : diagram?.diagram_type === 'd2' ? 'D2' : diagram?.diagram_type === 'dbml' ? 'DBML' : diagram?.diagram_type === 'freehand' ? t('diagram.type.freehand') : 'Mermaid'}</span>
-            </div>
-
-            <div className="h-3 w-px bg-gray-300 dark:bg-gray-700 hidden sm:block"></div>
-
-            {/* Zoom — hidden on mobile */}
-            <div className="hidden sm:flex items-center gap-1 text-gray-500 dark:text-gray-400">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-              </svg>
-              <span>Zoom: {zoomPercent}%</span>
-            </div>
-
-            <div className="h-3 w-px bg-gray-300 dark:bg-gray-700 hidden sm:block"></div>
-
-            {/* Shared badge */}
-            <div className="flex items-center gap-1.5 text-purple-600 dark:text-purple-400">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-              <span>{t('sharing.sharedViewLabel')}</span>
-            </div>
-          </div>
-
-          {/* Right side - Owner name */}
-          <div className="flex items-center gap-2">
-            {diagram?.owner_name && (
-              <div className="hidden sm:flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <span>{t('sharedView.createdBy')} <span className="font-medium text-gray-700 dark:text-gray-300">{diagram.owner_name}</span></span>
-              </div>
-            )}
-            <span className="text-xs text-gray-400 dark:text-gray-500 hidden sm:inline">•</span>
-            <BrandLogo size="sm" />
-          </div>
-        </div>
-      </div>
+      <BottomSheet isOpen={isMobile && !!panelContent} onClose={() => setPanel(null)} height="h-[75dvh]">
+        {panelContent}
+      </BottomSheet>
     </div>
   );
 }

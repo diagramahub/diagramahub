@@ -68,3 +68,16 @@ export function diagramTypeBadge(type: string | null | undefined): DiagramTypeBa
 export function isDiagramTypeId(type: string | null | undefined): type is DiagramTypeId {
   return !!type && Object.prototype.hasOwnProperty.call(DIAGRAM_TYPE_BADGES, type);
 }
+
+const CODE_EXTENSIONS: Record<DiagramTypeId, string> = {
+  mermaid: '.mmd',
+  plantuml: '.puml',
+  d2: '.d2',
+  dbml: '.dbml',
+  freehand: '.freehand.json',
+};
+
+/** Extension of a diagram's source file (download, code viewers); unknown types are Mermaid, as in the editor. */
+export function codeFileExtension(type: string | null | undefined): string {
+  return isDiagramTypeId(type) ? CODE_EXTENSIONS[type] : CODE_EXTENSIONS.mermaid;
+}

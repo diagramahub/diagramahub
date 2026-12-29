@@ -84,7 +84,7 @@ import { MarkdownPreview } from "../components/MarkdownPreview";
 import { SaveStatusIndicator, type SaveStatus } from "../components/SaveStatusIndicator";
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import NewDiagramModal from "../components/NewDiagramModal";
-import type { DiagramTypeId } from "../utils/diagramTypes";
+import { codeFileExtension, type DiagramTypeId } from "../utils/diagramTypes";
 
 /** File explorer column width bounds (px). */
 const FILE_BROWSER_MIN_WIDTH = 200;
@@ -2666,17 +2666,7 @@ export default function DiagramEditorPage() {
   };
 
   const handleDownloadSource = () => {
-    const diagramTypeValue = currentDiagram?.diagram_type;
-    const extension =
-      diagramTypeValue === "plantuml"
-        ? ".puml"
-        : diagramTypeValue === "d2"
-          ? ".d2"
-          : diagramTypeValue === "dbml"
-            ? ".dbml"
-            : diagramTypeValue === "freehand"
-              ? ".freehand.json"
-              : ".mmd";
+    const extension = codeFileExtension(currentDiagram?.diagram_type);
     const mimeType = "text/plain;charset=utf-8";
     const filename = `${diagramTitle.replace(/\s+/g, "_")}${extension}`;
 
