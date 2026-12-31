@@ -13,6 +13,8 @@ En el editor, abre **Exportar Diagrama** y elige el formato:
 | **PDF** | Documento para imprimir o adjuntar. | Descripción e información del proyecto. |
 | **Markdown** | Archivo `.md` con el código del diagrama en un bloque de código. | Descripción e información del proyecto. |
 
+Con PNG seleccionado, **Copiar imagen al portapapeles** copia la misma imagen que se descargaría (con las opciones y la resolución elegidas) para pegarla directo en un chat, un correo o un documento. El botón no aparece en los navegadores que no permiten copiar imágenes.
+
 Para PNG, PDF y Markdown puedes activar:
 
 - **Incluir descripción del diagrama**

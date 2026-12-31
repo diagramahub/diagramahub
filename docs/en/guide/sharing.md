@@ -57,9 +57,13 @@ flowchart TD
 
 In the **Shared view**, the visitor can:
 
-- see the title, the diagram description and the name of whoever shared it;
-- zoom in, zoom out and **fit to screen**;
-- see and copy the code, only if you turned on **Allow copying diagram code**.
+- see the title, the diagram type and the name of whoever shared it;
+- move and zoom the diagram with the mouse, the wheel, a trackpad or touch pinch, the floating buttons (zoom out, **actual size**, zoom in and **fit to screen**) or the keyboard (`+` and `−`, `0` to fit, `1` for actual size, arrows to move it). The diagram fits the screen when the page opens;
+- read the **Description** in a panel beside the diagram, with the reading time and an **On this page** list when it has three headings or more. On wide screens the panel opens by itself; drag its edge or use the arrow keys to resize it. On a phone it slides up from the bottom;
+- see the **Code** in the same panel, with line numbers and colors, wrap long lines, change the text size, copy it or download it, only if you turned on **Allow copying diagram code**;
+- **Copy link** and view the page in **Full screen**.
+
+The diagram canvas stays light in dark mode too, as in the editor.
 
 The visitor cannot edit the diagram or see the rest of your project.
 

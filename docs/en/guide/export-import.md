@@ -13,6 +13,8 @@ In the editor, open **Export Diagram** and pick a format:
 | **PDF** | A document to print or attach. | Description and project information. |
 | **Markdown** | An `.md` file with the diagram's code in a code block. | Description and project information. |
 
+With PNG selected, **Copy image to clipboard** copies the same image the download would save (with the chosen options and resolution), to paste straight into a chat, an email or a document. The button is hidden in browsers that cannot copy images.
+
 For PNG, PDF and Markdown you can turn on:
 
 - **Include diagram description**

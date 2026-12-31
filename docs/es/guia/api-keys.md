@@ -56,7 +56,7 @@ Si una llave no tiene el permiso que la ruta necesita, la respuesta es `403` y d
 {"detail": {"error": "api_key_permission", "message": "This API key needs write access to projects", "needs": {"projects": "write"}}}
 ```
 
-Una llave vencida, revocada o desconocida recibe `401`. La lista de llaves muestra cuándo se usó cada una por última vez. Más detalles en la [API REST](../desarrollo/api.md#api-keys-api_tokens).
+Una llave vencida, revocada o desconocida recibe `401`. La lista de llaves muestra cuándo se usó cada una por última vez. Una llave a la que le quedan 7 días o menos lleva la etiqueta **Vence en N días**, una vencida la etiqueta **Vencida**, y un aviso arriba de la lista sugiere [rotarlas](#rotar) antes de que dejen de funcionar. Más detalles en la [API REST](../desarrollo/api.md#api-keys-api_tokens).
 
 ## Cambiar el nombre
 

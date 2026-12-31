@@ -2,7 +2,7 @@
 
 Ideas de funcionalidades potentes para llevar Diagrama Hub al siguiente nivel.
 
-**Estado** (revisado contra el código de la versión 0.10.0):
+**Estado** (revisado contra el código de la versión 0.10.1):
 
 - ✅ Implementado
 - 🟡 Parcial: existe algo relacionado, pero no lo que describe la idea
@@ -15,13 +15,24 @@ Ideas de funcionalidades potentes para llevar Diagrama Hub al siguiente nivel.
 ### Siguiente versión (planeado)
 
 - ⬜ Python 3.15 en la imagen del backend (hoy `pyproject.toml` acepta `<3.14`)
+- ⬜ Actividad de seguridad de la cuenta (inicios de sesión, cambios de MFA y de API keys) visible para el usuario
+- ⬜ Vista compartida: el dueño elige qué ve el visitante (descripción, código, descargar imagen, autor); para PlantUML, D2 y DBML, enviar el SVG dibujado en lugar del código cuando el código no se comparte
 
-### 0.10.1 (en curso)
+### 0.10.1 (completado)
 
+**Funciones**
+- ✅ Vista compartida renovada: un solo encabezado, panel lateral con descripción y código, zoom y pellizco en todas las pantallas, copiar enlace y pantalla completa
+- ✅ Plantillas al crear un diagrama (Mermaid, PlantUML, D2 y DBML)
+- ✅ Copiar el diagrama como imagen desde Exportar
+- ✅ Aviso de vencimiento de API keys
 - ✅ La dona del dashboard usa los colores de las etiquetas de tipo (MMD, PUML, D2, DBML, DRAW)
+
+**Mantenimiento**
+- ✅ Errores de dibujo con ícono SVG en lugar de emoji
 - ✅ Comentarios `%%` de Mermaid quitados sin expresión regular (alerta 68 de CodeQL)
+- ✅ es-toolkit 1.54.0 (GHSA-mc5p-3gj7-h877); aviso de Pillow ignorado de forma documentada hasta que salga la corrección
 - ✅ Documentación compilada con Python 3.13, como el backend
-- ⬜ Dependencias menores del backend (PR #116: FastAPI 0.168, Sentry SDK 3.1, PyMongo 4.20.3…), al terminar la espera de 7 días el 2026-12-26
+- ✅ Dependencias menores del backend y el frontend (PR #119 y #120)
 
 ### 0.10.0 (completado)
 

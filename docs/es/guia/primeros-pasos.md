@@ -50,9 +50,14 @@ Al abrir el proyecto aparece la ventana **¡Crea tu primer diagrama!**:
     | **Mano Alzada** | Pizarrón libre para dibujar con formas básicas |
 
 3. Opcionalmente, elige una **Carpeta** (o déjalo en la raíz del proyecto).
-4. Pulsa **Crear diagrama y empezar →**.
+4. En **Empezar con**, elige un ejemplo (salvo en Mano Alzada, que empieza vacío):
+    - **Mermaid**: Básico, Flujo, Secuencia, Clases, Entidad-relación, Estados o Gantt.
+    - **PlantUML**: Básico, Casos de uso, Componentes o Actividad.
+    - **D2**: Básico o Arquitectura.
+    - **DBML**: Básico o Tienda en línea.
+5. Pulsa **Crear diagrama y empezar →**.
 
-El diagrama se crea con un ejemplo mínimo del tipo elegido para que veas de inmediato cómo se renderiza. Por ejemplo, un diagrama Mermaid nuevo empieza así:
+**Básico** viene seleccionado: es un ejemplo mínimo del tipo elegido para que veas de inmediato cómo se renderiza. Los demás son ejemplos completos que puedes cambiar por completo. Por ejemplo, un diagrama Mermaid **Básico** empieza así:
 
 ```text
 graph TD

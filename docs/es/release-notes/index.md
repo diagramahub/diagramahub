@@ -6,6 +6,7 @@ Formato: `MAJOR.MINOR.PATCH`
 
 | Versión | Fecha | Tipo |
 |---------|-------|------|
+| [0.10.1](0.10.1.md) | 2026-12-30 | Vista compartida renovada, plantillas al crear un diagrama, copiar como imagen, aviso de vencimiento de API keys; es-toolkit y dependencias menores |
 | [0.10.0](0.10.0.md) | 2026-12-18 | Chat de IA rediseñado, presentación con carpetas y dibujo, estado de guardado del editor, renombrar y rotar API keys; Tailwind CSS 4, Node 26, MongoDB 9, Stripe 17 y Sentry 3 |
 | [0.9.3](0.9.3.md) | 2026-12-16 | Mejoras de seguridad en cuentas, sesiones, MFA, vinculación con Google y Kroki; dependencias |
 | [0.9.2](0.9.2.md) | 2026-11-26 | Pizarrón: más fluido, táctil y lápiz, notas adhesivas, imágenes, portapapeles, conectores y convertir una sección a Mermaid, PlantUML o D2; seguridad y dependencias |
