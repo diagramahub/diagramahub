@@ -18,29 +18,30 @@ import { CommunityImpactCard } from '../components/dashboard/CommunityImpactCard
 import { FavoriteDiagramsTable } from '../components/dashboard/FavoriteDiagramsTable';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import DiagramTypeBadge from '../components/DiagramTypeBadge';
-import { diagramTypeBadge } from '../utils/diagramTypes';
+import { DIAGRAM_TYPE_ORDER, diagramTypeBadge, type DiagramTypeId } from '../utils/diagramTypes';
 
 const FAVORITES_SHOWN = 10;
 
-/** SVG Donut Chart for diagram type distribution */
+/** Rank of a type in the fixed order; unknown types go last. */
+function typeRank(type: string): number {
+  const index = DIAGRAM_TYPE_ORDER.indexOf(type as DiagramTypeId);
+  return index === -1 ? DIAGRAM_TYPE_ORDER.length : index;
+}
+
+/**
+ * Donut of the diagram types, in the colors of the type badges (MMD pink,
+ * PUML green…) so a type looks the same here as in the file explorer.
+ */
 function DonutChart({ typeCounts }: { typeCounts: Record<string, number> }) {
   const { t } = useTranslation();
 
-  const colorMap: Record<string, string> = {
-    mermaid: '#10b981',
-    plantuml: '#0ea5e9',
-    d2: '#6366f1',
-    dbml: '#f97316',
-  };
+  const typeName = (type: string) =>
+    type === 'freehand' ? t('diagram.type.freehand') : diagramTypeBadge(type).name || type;
 
-  const labelMap: Record<string, string> = {
-    mermaid: 'Mermaid',
-    plantuml: 'PlantUML',
-    d2: 'D2',
-    dbml: 'DBML',
-  };
-
-  const entries = Object.entries(typeCounts).filter(([, count]) => count > 0);
+  // Fixed order, so each type keeps its place whatever the counts.
+  const entries = Object.entries(typeCounts)
+    .filter(([, count]) => count > 0)
+    .sort(([a], [b]) => typeRank(a) - typeRank(b) || a.localeCompare(b));
   const total = entries.reduce((sum, [, count]) => sum + count, 0);
 
   if (total === 0) {
@@ -57,21 +58,23 @@ function DonutChart({ typeCounts }: { typeCounts: Record<string, number> }) {
   const cy = 50;
   const strokeWidth = 14;
   const circumference = 2 * Math.PI * radius;
+  // About 2px of empty ring between segments (the SVG is 160px for 100 units).
+  const gap = entries.length > 1 ? 1.25 : 0;
 
   let offset = 0;
   const segments = entries.map(([type, count]) => {
-    const pct = count / total;
-    const dashLength = pct * circumference;
+    const arcLength = (count / total) * circumference;
+    const dashLength = Math.max(arcLength - gap, 0.5);
     const dashOffset = -offset;
-    offset += dashLength;
-    return { type, count, pct, dashLength, dashOffset, color: colorMap[type] || '#9ca3af' };
+    offset += arcLength;
+    return { type, count, dashLength, dashOffset, chart: diagramTypeBadge(type).chart };
   });
 
   return (
     <div className="flex flex-col items-center gap-4">
       {/* Donut SVG */}
       <div className="relative w-40 h-40">
-        <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+        <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90" aria-hidden="true">
           {segments.map((seg) => (
             <circle
               key={seg.type}
@@ -79,12 +82,13 @@ function DonutChart({ typeCounts }: { typeCounts: Record<string, number> }) {
               cy={cy}
               r={radius}
               fill="none"
-              stroke={seg.color}
               strokeWidth={strokeWidth}
               strokeDasharray={`${seg.dashLength} ${circumference - seg.dashLength}`}
               strokeDashoffset={seg.dashOffset}
-              className="transition-all duration-500"
-            />
+              className={`${seg.chart.stroke} transition-all duration-500`}
+            >
+              <title>{`${typeName(seg.type)}: ${seg.count}`}</title>
+            </circle>
           ))}
         </svg>
         {/* Center total */}
@@ -95,18 +99,15 @@ function DonutChart({ typeCounts }: { typeCounts: Record<string, number> }) {
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2">
         {segments.map((seg) => (
-          <div key={seg.type} className="flex items-center gap-1.5 text-sm">
-            <span
-              className="w-3 h-3 rounded-full shrink-0"
-              style={{ backgroundColor: seg.color }}
-            />
-            <span className="text-gray-700 dark:text-gray-300">{labelMap[seg.type] || seg.type}</span>
-            <span className="text-gray-400 dark:text-gray-500 font-medium">{seg.count}</span>
-          </div>
+          <li key={seg.type} className="flex items-center gap-1.5 text-sm">
+            <span className={`w-3 h-3 rounded-full shrink-0 ${seg.chart.dot}`} aria-hidden="true" />
+            <span className="text-gray-700 dark:text-gray-300">{typeName(seg.type)}</span>
+            <span className="text-gray-500 dark:text-gray-400 font-medium tabular-nums">{seg.count}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

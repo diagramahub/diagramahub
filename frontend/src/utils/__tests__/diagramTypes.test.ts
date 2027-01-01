@@ -6,6 +6,16 @@ describe('diagramTypeBadge', () => {
     expect(DIAGRAM_TYPE_ORDER.map((type) => diagramTypeBadge(type).label)).toEqual(['MMD', 'PUML', 'D2', 'DBML', 'DRAW']);
   });
 
+  it('draws charts in the same hue as the badge', () => {
+    for (const type of DIAGRAM_TYPE_ORDER) {
+      const { className, chart } = diagramTypeBadge(type);
+      const hue = className.match(/^bg-(\w+)-100/)?.[1];
+      expect(hue).toBeTruthy();
+      expect(chart.stroke).toContain(`stroke-${hue}-`);
+      expect(chart.dot).toContain(`bg-${hue}-`);
+    }
+  });
+
   it('falls back to a neutral tag for unknown or missing types', () => {
     expect(diagramTypeBadge('graphviz')).toBe(FALLBACK_TYPE_BADGE);
     expect(diagramTypeBadge(undefined)).toBe(FALLBACK_TYPE_BADGE);

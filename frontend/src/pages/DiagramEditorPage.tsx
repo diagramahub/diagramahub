@@ -7,6 +7,7 @@ import {
   isServerRenderedType,
 } from "../utils/diagramRenderer";
 import { escapeHtml, sanitizeSvg } from "../utils/sanitize";
+import { renderErrorHtml } from '../utils/renderErrorHtml';
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import api from "../services/api";
@@ -39,6 +40,8 @@ import FreehandCanvas from "../components/FreehandCanvas";
 import type { FreehandCanvasHandle, FreehandElement, FreehandImageStore } from "../types/freehand";
 import { SketchConversionModal } from "../components/SketchConversionModal";
 import { downloadBlob } from "../utils/download";
+import { canCopyImages, copyImageToClipboard } from "../utils/clipboardImage";
+import { templateCode } from "../utils/diagramTemplates";
 import ShareDiagramModal from "../components/ShareDiagramModal";
 import ExportDiagramModal, { type ExportContentOptions } from "../components/ExportDiagramModal";
 import ExportProjectModal from "../components/ExportProjectModal";
@@ -81,7 +84,7 @@ import { MarkdownPreview } from "../components/MarkdownPreview";
 import { SaveStatusIndicator, type SaveStatus } from "../components/SaveStatusIndicator";
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import NewDiagramModal from "../components/NewDiagramModal";
-import type { DiagramTypeId } from "../utils/diagramTypes";
+import { codeFileExtension, type DiagramTypeId } from "../utils/diagramTypes";
 
 /** File explorer column width bounds (px). */
 const FILE_BROWSER_MIN_WIDTH = 200;
@@ -297,6 +300,13 @@ export default function DiagramEditorPage() {
     };
   }, [freehandDiagramId]);
   const [exportingFormat, setExportingFormat] = useState<'png' | 'pdf' | 'markdown' | 'svg' | null>(null);
+  // "Copied" on the export dialog's copy button, for a moment after a copy.
+  const [pngCopied, setPngCopied] = useState(false);
+  useEffect(() => {
+    if (!pngCopied) return;
+    const timeout = setTimeout(() => setPngCopied(false), 2500);
+    return () => clearTimeout(timeout);
+  }, [pngCopied]);
   // PNG export resolution: 1x = screen, 2x = standard (default), 3x = print/high
   const [pngScale, setPngScale] = useState<1 | 2 | 3>(2);
 
@@ -323,6 +333,8 @@ export default function DiagramEditorPage() {
     null,
   );
   const [newDiagramType, setNewDiagramType] = useState<DiagramTypeId>("mermaid");
+  // Starter template picked in the "New diagram" dialog (ids in utils/diagramTemplates).
+  const [newDiagramTemplate, setNewDiagramTemplate] = useState("basic");
   const [creatingDiagram, setCreatingDiagram] = useState(false);
   const [isFirstDiagram, setIsFirstDiagram] = useState(false);
   const [upgradePlan, setUpgradePlan] = useState<{
@@ -1294,16 +1306,16 @@ export default function DiagramEditorPage() {
 
         // Only show error if it's not just "Syntax error in text" (which is too generic)
         if (errorMessage.includes("Syntax error in text")) {
-          mermaidRef.current.innerHTML = `<div class="text-amber-600 dark:text-amber-400 p-4 border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-            <p class="font-semibold mb-2">⚠️ ${escapeHtml(t("editor.preview.syntaxErrorTitle"))}</p>
-            <p class="text-sm">${escapeHtml(t("editor.preview.syntaxErrorCheck"))}</p>
-            <ul class="text-sm list-disc ml-5 mt-2">
-              <li>${escapeHtml(t("editor.preview.syntaxErrorType"))}</li>
-              <li>${escapeHtml(t("editor.preview.syntaxErrorArrows"))}</li>
-              <li>${escapeHtml(t("editor.preview.syntaxErrorEscape"))}</li>
-              <li>${escapeHtml(t("editor.preview.syntaxErrorQuotes"))}</li>
-            </ul>
-          </div>`;
+          mermaidRef.current.innerHTML = renderErrorHtml(t("editor.preview.syntaxErrorCheck"), {
+            boxed: true,
+            title: t("editor.preview.syntaxErrorTitle"),
+            hints: [
+              t("editor.preview.syntaxErrorType"),
+              t("editor.preview.syntaxErrorArrows"),
+              t("editor.preview.syntaxErrorEscape"),
+              t("editor.preview.syntaxErrorQuotes"),
+            ],
+          });
         } else {
           mermaidRef.current.innerHTML = `<div class="text-red-500 dark:text-red-400 p-4 border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 rounded-lg">
             <p class="font-semibold mb-2">❌ ${escapeHtml(t("editor.preview.renderError"))}</p>
@@ -1835,6 +1847,7 @@ export default function DiagramEditorPage() {
 
   const handleNewDiagram = (folderId: string | null = null) => {
     setNewDiagramName("");
+    setNewDiagramTemplate("basic");
     setNewDiagramFolderId(folderId);
     setIsFirstDiagram(false); // Always false when manually creating a diagram
     setShowNewDiagramModal(true);
@@ -1847,25 +1860,16 @@ export default function DiagramEditorPage() {
       setCreatingDiagram(true);
 
       // Define default content based on diagram type
-      let defaultContent: string;
-      if (newDiagramType === "mermaid") {
-        defaultContent = "graph TD\n  A[Start] --> B[End]";
-      } else if (newDiagramType === "d2") {
-        defaultContent = "x -> y: hello world";
-      } else if (newDiagramType === "dbml") {
-        defaultContent =
-          "Table users {\n  id integer [primary key]\n  username varchar\n  email varchar\n  created_at timestamp\n}\n\nTable posts {\n  id integer [primary key]\n  title varchar\n  body text\n  user_id integer\n  created_at timestamp\n}\n\nRef: posts.user_id > users.id";
-      } else if (newDiagramType === "freehand") {
-        defaultContent = JSON.stringify({
-          version: 1,
-          elements: [],
-          viewport: { zoom: 1, scrollX: 0, scrollY: 0 },
-          background: "#ffffff",
-        });
-      } else {
-        defaultContent =
-          "@startuml\nAlice -> Bob: Hello\nBob -> Alice: Hi!\n@enduml";
-      }
+      // A sketch starts empty; text diagrams start from the chosen template.
+      const defaultContent =
+        newDiagramType === "freehand"
+          ? JSON.stringify({
+              version: 1,
+              elements: [],
+              viewport: { zoom: 1, scrollX: 0, scrollY: 0 },
+              background: "#ffffff",
+            })
+          : templateCode(newDiagramType, newDiagramTemplate);
 
       const createData: CreateDiagramRequest = {
         title: newDiagramName,
@@ -2431,142 +2435,165 @@ export default function DiagramEditorPage() {
     };
   };
 
-  const handleExportPNG = async () => {
-    try {
-      setExportingFormat('png');
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  /** The PNG the export options describe: title or project header, diagram, description and footer. */
+  const renderPngBlob = async (): Promise<Blob> => {
+    // Freehand sketches render themselves (optionally without background)
+    if (isFreehandDiagram) {
+      const blob = await freehandHandleRef.current?.exportPng({
+        scale: pngScale,
+        transparent: !!exportOptions.transparentBackground,
+      });
+      if (!blob) throw new Error("Canvas produced empty PNG blob");
+      return blob;
+    }
 
-      // Freehand sketches render themselves (optionally without background)
-      if (isFreehandDiagram) {
-        const blob = await freehandHandleRef.current?.exportPng({
-          scale: pngScale,
-          transparent: !!exportOptions.transparentBackground,
+    const data = buildExportData();
+    const options: ExportOptions = {
+      includeDescription: exportOptions.includeDescription,
+      includeProjectInfo: exportOptions.includeProjectInfo,
+    };
+
+    // Build content for html2canvas capture
+    const exportContainer = document.createElement("div");
+    exportContainer.style.position = "absolute";
+    exportContainer.style.left = "-9999px";
+    exportContainer.style.top = "0";
+    exportContainer.style.padding = "40px";
+    exportContainer.style.backgroundColor = "white";
+    exportContainer.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    exportContainer.style.color = "#1f2937";
+
+    // Set width based on diagram
+    const svgWidth = data.svgElement?.getBoundingClientRect().width || 800;
+    exportContainer.style.width = `${Math.max(svgWidth + 80, 600)}px`;
+
+    const { MetadataHeader } = await import("../utils/metadataHeader");
+    const metadataHeader = new MetadataHeader();
+
+    // Section 1: Always show diagram title; full metadata header only if checkbox is on
+    if (options.includeProjectInfo && data.metadata) {
+      const headerElement = metadataHeader.createDOMElement(data.metadata);
+      headerElement.style.marginBottom = "20px";
+      exportContainer.appendChild(headerElement);
+    } else {
+      const titleElement = metadataHeader.createTitleElement(diagramTitle);
+      titleElement.style.marginBottom = "20px";
+      exportContainer.appendChild(titleElement);
+    }
+
+    // Section 2: Diagram SVG (clone with inline styles preserved)
+    if (data.svgElement) {
+      const diagramWrapper = document.createElement("div");
+      diagramWrapper.style.textAlign = "center";
+      diagramWrapper.style.marginBottom = "20px";
+
+      const clonedSvg = data.svgElement.cloneNode(true) as SVGElement;
+      clonedSvg.style.maxWidth = "100%";
+      clonedSvg.style.height = "auto";
+      clonedSvg.style.display = "block";
+      clonedSvg.style.margin = "0 auto";
+
+      // Copy <style> elements from original SVG to clone (critical for Mermaid)
+      const sourceStyles = data.svgElement.querySelectorAll("style");
+      const cloneStyles = clonedSvg.querySelectorAll("style");
+      if (sourceStyles.length > 0 && cloneStyles.length === 0) {
+        sourceStyles.forEach((styleEl) => {
+          clonedSvg.insertBefore(styleEl.cloneNode(true), clonedSvg.firstChild);
         });
-        if (!blob) throw new Error("Canvas produced empty PNG blob");
-        downloadBlob(blob, `${diagramTitle.replace(/\s+/g, "_")}.png`);
-        setExportingFormat(null);
-        setShowExportModal(false);
-        return;
       }
 
-      const data = buildExportData();
-      const options: ExportOptions = {
-        includeDescription: exportOptions.includeDescription,
-        includeProjectInfo: exportOptions.includeProjectInfo,
-      };
+      diagramWrapper.appendChild(clonedSvg);
+      exportContainer.appendChild(diagramWrapper);
+    }
 
-      // Build content for html2canvas capture
-      const exportContainer = document.createElement("div");
-      exportContainer.style.position = "absolute";
-      exportContainer.style.left = "-9999px";
-      exportContainer.style.top = "0";
-      exportContainer.style.padding = "40px";
-      exportContainer.style.backgroundColor = "white";
-      exportContainer.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-      exportContainer.style.color = "#1f2937";
+    // Section 3: Description (rendered Markdown) if requested
+    if (options.includeDescription && data.description?.trim()) {
+      const { DescriptionRenderer } = await import("../utils/descriptionRenderer");
+      const renderer = new DescriptionRenderer();
+      const descriptionElement = renderer.render(data.description);
+      descriptionElement.style.borderTop = "1px solid #e5e7eb";
+      descriptionElement.style.paddingTop = "16px";
+      descriptionElement.style.marginTop = "10px";
+      exportContainer.appendChild(descriptionElement);
+    }
 
-      // Set width based on diagram
-      const svgWidth = data.svgElement?.getBoundingClientRect().width || 800;
-      exportContainer.style.width = `${Math.max(svgWidth + 80, 600)}px`;
+    // Section 4: Footer
+    const footerElement = metadataHeader.createFooterElement();
+    exportContainer.appendChild(footerElement);
 
-      const { MetadataHeader } = await import("../utils/metadataHeader");
-      const metadataHeader = new MetadataHeader();
+    document.body.appendChild(exportContainer);
 
-      // Section 1: Always show diagram title; full metadata header only if checkbox is on
-      if (options.includeProjectInfo && data.metadata) {
-        const headerElement = metadataHeader.createDOMElement(data.metadata);
-        headerElement.style.marginBottom = "20px";
-        exportContainer.appendChild(headerElement);
-      } else {
-        const titleElement = metadataHeader.createTitleElement(diagramTitle);
-        titleElement.style.marginBottom = "20px";
-        exportContainer.appendChild(titleElement);
-      }
-
-      // Section 2: Diagram SVG (clone with inline styles preserved)
-      if (data.svgElement) {
-        const diagramWrapper = document.createElement("div");
-        diagramWrapper.style.textAlign = "center";
-        diagramWrapper.style.marginBottom = "20px";
-
-        const clonedSvg = data.svgElement.cloneNode(true) as SVGElement;
-        clonedSvg.style.maxWidth = "100%";
-        clonedSvg.style.height = "auto";
-        clonedSvg.style.display = "block";
-        clonedSvg.style.margin = "0 auto";
-
-        // Copy <style> elements from original SVG to clone (critical for Mermaid)
-        const sourceStyles = data.svgElement.querySelectorAll("style");
-        const cloneStyles = clonedSvg.querySelectorAll("style");
-        if (sourceStyles.length > 0 && cloneStyles.length === 0) {
-          sourceStyles.forEach((styleEl) => {
-            clonedSvg.insertBefore(styleEl.cloneNode(true), clonedSvg.firstChild);
-          });
-        }
-
-        diagramWrapper.appendChild(clonedSvg);
-        exportContainer.appendChild(diagramWrapper);
-      }
-
-      // Section 3: Description (rendered Markdown) if requested
-      if (options.includeDescription && data.description?.trim()) {
-        const { DescriptionRenderer } = await import("../utils/descriptionRenderer");
-        const renderer = new DescriptionRenderer();
-        const descriptionElement = renderer.render(data.description);
-        descriptionElement.style.borderTop = "1px solid #e5e7eb";
-        descriptionElement.style.paddingTop = "16px";
-        descriptionElement.style.marginTop = "10px";
-        exportContainer.appendChild(descriptionElement);
-      }
-
-      // Section 4: Footer
-      const footerElement = metadataHeader.createFooterElement();
-      exportContainer.appendChild(footerElement);
-
-      document.body.appendChild(exportContainer);
-
+    let canvas: HTMLCanvasElement;
+    try {
       // Loaded on demand: html2canvas is only needed when exporting.
       const { default: html2canvas } = await import("html2canvas");
-      const canvas = await html2canvas(exportContainer, {
+      canvas = await html2canvas(exportContainer, {
         backgroundColor: "#ffffff",
         scale: pngScale,
         useCORS: true,
         allowTaint: true,
         logging: false,
       });
+    } finally {
+      exportContainer.remove();
+    }
 
-      document.body.removeChild(exportContainer);
-
-      // Cap output dimensions so very large diagrams don't produce
-      // pathologically heavy PNGs (file size grows with pixel area).
-      const MAX_PNG_DIM = 8192;
-      let outputCanvas: HTMLCanvasElement = canvas;
-      if (canvas.width > MAX_PNG_DIM || canvas.height > MAX_PNG_DIM) {
-        const ratio = Math.min(MAX_PNG_DIM / canvas.width, MAX_PNG_DIM / canvas.height);
-        const resized = document.createElement("canvas");
-        resized.width = Math.max(1, Math.round(canvas.width * ratio));
-        resized.height = Math.max(1, Math.round(canvas.height * ratio));
-        const ctx = resized.getContext("2d");
-        if (ctx) {
-          ctx.drawImage(canvas, 0, 0, resized.width, resized.height);
-          outputCanvas = resized;
-        }
+    // Cap output dimensions so very large diagrams don't produce
+    // pathologically heavy PNGs (file size grows with pixel area).
+    const MAX_PNG_DIM = 8192;
+    let outputCanvas: HTMLCanvasElement = canvas;
+    if (canvas.width > MAX_PNG_DIM || canvas.height > MAX_PNG_DIM) {
+      const ratio = Math.min(MAX_PNG_DIM / canvas.width, MAX_PNG_DIM / canvas.height);
+      const resized = document.createElement("canvas");
+      resized.width = Math.max(1, Math.round(canvas.width * ratio));
+      resized.height = Math.max(1, Math.round(canvas.height * ratio));
+      const ctx = resized.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(canvas, 0, 0, resized.width, resized.height);
+        outputCanvas = resized;
       }
+    }
 
-      // Download via Blob URL — avoids the base64 data-URL overhead (+33%)
-      // and the memory spike of encoding huge PNGs to data URLs.
-      const blob = await new Promise<Blob | null>((resolve) =>
-        outputCanvas.toBlob(resolve, "image/png"),
-      );
-      if (!blob) {
-        throw new Error("Canvas produced empty PNG blob");
-      }
+    // A Blob, not a data URL: avoids the base64 overhead (+33%) and the
+    // memory spike of encoding huge PNGs.
+    const blob = await new Promise<Blob | null>((resolve) =>
+      outputCanvas.toBlob(resolve, "image/png"),
+    );
+    if (!blob) {
+      throw new Error("Canvas produced empty PNG blob");
+    }
+    return blob;
+  };
+
+  /** Let React paint the spinner before the heavy rendering starts. */
+  const nextFrames = () =>
+    new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+  const handleExportPNG = async () => {
+    try {
+      setExportingFormat('png');
+      await nextFrames();
+      const blob = await renderPngBlob();
       downloadBlob(blob, `${diagramTitle.replace(/\s+/g, "_")}.png`);
-
       setShowExportModal(false);
     } catch (err) {
       console.error("Error exporting PNG:", err);
       setError(t(EXPORT_ERROR_KEYS.PNG_FAILED));
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  /** Same PNG as the download, put on the clipboard; the dialog stays open showing "Copied". */
+  const handleCopyPNG = async () => {
+    setExportingFormat('png');
+    try {
+      // The write starts in the click and receives the image as a promise (Safari needs both).
+      await copyImageToClipboard(nextFrames().then(renderPngBlob));
+      setPngCopied(true);
+    } catch (err) {
+      console.error("Error copying PNG:", err);
+      setError(t(EXPORT_ERROR_KEYS.COPY_FAILED));
     } finally {
       setExportingFormat(null);
     }
@@ -2639,17 +2666,7 @@ export default function DiagramEditorPage() {
   };
 
   const handleDownloadSource = () => {
-    const diagramTypeValue = currentDiagram?.diagram_type;
-    const extension =
-      diagramTypeValue === "plantuml"
-        ? ".puml"
-        : diagramTypeValue === "d2"
-          ? ".d2"
-          : diagramTypeValue === "dbml"
-            ? ".dbml"
-            : diagramTypeValue === "freehand"
-              ? ".freehand.json"
-              : ".mmd";
+    const extension = codeFileExtension(currentDiagram?.diagram_type);
     const mimeType = "text/plain;charset=utf-8";
     const filename = `${diagramTitle.replace(/\s+/g, "_")}${extension}`;
 
@@ -4876,6 +4893,8 @@ export default function DiagramEditorPage() {
         pngScale={pngScale}
         setPngScale={setPngScale}
         onExportPng={handleExportPNG}
+        onCopyPng={canCopyImages() ? handleCopyPNG : undefined}
+        pngCopied={pngCopied}
         onExportSvg={handleExportSVG}
         onExportPdf={handleExportPDF}
         onExportMarkdown={handleExportMarkdown}
@@ -4890,7 +4909,12 @@ export default function DiagramEditorPage() {
           name={newDiagramName}
           onNameChange={setNewDiagramName}
           type={newDiagramType}
-          onTypeChange={setNewDiagramType}
+          onTypeChange={(type) => {
+            setNewDiagramType(type);
+            setNewDiagramTemplate("basic");
+          }}
+          template={newDiagramTemplate}
+          onTemplateChange={setNewDiagramTemplate}
           folderId={newDiagramFolderId}
           onFolderChange={setNewDiagramFolderId}
           folders={project?.folders ?? []}

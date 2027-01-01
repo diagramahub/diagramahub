@@ -8,6 +8,7 @@ import { apiErrorMessage } from '../utils/apiError';
 import type { FixDiagramResponse } from '../types/ai';
 import { mermaidSyntaxError } from '../utils/mermaidCheck';
 import { errorLineFromMessage, errorSummary } from '../utils/editorErrors';
+import { codeFileExtension } from '../utils/diagramTypes';
 
 const FONT_SIZE_KEY = 'codeEditor.fontSize';
 const WORD_WRAP_KEY = 'codeEditor.wordWrap';
@@ -229,7 +230,7 @@ export default function DiagramCodePanel({
 
   const monacoLanguage = monacoLanguageFor(diagramType);
   const editorTheme = theme === 'dark' ? MONACO_DARK_THEME : 'light';
-  const fileExtension = diagramType === 'plantuml' ? 'diagram.puml' : diagramType === 'd2' ? 'diagram.d2' : diagramType === 'dbml' ? 'diagram.dbml' : 'diagram.mmd';
+  const fileExtension = `diagram${codeFileExtension(diagramType)}`;
 
   return (
     <div className="h-full flex flex-col bg-white dark:bg-gray-950 overflow-hidden">

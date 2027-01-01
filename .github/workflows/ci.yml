@@ -82,10 +82,16 @@ jobs:
       - name: Tests (coverage floor 60%)
         run: poetry run pytest --cov-fail-under=60 -p no:cacheprovider
 
+      # Ignored advisories, each with its reason. Remove an entry as soon as a
+      # fixed version is out and installed.
+      # - CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, Pillow <= 13.0.0, no fix yet):
+      #   a crash in ImageMath integer division. Pillow only comes in through
+      #   qrcode to draw the MFA QR code; neither qrcode nor the app uses
+      #   ImageMath.
       - name: Audit dependencies (pip-audit)
         run: |
           poetry run pip install --quiet pip-audit
-          poetry run pip-audit --strict --progress-spinner off
+          poetry run pip-audit --strict --progress-spinner off --ignore-vuln CVE-2026-137940
 
   frontend:
     name: Frontend (lint, tests, build, audit)

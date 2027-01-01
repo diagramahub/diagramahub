@@ -40,6 +40,14 @@ class TestMermaidHeader:
         assert mermaid_header_line(code) == ("flowchart LR", 8)
         assert mermaid_diagram_keyword(code) == "flowchart"
 
+    def test_trailing_comment_is_cut(self):
+        code = "%% only a comment\ngraph TD %% main flow\n  A-->B"
+        assert mermaid_header_line(code) == ("graph TD", 2)
+
+    def test_line_of_comment_markers(self):
+        code = "%%" * 200_000 + "x\nsequenceDiagram"
+        assert mermaid_header_line(code) == ("sequenceDiagram", 2)
+
     def test_longest_keyword_wins(self):
         assert mermaid_diagram_keyword("stateDiagram-v2\n  [*] --> A") == "stateDiagram-v2"
         assert mermaid_diagram_keyword("railroad-ebnf-beta\n  a = 'x' ;") == "railroad-ebnf-beta"
@@ -79,6 +87,10 @@ class TestValidateModernMermaid:
         assert not unclosed.is_valid and "sin cerrar" in unclosed.error_message
         stray = await SyntaxValidator.validate("flowchart LR\n  A-->B\n  end", "mermaid")
         assert not stray.is_valid and stray.error_line == 3
+
+    async def test_comments_ignored_by_the_block_check(self):
+        code = "flowchart LR\n  subgraph S %% group\n    a\n  end\n" + "%%" * 200_000 + "x"
+        assert (await SyntaxValidator.validate(code, "mermaid")).is_valid
 
     async def test_label_mentioning_subgraph_is_not_a_block(self):
         code = 'flowchart LR\n  A["a subgraph label"] --> B'

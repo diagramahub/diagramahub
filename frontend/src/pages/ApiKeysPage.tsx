@@ -5,7 +5,7 @@ import apiService from '../services/api';
 import ConfirmModal from '../components/ConfirmModal';
 import { CreateApiKeyModal } from '../components/apiKeys/CreateApiKeyModal';
 import { RotateApiKeyModal } from '../components/apiKeys/RotateApiKeyModal';
-import { API_KEY_AREAS, API_REFERENCE, RECIPES, agentContext, grantedAreas, levelLabel, needsOf, snippet, type HttpMethod, type SnippetLanguage } from '../utils/apiKeys';
+import { API_KEY_AREAS, API_REFERENCE, EXPIRING_SOON_DAYS, RECIPES, agentContext, grantedAreas, keyExpiry, levelLabel, needsOf, snippet, type HttpMethod, type KeyExpiry, type SnippetLanguage } from '../utils/apiKeys';
 import { API_URL } from '../utils/runtimeConfig';
 import { dateLocale } from '../utils/locale';
 import { downloadBlob } from '../utils/download';
@@ -28,6 +28,22 @@ const METHOD_CLASS: Record<HttpMethod, string> = {
 
 function MethodBadge({ method }: { method: HttpMethod }) {
   return <span className={`inline-block w-14 text-center rounded-sm px-1 py-0.5 text-[10px] font-bold font-mono ${METHOD_CLASS[method]}`}>{method}</span>;
+}
+
+/** "Expired" (gray) or "Expires in N days" (amber) next to a key's name; nothing otherwise. */
+function ExpiryBadge({ expiry }: { expiry: KeyExpiry }) {
+  const { t } = useTranslation();
+  if (expiry.state === 'expired') {
+    return <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">{t('apiKeys.expired')}</span>;
+  }
+  if (expiry.state === 'soon') {
+    return (
+      <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+        {t('apiKeys.expiresInDays', { count: expiry.days })}
+      </span>
+    );
+  }
+  return null;
 }
 
 function PermissionChip({ area, level }: { area: ApiKeyArea; level: AccessLevel }) {
@@ -108,7 +124,8 @@ export default function ApiKeysPage() {
   }, [load]);
 
   const formatDate = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(i18n.language), { day: 'numeric', month: 'short', year: 'numeric' });
-  const expired = (k: ApiToken) => k.expires_at !== null && new Date(k.expires_at) <= new Date();
+  const now = new Date();
+  const expiringSoon = keys.filter((k) => keyExpiry(k.expires_at, now).state === 'soon');
 
   const revoke = async () => {
     if (!toRevoke) return;
@@ -192,6 +209,14 @@ export default function ApiKeysPage() {
                 {!loading && <span className="text-xs text-gray-500 dark:text-gray-400">{t('apiKeys.count', { count: keys.length })}</span>}
               </div>
               {error && <p className="mx-4 sm:mx-5 mt-3 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
+              {!loading && expiringSoon.length > 0 && (
+                <div className="mx-4 sm:mx-5 mt-3 flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200" role="status">
+                  <svg className="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p>{t('apiKeys.expiringSoonNotice', { count: expiringSoon.length, days: EXPIRING_SOON_DAYS })}</p>
+                </div>
+              )}
               {loading ? (
                 <p className="px-4 sm:px-5 py-6 text-sm text-gray-500 dark:text-gray-400">{t('common.loading')}</p>
               ) : keys.length === 0 ? (
@@ -250,9 +275,7 @@ export default function ApiKeysPage() {
                             </>
                           )}
                           <span className="font-mono text-xs font-normal text-gray-500 dark:text-gray-400">{k.token_hint}</span>
-                          {expired(k) && (
-                            <span className="rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300">{t('apiKeys.expired')}</span>
-                          )}
+                          <ExpiryBadge expiry={keyExpiry(k.expires_at, now)} />
                         </p>
                         <div className="mt-1.5 flex flex-wrap gap-1">
                           {grantedAreas(k.permissions).map(([area, level]) => (

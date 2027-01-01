@@ -57,9 +57,13 @@ flowchart TD
 
 En la **Vista compartida**, el visitante puede:
 
-- ver el título, la descripción del diagrama y el nombre de quien lo compartió;
-- acercar, alejar y usar **Ajustar a pantalla**;
-- ver y copiar el código, solo si activaste **Permitir copiar código del diagrama**.
+- ver el título, el tipo de diagrama y el nombre de quien lo compartió;
+- mover y acercar el diagrama con el ratón, la rueda, el pellizco del trackpad o de la pantalla táctil, los botones flotantes (alejar, **tamaño real**, acercar y **Ajustar a pantalla**) o el teclado (`+` y `−`, `0` para ajustar, `1` para el tamaño real, flechas para moverlo). El diagrama se ajusta a la pantalla al abrir;
+- leer la **Descripción** en un panel junto al diagrama, con el tiempo de lectura y un índice **En esta página** cuando tiene tres títulos o más. En pantallas anchas el panel abre solo; se puede cambiar de ancho arrastrando su borde o con las flechas del teclado. En el teléfono aparece como una hoja desde abajo;
+- ver el **Código** en el mismo panel, con números de línea y colores, ajustar las líneas largas, cambiar el tamaño del texto, copiarlo o descargarlo, solo si activaste **Permitir copiar código del diagrama**;
+- **Copiar enlace** y ver la página en **Pantalla completa**.
+
+El lienzo del diagrama se mantiene claro también en modo oscuro, como en el editor.
 
 El visitante no puede editar el diagrama ni ver el resto de tu proyecto.
 

@@ -3,7 +3,8 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../services/api';
 import { renderDiagram } from '../utils/diagramRenderer';
-import { sanitizeSvg, escapeHtml } from '../utils/sanitize';
+import { sanitizeSvg } from '../utils/sanitize';
+import { renderErrorHtml } from '../utils/renderErrorHtml';
 import type { SharedDiagram } from '../types/sharing';
 import { fitSvgToContainer } from '../utils/fitSvg';
 import AccessCodeForm from '../components/AccessCodeForm';
@@ -107,12 +108,12 @@ export default function EmbedDiagramPage() {
         diagramRef.current.innerHTML =
           'svg' in result
             ? sanitizeSvg(result.svg)
-            : `<p class="p-4 text-center text-amber-600">⚠️ ${escapeHtml(result.error)}</p>`;
+            : renderErrorHtml(result.error);
         fitSvgToContainer(diagramRef.current);
       })
       .catch(() => {
         if (!cancelled && diagramRef.current) {
-          diagramRef.current.innerHTML = `<p class="p-4 text-center text-red-500">${escapeHtml(t('diagram.render.error'))}</p>`;
+          diagramRef.current.innerHTML = renderErrorHtml(t('diagram.render.error'));
         }
       });
     return () => {

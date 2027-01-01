@@ -73,7 +73,7 @@ class SyntaxValidator:
 
             subgraph_count = 0
             for i, line in enumerate(code.split("\n"), start=1):
-                line_clean = re.sub(r"%%.*$", "", line).strip()
+                line_clean = line.split("%%", 1)[0].strip()
 
                 if re.match(r"subgraph\b", line_clean):
                     subgraph_count += 1

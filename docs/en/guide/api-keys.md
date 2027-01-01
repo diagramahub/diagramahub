@@ -56,7 +56,7 @@ If a key lacks the permission a path needs, the answer is `403` and says what's 
 {"detail": {"error": "api_key_permission", "message": "This API key needs write access to projects", "needs": {"projects": "write"}}}
 ```
 
-An expired, revoked or unknown key gets `401`. The list of keys shows when each was last used. More in the [REST API](../development/api.md#api-keys-api_tokens).
+An expired, revoked or unknown key gets `401`. The list of keys shows when each was last used. A key with 7 days or less left is tagged **Expires in N days**, an expired one **Expired**, and a notice above the list suggests [rotating them](#rotate) before they stop working. More in the [REST API](../development/api.md#api-keys-api_tokens).
 
 ## Rename
 

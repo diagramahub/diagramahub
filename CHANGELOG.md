@@ -5,6 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-30
+
+Smaller improvements: a redesigned shared view, templates in the new diagram dialog, copy as image and an API key expiry warning, plus minor dependency updates. Rebuild the images; no migrations. See `docs/en/release-notes/0.10.1.md`.
+
+### Added
+- **Shared view:** one header (title, type tag, author, Description and Code toggles, copy link, full screen); a canvas that fits on open and refits when the space changes, with wheel, trackpad and touch pinch, floating zoom buttons and keys; a resizable tabbed side panel beside the diagram (bottom sheet on phones) whose width is remembered.
+- **Shared view:** the description gets a reading width, reading time, copy and an "On this page" list from three headings; the code is a static colored view with line numbers, wrap, text size, copy and download instead of a read-only Monaco editor.
+- **Editor:** "Start with" templates in the new diagram dialog (Mermaid flowchart, sequence, classes, ER, states, Gantt; PlantUML use cases, components, activity; D2 architecture; DBML online store), "Basic" selected by default.
+- **Editor:** "Copy image to clipboard" for the PNG export (same options and resolution as the download; hidden where the browser cannot copy images).
+- **API keys:** "Expires in N days" / "Expired" tags and a notice above the list for keys with 7 days or less left.
+- **Dashboard:** the diagrams-by-type donut uses the type tag colors, a fixed order, gaps, hover details and a legend.
+
+### Fixed
+- The shared view labelled DBML code `diagram.mmd` with Mermaid colors, cut off large diagrams on open and had no zoom on phones.
+- A failed PNG export left a hidden html2canvas container in the page.
+- Render errors used the ⚠️ emoji and a different markup per screen; one `renderErrorHtml` block (SVG icon, dark mode, `role="alert"`) now serves all of them. The Community card dropped 💬.
+
+### Security
+- es-toolkit pinned to 1.54.0 through a pnpm override (GHSA-mc5p-3gj7-h877, via Mermaid 12.4.1).
+- pip-audit ignores CVE-2026-137940 (Pillow `ImageMath`, no fix released; Pillow only comes in through `qrcode` for the MFA QR code).
+- Mermaid `%%` comments are stripped with `split` instead of a regex (CodeQL alert 68).
+
+### Changed
+- Backend: FastAPI 0.168.4, Uvicorn 0.58.0, PyMongo 4.20.3, python-multipart 0.0.37, google-genai 3.12.0, Stripe 17.2.0, Resend 2.61.0, pyotp 2.12.5, qrcode 8.3.1, Sentry SDK 3.1.0, and dev tools.
+- Frontend: @sentry/react 11.29.0, axios 1.23.0, DOMPurify 3.5.2, i18next 27.2.16, react-i18next 18.0.4, react-router-dom 7.18.8, Vite 8.4.5, ESLint 10.17.0, typescript-eslint 8.77.0, and other dev tools.
+- The documentation workflow builds with Python 3.13.
+- `codeFileExtension` (utils/diagramTypes) replaces four copies of the per-type source extension.
+
 ## [0.10.0] - 2026-12-18
 
 Redesigned AI chat, presentation mode with folders and drawing tools, honest editor save status, API key rename and rotation, and the pending major upgrades. See the upgrade notes in `docs/en/release-notes/0.10.0.md` (MongoDB 9.0 and `featureCompatibilityVersion`).

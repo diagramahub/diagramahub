@@ -50,9 +50,14 @@ When the project opens, the **Create your first diagram!** dialog appears:
     | **Freehand** | Free whiteboard to draw with basic shapes |
 
 3. Optionally pick a **Folder (optional)** (or leave it at the project root).
-4. Click **Create diagram and start →**.
+4. Under **Start with**, pick an example (except Freehand, which starts empty):
+    - **Mermaid**: Basic, Flowchart, Sequence, Classes, Entity-relationship, States or Gantt.
+    - **PlantUML**: Basic, Use cases, Components or Activity.
+    - **D2**: Basic or Architecture.
+    - **DBML**: Basic or Online store.
+5. Click **Create diagram and start →**.
 
-The diagram is created with a minimal example of the chosen type so you immediately see how it renders. For example, a new Mermaid diagram starts like this:
+**Basic** is selected: a minimal example of the chosen type so you immediately see how it renders. The others are fuller examples you can change completely. For example, a **Basic** Mermaid diagram starts like this:
 
 ```text
 graph TD
